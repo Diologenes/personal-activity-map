@@ -1,0 +1,16 @@
+@let totalItems = activities().length;
+@let firstActivityNumber = totalItems - pageOffset();
+
+<h2 class="text-xl font-semibold text-orchid-200">Activity list</h2>
+
+<div class="flex flex-col gap-4">
+  <div class="mt-5 grid grid-cols-1 gap-6">
+    @for (activity of visibleActivities(); track activity.id) {
+      <app-activities-result-card-item [actionsDisabled]="actionsDisabled()" [index]="firstActivityNumber - $index" [activity]="activity" />
+    }
+  </div>
+
+  @if (totalItems > itemsPerPage) {
+    <hlm-numbered-pagination [(currentPage)]="currentPage" [itemsPerPage]="itemsPerPage" [showPageSize]="false" [showEdges]="false" [totalItems]="totalItems" />
+  }
+</div>

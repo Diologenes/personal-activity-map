@@ -1,0 +1,25 @@
+@let hasActivities = filteredActivities().length > 0;
+@let state = loadingState();
+@let routes = activeRoutes();
+
+<div class="relative flex min-w-0 flex-1 flex-col">
+  <div #mapControls [hidden]="!hasActivities" class="flex flex-col gap-3 p-4 sm:absolute sm:top-0 sm:left-0 sm:z-10 sm:max-h-full sm:w-72 sm:overflow-y-auto lg:w-80">
+    <app-filter (filteredActivitiesChange)="filteredActivities.set($event)" (mapDesignChange)="mapDesign.set($event)" />
+
+    @if (state !== 'loading' && routes.length > 0) {
+      <app-activity-summary [activities]="routes" />
+    }
+  </div>
+
+  <div class="relative isolate min-h-96 flex-1 content-center">
+    @if (state === 'loading') {
+      <app-component-status-box icon="spinner" title="Loading map" />
+    } @else if (hasActivities) {
+      <div #mapContainer class="absolute inset-0"></div>
+    } @else if (state === 'error') {
+      <app-component-status-box icon="lucidePersonEllipse" title="Could not load activities" />
+    } @else {
+      <app-component-status-box icon="lucidePersonEllipse" title="No activities found" description="Import your activities first" />
+    }
+  </div>
+</div>

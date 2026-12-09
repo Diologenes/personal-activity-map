@@ -1,0 +1,26 @@
+@let activityCount = activities().length;
+@let hasActivities = activityCount > 0;
+@let visibleActivityCount = visibleActivities().length;
+@let activityCountLabel = `${activityCount} ${activityCount === 1 ? 'imported activity' : 'imported activities'}`;
+
+<section class="flex flex-col gap-12">
+  <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
+    <app-component-page-title title="Activities" [description]="loadingState() ? 'Waiting ...' : activityCountLabel" />
+    <app-activity-actions />
+  </div>
+
+  @if (loadingState(); as state) {
+    <app-activity-loading-status [state]="state" />
+  }
+
+  @if (activityStatus() === 'ready' && !hasActivities) {
+    <app-component-status-box icon="lucidePersonEllipse" title="No activities found" description="Import your activities first" />
+  }
+
+  <section class="flex flex-col gap-12" [hidden]="!!loadingState() || !hasActivities">
+    @if (visibleActivityCount > 0) {
+      <app-activity-statistics />
+    }
+    <app-activities-result-card-list />
+  </section>
+</section>

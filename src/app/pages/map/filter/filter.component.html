@@ -1,0 +1,58 @@
+<aside class="flex flex-col gap-6">
+  <div class="grid grid-cols-1 gap-4">
+    <div>
+      <label for="activity-year" class="mb-2 block text-sm font-medium text-foreground">Year</label>
+      <hlm-select [formField]="filterForm.year" [itemToString]="yearLabel">
+        <hlm-select-trigger buttonId="activity-year" class="w-full">
+          <hlm-select-value placeholder="All" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal>
+          <hlm-select-item value="">All</hlm-select-item>
+          @for (year of availableYears(); track year) {
+            <hlm-select-item [value]="year.toString()">{{ year }}</hlm-select-item>
+          }
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+
+    <div>
+      <label for="activity-id" class="mb-2 block text-sm font-medium text-foreground">Activity</label>
+      <hlm-select [formField]="filterForm.activityId" [itemToString]="activityLabel">
+        <hlm-select-trigger buttonId="activity-id" class="w-full">
+          <hlm-select-value [placeholder]="activityPlaceholder()" />
+        </hlm-select-trigger>
+        <hlm-select-content *hlmSelectPortal showScroll>
+          <hlm-select-item value="">All</hlm-select-item>
+          @for (activity of availableVisibleActivities(); track activity.value) {
+            <hlm-select-item [value]="activity.value"
+              ><span class="min-w-0"
+                ><span class="truncate">{{ activity.label }}</span></span
+              ></hlm-select-item
+            >
+          }
+        </hlm-select-content>
+      </hlm-select>
+    </div>
+  </div>
+
+  <hr class="border-t-indigo-800" />
+
+  <div>
+    <label for="map-theme" class="mb-2 block text-sm font-medium text-foreground">Theme</label>
+    <hlm-select [formField]="mapDesignForm.theme" [itemToString]="mapThemeLabel">
+      <hlm-select-trigger buttonId="map-theme" class="w-full">
+        <hlm-select-value />
+      </hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (theme of mapThemeOptions; track theme.value) {
+          <hlm-select-item [value]="theme.value">{{ theme.label }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+
+    <div class="mt-4">
+      <span class="mb-3 block text-sm font-medium text-foreground">Line width</span>
+      <hlm-slider [min]="0" [max]="routeWeights.length - 1" [step]="1" [tickLabelInterval]="1" [formatTick]="routeWeightLabel" [(value)]="mapDesignForm.routeWeightPosition().value" />
+    </div>
+  </div>
+</aside>

@@ -1,0 +1,21 @@
+<hlm-dialog-header>
+  <h2 hlmDialogTitle>Import FIT activities</h2>
+  <p hlmDialogDescription>Files with the same content will be not be imported again and skipped.</p>
+</hlm-dialog-header>
+<form class="grid gap-5" [formRoot]="importForm">
+  <div class="grid gap-2">
+    <hlm-field>
+      <label for="manual-import-files" class="text-sm font-medium">Select .fit or .fit.gz files</label>
+      <input #fileInput id="manual-import-files" hlmInput type="file" accept=".fit,.fit.gz,.gz" multiple [disabled]="importForm().submitting()" (change)="selectFiles(fileInput.files)" />
+    </hlm-field>
+  </div>
+
+  @if (error()) {
+    <p class="text-destructive text-sm">Could not save your activities. Please try again.</p>
+  }
+
+  <hlm-dialog-footer>
+    <button hlmBtn hlmDialogClose type="button" variant="outline" [disabled]="importForm().submitting()">Cancel</button>
+    <button hlmBtn type="submit" [disabled]="importForm().invalid() || importForm().submitting()">{{ importForm().submitting() ? 'Importing…' : 'Import' }}</button>
+  </hlm-dialog-footer>
+</form>

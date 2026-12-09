@@ -1,0 +1,55 @@
+@let element = activity();
+
+<article hlmCard size="sm">
+  <div hlmCardHeader>
+    <div class="min-w-0">
+      <div class="mb-2 flex flex-wrap gap-4 text-xs text-subtle-foreground">
+        <span>{{ element.beginTimestamp | activityStart }}</span>
+        <span>|</span>
+        <span class="wrap-anywhere text-muted-foreground">{{ element.locationName || '—' }}</span>
+        <span>|</span>
+        <span>{{ element.activityType | uppercase }}</span>
+      </div>
+      <h2 hlmCardTitle class="truncate flex gap-3">
+        <span class="text-muted-foreground">#{{ index() }}</span
+        ><span>{{ element.activityName }}</span>
+      </h2>
+    </div>
+    <div hlmCardAction class="flex items-center gap-2">
+      <button hlmToggle variant="outline" size="sm" [disabled]="actionsDisabled()" [state]="element.hideActivity ? 'on' : 'off'" (stateChange)="setActivityHidden($event)">
+        <ng-icon [name]="!element.hideActivity ? 'lucideEye' : 'lucideEyeOff'" />
+        {{ !element.hideActivity ? 'Hide activity' : 'Activity is hidden' }}
+      </button>
+      <button hlmBtn size="icon-sm" variant="outline" [disabled]="actionsDisabled()" (click)="deleteActivity()">
+        <ng-icon name="lucideTrash" />
+      </button>
+    </div>
+  </div>
+
+  <dl hlmCardContent class="flex flex-wrap gap-x-6 gap-y-1">
+    <div class="flex flex-row flex-wrap items-center gap-x-1.5">
+      <dt class="flex inline-center text-primary"><ng-icon name="lucideRouteArrowRight" /></dt>
+      <dd class="text-foreground font-semibold">{{ element.distance | activityDistance }}</dd>
+    </div>
+    <div class="flex flex-row flex-wrap items-center gap-x-1.5">
+      <dt class="flex inline-center text-primary"><ng-icon name="lucideRotateCwClock" /></dt>
+      <dd class="text-foreground font-semibold">{{ element.duration | activityDuration }}</dd>
+    </div>
+    <div class="flex flex-row flex-wrap items-center gap-x-1.5">
+      <dt class="flex inline-center text-primary"><ng-icon name="lucideBox" /></dt>
+      <dd class="text-foreground font-semibold">
+        @switch (element.importSource) {
+          @case ('Garmin') {
+            Garmin
+          }
+          @case ('manual') {
+            FIT
+          }
+          @default {
+            Unknown
+          }
+        }
+      </dd>
+    </div>
+  </dl>
+</article>

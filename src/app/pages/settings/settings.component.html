@@ -1,0 +1,46 @@
+<section class="mx-auto">
+  <div class="mb-8">
+    <app-component-page-title title="Settings" description="Set up Garmin Connect to import your activities." />
+  </div>
+
+  <form hlmCard [formRoot]="settingsForm">
+    <div hlmCardHeader>
+      <label hlmCardTitle for="garmin-api-key">Garmin API key</label>
+      <p hlmCardDescription>
+        Go to the Personal API Key page while logged in to your <a target="_blank" href="https://connect.garmin.com/app/settings/personalApiToken">Garmin Connect Web account</a> and create a new key. <br />The app needs this key to load your Garmin activities. Your API key and imported activities
+        are stored on this device.
+      </p>
+    </div>
+    <div hlmCardContent class="flex flex-col gap-6">
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <input
+          hlmInput
+          id="garmin-api-key"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          [formField]="settingsForm.garminApiKey"
+          [placeholder]="garminKeyStatus() === 'configured' ? 'Paste a new API key' : 'Paste your API key'"
+          class="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 py-3 text-[13px] text-foreground shadow-inner outline-none transition-colors placeholder:text-subtle-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30"
+        />
+        <button hlmBtn type="submit" size="lg" [disabled]="settingsForm().submitting() || !settingsForm().valid()">
+          <ng-icon name="lucideSave" />
+          {{ settingsForm().submitting() ? 'Saving…' : 'Save' }}
+        </button>
+      </div>
+      @if (garminKeyStatus() === 'configured') {
+        <hlm-alert variant="success">
+          <ng-icon name="lucideCircleCheck" />
+          <h4 hlmAlertTitle>API key saved</h4>
+          <div hlmAlertDescription>You can now import activities from Garmin Connect.</div>
+        </hlm-alert>
+      } @else if (garminKeyStatus() === 'missing') {
+        <hlm-alert variant="destructive">
+          <ng-icon name="lucideCircleCheck" />
+          <h4 hlmAlertTitle>API key missing</h4>
+          <div hlmAlertDescription>Add a key to import activities from Garmin Connect.</div>
+        </hlm-alert>
+      }
+    </div>
+  </form>
+</section>

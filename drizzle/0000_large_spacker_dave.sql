@@ -1,0 +1,22 @@
+CREATE TABLE `activities` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`garmin_activity_id` integer,
+	`fit_sha256` text,
+	`activity_type` text NOT NULL,
+	`activity_name` text NOT NULL,
+	`average_speed` real,
+	`avg_elevation` real,
+	`begin_timestamp` integer,
+	`calories` real,
+	`distance` real,
+	`duration` real,
+	`location_name` text NOT NULL,
+	`moving_duration` real,
+	`import_source` text NOT NULL,
+	`imported_at` text NOT NULL,
+	`hide_activity` integer DEFAULT 0 NOT NULL,
+	`route_geojson` text
+);
+--> statement-breakpoint
+CREATE UNIQUE INDEX `activities_garmin_activity_id_unique` ON `activities` (`garmin_activity_id`);--> statement-breakpoint
+CREATE UNIQUE INDEX `activities_fit_sha256_unique` ON `activities` (`fit_sha256`);

@@ -1,0 +1,15 @@
+<div class="flex min-h-64 flex-col items-center justify-center gap-4 py-8 text-center">
+  <div class="bg-muted ring-1 ring-orchid-300/30 text-primary flex size-14 items-center justify-center rounded-lg">
+    @if (icon() === 'spinner') {
+      <hlm-spinner class="text-4xl" />
+    } @else {
+      <ng-icon [name]="icon()" size="36" />
+    }
+  </div>
+  <div class="space-y-2">
+    <p class="font-medium">{{ title() }}</p>
+    @if (description()) {
+      <p class="text-muted-foreground max-w-xs text-sm">{{ description() }}</p>
+    }
+  </div>
+</div>

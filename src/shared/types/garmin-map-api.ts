@@ -1,0 +1,26 @@
+import type { AppSettings } from '../schemas/app-settings.schema';
+import type { ActivityWithRouteJson } from './activity-list-item';
+
+export type ActivityImportErrorCode = 'missing-api-key' | 'invalid-api-key' | 'import-failed';
+export type ActivityImportResult = { ok: true; importedCount: number } | { ok: false; code: ActivityImportErrorCode };
+export type ManualImportResult = {
+  importedCount: number;
+  skippedCount: number;
+  failures: { name: string; message: string }[];
+};
+
+export type GarminMapApi = {
+  settings: {
+    list: () => Promise<AppSettings>;
+    hasGarminApiKey: () => Promise<boolean>;
+    saveGarminApiKey: (apiKey: string) => Promise<{ ok: true } | { ok: false; message: string }>;
+  };
+  activities: {
+    importGarmin: () => Promise<ActivityImportResult>;
+    importFit: (files: readonly File[]) => Promise<ManualImportResult>;
+    list: () => Promise<ActivityWithRouteJson[]>;
+    setHidden: (id: number, hideActivity: boolean) => Promise<void>;
+    delete: (id: number) => Promise<void>;
+    deleteAll: () => Promise<void>;
+  };
+};

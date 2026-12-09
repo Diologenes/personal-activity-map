@@ -1,0 +1,41 @@
+@let activityStatistics = statistics();
+@let activityYears = activityStatistics.years;
+
+<section hlmCard size="sm" class="min-w-0 bg-linear-to-b from-orchid-400/10 to-orchid-400/20">
+  @if (activityYears.length > 0) {
+    <hlm-carousel #carousel="hlmCarousel" class="block focus-visible:outline-ring" [options]="carouselOptions" [attr.tabindex]="activityYears.length > 1 ? 0 : null">
+      <hlm-carousel-content class="ml-0 touch-pan-y">
+        @for (activityYear of activityYears; track activityYear.year) {
+          <hlm-carousel-item class="pl-0" [attr.inert]="carousel.currentSlide() === $index ? null : ''">
+            <div hlmCardContent>
+              <div class="flex items-center gap-2 pe-20">
+                <h3 class="text-2xl leading-none font-semibold tracking-tight text-orchid-200 tabular-nums">{{ activityYear.year }}</h3>
+              </div>
+              <div class="mt-6 grid min-w-0 gap-2 md:grid-cols-2 md:gap-6">
+                <div class="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3">
+                  <app-statistic-type-total-distance [activities]="activityYear.activities" />
+                  <app-statistic-type-total-duration [activities]="activityYear.activities" />
+                  <app-statistic-type-activity-count [activities]="activityYear.activities" />
+                  <app-statistic-type-average-distance [activities]="activityYear.activities" />
+                  <app-statistic-type-average-duration [activities]="activityYear.activities" />
+                  <app-statistic-type-longest-distance [activities]="activityYear.activities" />
+                  <app-statistic-type-longest-duration [activities]="activityYear.activities" />
+                </div>
+                <app-statistic-type-monthly-distance-chart [monthlyTotals]="activityYear.monthlyTotals" [chartMax]="activityStatistics.chartMax" />
+              </div>
+            </div>
+          </hlm-carousel-item>
+        }
+      </hlm-carousel-content>
+
+      @if (activityYears.length > 1) {
+        <div class="absolute inset-e-4 top-0 flex gap-1.5">
+          <button type="button" hlm-carousel-previous class="static! translate-y-0! disabled:opacity-40"></button>
+          <button type="button" hlm-carousel-next class="static! translate-y-0! disabled:opacity-40"></button>
+        </div>
+      }
+    </hlm-carousel>
+  } @else {
+    <p hlmCardContent class="text-muted-foreground">Yearly statistics are available for activities with a start date.</p>
+  }
+</section>
