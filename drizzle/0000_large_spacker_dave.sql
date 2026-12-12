@@ -15,7 +15,7 @@ CREATE TABLE `activities` (
 	`import_source` text NOT NULL,
 	`imported_at` text NOT NULL,
 	`hide_activity` integer DEFAULT 0 NOT NULL,
-	`route_geojson` text
+	`route_geojson` blob
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX `activities_garmin_activity_id_unique` ON `activities` (`garmin_activity_id`);--> statement-breakpoint

@@ -1,31 +1,15 @@
-import { ipcMain } from 'electron';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+import { shell } from 'electron';
+import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
-import { AppSettingsSchema, type AppSettings } from '../../shared/schemas/app-settings.schema';
-import { getLocalDataDirectory } from '../db/local-data-directory';
-
-const getSettingsFilePath = () => path.join(getLocalDataDirectory(), 'settings.json');
-
-export const getSettings = async (): Promise<AppSettings> => {
-  try {
-    const contents = await readFile(getSettingsFilePath(), 'utf8');
-    const settings: unknown = JSON.parse(contents);
-    return AppSettingsSchema.parse(settings);
-  } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
-      return AppSettingsSchema.parse({});
-    }
-
-    throw error;
-  }
-};
+import { handleIpc } from '../adapter/ipc/handle-ipc';
+import { getSettings, saveGarminApiKey } from '../repositories/settings.repository';
+import { getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = () => {
-  ipcMain.handle('settings:list', () => getSettings());
-  ipcMain.handle('settings:has-garmin-api-key', async () => Boolean((await getSettings()).garminApiKey.trim()));
+  handleIpc('settings:list', () => getSettings());
+  handleIpc('settings:has-garmin-api-key', async () => Boolean((await getSettings()).garminApiKey.trim()));
 
-  ipcMain.handle('settings:save-garmin-api-key', async (_event, apiKey: unknown) => {
+  handleIpc('settings:save-garmin-api-key', async (_event, apiKey: unknown) => {
     const validation = z.string().min(20, { error: 'Key is too short' }).safeParse(apiKey);
     if (!validation.success) {
       return {
@@ -34,12 +18,15 @@ export const registerSettingsIpc = () => {
       };
     }
 
-    const settings = await getSettings();
-    const settingsFilePath = getSettingsFilePath();
-
-    settings.garminApiKey = validation.data;
-    await mkdir(path.dirname(settingsFilePath), { recursive: true });
-    await writeFile(settingsFilePath, `${JSON.stringify(settings, null, 2)}\n`, 'utf8');
+    await saveGarminApiKey(validation.data);
     return { ok: true };
+  });
+
+  handleIpc('settings:open-local-data-directory', async () => {
+    const directory = getLocalDataDirectory();
+    await mkdir(directory, { recursive: true });
+
+    const error = await shell.openPath(directory);
+    if (error) throw new Error(error);
   });
 };

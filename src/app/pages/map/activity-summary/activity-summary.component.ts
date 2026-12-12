@@ -7,7 +7,7 @@ import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
 @Component({
   selector: 'app-activity-summary',
   imports: [ActivityDistancePipe, ActivityDurationPipe, ActivityStartPipe],
-  host: { class: 'block shrink-0' },
+  host: { class: 'border-border bg-background/95 grid min-w-0 shrink-0 grid-cols-1 content-center rounded-3xl border px-4 py-3 shadow-lg backdrop-blur-md' },
   templateUrl: './activity-summary.component.html',
 })
 export class ActivitySummaryComponent {

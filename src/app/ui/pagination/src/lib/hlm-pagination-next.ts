@@ -22,7 +22,14 @@ import { injectHlmPaginationConfig } from './hlm-pagination.token';
         <ng-icon name="lucideChevronRight" class="rtl:rotate-180" />
       </button>
     } @else {
-      <a hlmPaginationLink [class]="_computedClass()" [link]="link()" [queryParams]="queryParams()" [queryParamsHandling]="queryParamsHandling()" [size]="_size()" [attr.aria-label]="ariaLabel()">
+      <a
+        hlmPaginationLink
+        [class]="_computedClass()"
+        [link]="link()"
+        [queryParams]="queryParams()"
+        [queryParamsHandling]="queryParamsHandling()"
+        [size]="_size()"
+        [attr.aria-label]="ariaLabel()">
         <span [class]="_labelClass()">{{ text() }}</span>
         <ng-icon name="lucideChevronRight" class="" />
       </a>

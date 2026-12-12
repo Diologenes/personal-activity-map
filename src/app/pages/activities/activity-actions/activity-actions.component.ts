@@ -1,7 +1,17 @@
 import { Component, computed, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideEllipsisVertical, lucideTrash, lucideUpload } from '@ng-icons/lucide';
-import { HlmAlertDialog, HlmAlertDialogAction, HlmAlertDialogCancel, HlmAlertDialogContent, HlmAlertDialogDescription, HlmAlertDialogFooter, HlmAlertDialogHeader, HlmAlertDialogPortal, HlmAlertDialogTitle } from '@spartan-ng/helm/alert-dialog';
+import { lucideDownload, lucideEllipsisVertical, lucideTrash } from '@ng-icons/lucide';
+import {
+  HlmAlertDialog,
+  HlmAlertDialogAction,
+  HlmAlertDialogCancel,
+  HlmAlertDialogContent,
+  HlmAlertDialogDescription,
+  HlmAlertDialogFooter,
+  HlmAlertDialogHeader,
+  HlmAlertDialogPortal,
+  HlmAlertDialogTitle,
+} from '@spartan-ng/helm/alert-dialog';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmButtonGroup } from '@spartan-ng/helm/button-group';
 import { HlmDropdownMenu, HlmDropdownMenuGroup, HlmDropdownMenuItem, HlmDropdownMenuSeparator, HlmDropdownMenuTrigger } from '@spartan-ng/helm/dropdown-menu';
@@ -31,7 +41,7 @@ import { ActivityService } from '../../../services/activity.service';
     HlmDropdownMenuTrigger,
     NgIcon,
   ],
-  providers: [provideIcons({ lucideTrash, lucideUpload, lucideEllipsisVertical })],
+  providers: [provideIcons({ lucideTrash, lucideDownload, lucideEllipsisVertical })],
   templateUrl: './activity-actions.component.html',
 })
 export class ActivityActionsComponent {
@@ -47,7 +57,10 @@ export class ActivityActionsComponent {
   }
 
   protected openManualImportDialog() {
-    this._hlmDialogService.open(ManualImportDialogComponent);
+    this._hlmDialogService.open(ManualImportDialogComponent, {
+      showCloseButton: false,
+      closeOnOutsidePointerEvents: false,
+    });
   }
 
   protected deleteAllActivities() {

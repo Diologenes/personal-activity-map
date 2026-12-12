@@ -1,5 +1,19 @@
 import type { BooleanInput, NumberInput } from '@angular/cdk/coercion';
-import { Component, DestroyRef, ElementRef, Renderer2, type Signal, afterRenderEffect, booleanAttribute, computed, inject, input, model, numberAttribute, untracked } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Renderer2,
+  type Signal,
+  afterRenderEffect,
+  booleanAttribute,
+  computed,
+  inject,
+  input,
+  model,
+  numberAttribute,
+  untracked,
+} from '@angular/core';
 import { HlmSelectImports } from '@spartan-ng/helm/select';
 import { HlmPagination } from './hlm-pagination';
 import { HlmPaginationContent } from './hlm-pagination-content';

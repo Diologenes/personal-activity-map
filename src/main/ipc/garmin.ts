@@ -1,52 +1,50 @@
-import { ipcMain } from 'electron';
+import type { IpcMainInvokeEvent } from 'electron';
 import type { ActivityImportResult } from '../../shared/types/garmin-map-api';
+import { handleIpc } from '../adapter/ipc/handle-ipc';
 import { getActivityList, setActivityHidden } from '../repositories/db.activities.repository';
-import { deleteAllGarminActivities, deleteStoredActivity, importGarminActivities } from '../service/import-activities';
+import { deleteAllGarminActivities, deleteStoredActivity, importGarminActivities } from '../service/import-garmin-activities';
 import { importFitActivities } from '../service/import-fit-activities';
-import { getSettings } from './settings';
+
+let importingActivities = false;
+
+const reportImportStatus = (event: IpcMainInvokeEvent) => (status: string) => event.senderFrame?.send('activities:import-status', status);
 
 export const registerGarminIpc = () => {
-  ipcMain.handle('activities:list', () => getActivityList());
-  ipcMain.handle('activities:set-hidden', (_event, id: number, hideActivity: boolean) => setActivityHidden(id, hideActivity));
+  handleIpc('activities:list', () => getActivityList());
+  handleIpc('activities:set-hidden', (_event, id: number, hideActivity: boolean) => setActivityHidden(id, hideActivity));
 
-  let pendingImport: Promise<ActivityImportResult> | undefined;
-  let importingFit = false;
-  ipcMain.handle('activities:import', () => {
-    if (importingFit) return { ok: false, code: 'import-failed' } satisfies ActivityImportResult;
+  handleIpc('activities:import-garmin', async (event): Promise<ActivityImportResult> => {
+    if (importingActivities) return { ok: false, code: 'import-failed' };
 
-    pendingImport ??= getSettings()
-      .then(({ garminApiKey }) => importGarminActivities(garminApiKey))
-      .catch((error: unknown): ActivityImportResult => {
-        console.error('Activity import failed.', error);
-        return { ok: false, code: 'import-failed' };
-      })
-      .finally(() => {
-        pendingImport = undefined;
-      });
-    return pendingImport;
-  });
-
-  ipcMain.handle('activities:import-fit', async (_event, filePaths: string[]) => {
-    if (pendingImport || importingFit) throw new Error('Wait for the current import to finish.');
-
-    importingFit = true;
+    importingActivities = true;
     try {
-      return await importFitActivities(filePaths);
+      return await importGarminActivities(reportImportStatus(event));
     } finally {
-      importingFit = false;
+      importingActivities = false;
     }
   });
 
-  ipcMain.handle('activities:delete', (_event, id: number) => {
-    if (pendingImport || importingFit) {
+  handleIpc('activities:import-fit', async (event, filePaths: string[]) => {
+    if (importingActivities) throw new Error('Wait for the current import to finish.');
+
+    importingActivities = true;
+    try {
+      return await importFitActivities(filePaths, reportImportStatus(event));
+    } finally {
+      importingActivities = false;
+    }
+  });
+
+  handleIpc('activities:delete', (_event, id: number) => {
+    if (importingActivities) {
       throw new Error('Wait for the activity import to finish before deleting an activity.');
     }
 
     deleteStoredActivity(id);
   });
 
-  ipcMain.handle('activities:delete-all', () => {
-    if (pendingImport || importingFit) {
+  handleIpc('activities:delete-all', () => {
+    if (importingActivities) {
       throw new Error('Wait for the activity import to finish before deleting local activity data.');
     }
 

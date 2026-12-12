@@ -9,16 +9,18 @@ import { HlmToaster } from '@spartan-ng/helm/sonner';
   imports: [RouterLink, RouterLinkActive, RouterOutlet, NgIcon, HlmToaster],
   providers: [provideIcons({ lucideMap, lucideSettings, lucidePersonEllipse })],
   template: `
-    <div class="bg-app-glow flex min-h-screen flex-col bg-fixed">
-      <header class="border-border bg-background/25 sticky top-0 z-10 border-b backdrop-blur-lg">
+    <div class="flex min-h-screen flex-col bg-app-glow bg-fixed">
+      <header class="sticky top-0 z-10 border-b border-border bg-background/25 backdrop-blur-lg">
         <div class="flex flex-wrap justify-between gap-x-6 px-4 md:px-8">
           <a routerLink="/" class="flex shrink-0 items-center gap-3 py-4 whitespace-nowrap no-underline">
-            <div class="bg-brand ring-primary/25 flex h-9 w-9 items-center justify-center rounded-xl ring-1 ring-inset">
+            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-brand ring-1 ring-primary/25 ring-inset">
               <ng-icon name="lucideMap" size="21px" class="text-foreground" aria-hidden="true" />
             </div>
             <div class="leading-tight">
-              <div class="block text-[13px] font-semibold tracking-[.01em] text-orchid-300 text-shadow-orchid-400/20 text-shadow-[0_0_10px_var(--tw-text-shadow-color)]">Personal Activity Map</div>
-              <div class="text-muted-foreground mt-1 block text-[10px] font-medium uppercase tracking-[40%]">FOR GARMIN CONNECT</div>
+              <div class="block text-[13px] font-semibold tracking-[.01em] text-orchid-300 text-shadow-[0_0_10px_var(--tw-text-shadow-color)] text-shadow-orchid-400/20">
+                Personal Activity Map
+              </div>
+              <div class="mt-1 block text-[10px] font-medium tracking-[40%] text-muted-foreground uppercase">FOR GARMIN CONNECT</div>
             </div>
           </a>
           <nav class="main-nav -mb-px flex shrink-0 gap-1">
@@ -28,8 +30,7 @@ import { HlmToaster } from '@spartan-ng/helm/sonner';
                 routerLinkActive
                 [routerLinkActiveOptions]="{ exact: link.exact }"
                 ariaCurrentWhenActive="page"
-                class="text-muted-foreground uppercase hover:text-foreground focus-visible:outline-ring aria-[current=page]:border-primary aria-[current=page]:text-primary flex min-h-10 gap-2 items-center border-b-3 border-transparent px-4 text-[12px] tracking-wider font-semibold no-underline transition-colors focus-visible:outline-2 focus-visible:-outline-offset-4 max-[600px]:px-3"
-              >
+                class="flex min-h-10 items-center gap-2 border-b-3 border-transparent px-4 text-[12px] font-semibold tracking-wider text-muted-foreground uppercase no-underline transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current=page]:border-primary aria-[current=page]:text-primary max-[600px]:px-3">
                 <ng-icon [name]="link.icon" size="14" />
                 {{ link.label }}
               </a>
@@ -37,7 +38,7 @@ import { HlmToaster } from '@spartan-ng/helm/sonner';
           </nav>
         </div>
       </header>
-      <main class="w-full" [class]="isHomeActive() ? 'flex flex-1 flex-col' : 'mx-auto px-4 pb-16 pt-10 md:px-8 md:pt-12'">
+      <main class="w-full" [class]="isHomeActive() ? 'flex flex-1 flex-col' : 'mx-auto px-4 pt-10 pb-16 md:px-8 md:pt-12'">
         <router-outlet />
       </main>
     </div>

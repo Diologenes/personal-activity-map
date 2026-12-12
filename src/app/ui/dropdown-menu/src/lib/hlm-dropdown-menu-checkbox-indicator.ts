@@ -15,6 +15,9 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmDropdownMenuCheckboxIndicator {
   constructor() {
-    classes(() => 'absolute end-2 flex items-center justify-center [&_ng-icon]:text-[length:--spacing(4)] pointer-events-none opacity-0 group-data-checked/dropdown-menu-checkbox:opacity-100');
+    classes(
+      () =>
+        'absolute end-2 flex items-center justify-center [&_ng-icon]:text-[length:--spacing(4)] pointer-events-none opacity-0 group-data-checked/dropdown-menu-checkbox:opacity-100',
+    );
   }
 }

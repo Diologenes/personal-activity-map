@@ -1,19 +1,25 @@
 import { app, BrowserWindow, shell } from 'electron';
 import path from 'node:path';
-import started from 'electron-squirrel-startup';
 import { registerGarminIpc } from './main/ipc/garmin';
 import { registerSettingsIpc } from './main/ipc/settings';
+import { logger } from './main/utils/logger';
+import { getAppIconPath } from './main/utils/paths';
 
-const EXTERNAL_URLS = new Set(['https://connect.garmin.com/app/settings/personalApiToken', 'https://www.openstreetmap.org/copyright', 'https://openfreemap.org/', 'https://www.openmaptiles.org/', 'https://openmaptiles.org/styles/maptiler-basic/']);
+const EXTERNAL_URLS = new Set([
+  'https://connect.garmin.com/app/settings/personalApiToken',
+  'https://www.openstreetmap.org/copyright',
+  'https://openfreemap.org/',
+  'https://www.openmaptiles.org/',
+  'https://openmaptiles.org/styles/maptiler-basic/',
+]);
 
-if (started) {
-  app.quit();
-}
+const appIconPath = getAppIconPath();
 
 const createWindow = () => {
   const mainWindow = new BrowserWindow({
     width: 800,
     height: 600,
+    icon: appIconPath,
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -30,7 +36,7 @@ const createWindow = () => {
     if (EXTERNAL_URLS.has(url)) {
       void shell.openExternal(url);
     } else {
-      console.warn(`Blocked navigation to ${url}. Add the URL to EXTERNAL_URLS in src/main.ts`);
+      logger.warn(`Blocked navigation to ${url}. Add the URL to EXTERNAL_URLS in src/main.ts`);
     }
 
     return { action: 'deny' };
@@ -47,6 +53,12 @@ const createWindow = () => {
 };
 
 app.whenReady().then(() => {
+  logger.info('Application started.');
+
+  if (!app.isPackaged) {
+    app.dock?.setIcon(appIconPath);
+  }
+
   registerSettingsIpc();
   registerGarminIpc();
   createWindow();

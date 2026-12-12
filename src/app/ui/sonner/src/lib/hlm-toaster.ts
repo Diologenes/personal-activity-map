@@ -26,8 +26,7 @@ import type { ClassValue } from 'cn';
       [closeButton]="closeButton()"
       [toastOptions]="_computedToastOptions()"
       [offset]="offset()"
-      [style]="userStyle()"
-    >
+      [style]="userStyle()">
       <ng-template #loadingIcon>
         <ng-icon name="lucideLoader2" class="overflow-visible! text-base [&>svg]:motion-safe:animate-spin" />
       </ng-template>

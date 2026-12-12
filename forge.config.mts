@@ -1,20 +1,64 @@
 import type { ForgeConfig } from '@electron-forge/shared-types';
-import { MakerSquirrel } from '@electron-forge/maker-squirrel';
+import { AutoUnpackNativesPlugin } from '@electron-forge/plugin-auto-unpack-natives';
 import { MakerZIP } from '@electron-forge/maker-zip';
 import { MakerDeb } from '@electron-forge/maker-deb';
 import { MakerRpm } from '@electron-forge/maker-rpm';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
+import { MakerNsis } from 'electron-forge-maker-nsis';
+
+const appIcon = './assets/app-icon';
+
+// Forge flips these fuses before signing the application.
+const fusesPlugin = new FusesPlugin({
+  version: FuseVersion.V1,
+  [FuseV1Options.RunAsNode]: false,
+  [FuseV1Options.EnableCookieEncryption]: true,
+  [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
+  [FuseV1Options.EnableNodeCliInspectArguments]: false,
+  [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
+  [FuseV1Options.OnlyLoadAppFromAsar]: true,
+});
 
 const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
-    extraResource: ['./drizzle'],
+    icon: appIcon,
+    extraResource: ['./drizzle', `${appIcon}.png`],
+    // Vite leaves better-sqlite3 external so its native binding can load at runtime.
+    prune: false,
+    ignore: (file) => !/^\/(?:\.vite|node_modules\/better-sqlite3)(?:\/|$)/.test(file) && file !== '' && file !== '/node_modules',
+    // Seal the final macOS bundle after Electron and its resources are modified.
+    osxSign: {
+      identity: '-',
+      identityValidation: false,
+      preAutoEntitlements: false,
+      continueOnError: false,
+      // Ad hoc signatures have no team ID for the hardened runtime's library validation.
+      optionsForFile: () => ({ hardenedRuntime: false }),
+    },
   },
   rebuildConfig: {},
-  makers: [new MakerSquirrel({}), new MakerZIP({}, ['darwin']), new MakerRpm({}), new MakerDeb({})],
+  hooks: {
+    prePackage: async (_config, platform) => {
+      // The app does not use cookies, so the macOS package can avoid a Keychain prompt.
+      fusesPlugin.fusesConfig[FuseV1Options.EnableCookieEncryption] = platform !== 'darwin' && platform !== 'mas';
+    },
+  },
+  makers: [
+    new MakerNsis({
+      oneClick: false,
+      allowToChangeInstallationDirectory: true,
+      installerIcon: `${appIcon}.ico`,
+      artifactName: '${productName}-Setup-${version}-${arch}.${ext}',
+    }),
+    new MakerZIP({}, ['darwin']),
+    new MakerRpm({ options: { icon: `${appIcon}.png` } }),
+    new MakerDeb({ options: { icon: `${appIcon}.png` } }),
+  ],
   plugins: [
+    new AutoUnpackNativesPlugin({}),
     new VitePlugin({
       // `build` can specify multiple entry builds, which can be Main process, Preload scripts, Worker process, etc.
       // If you are familiar with Vite configuration, it will look really familiar.
@@ -38,17 +82,7 @@ const config: ForgeConfig = {
         },
       ],
     }),
-    // Fuses are used to enable/disable various Electron functionality
-    // at package time, before code signing the application
-    new FusesPlugin({
-      version: FuseVersion.V1,
-      [FuseV1Options.RunAsNode]: false,
-      [FuseV1Options.EnableCookieEncryption]: true,
-      [FuseV1Options.EnableNodeOptionsEnvironmentVariable]: false,
-      [FuseV1Options.EnableNodeCliInspectArguments]: false,
-      [FuseV1Options.EnableEmbeddedAsarIntegrityValidation]: true,
-      [FuseV1Options.OnlyLoadAppFromAsar]: true,
-    }),
+    fusesPlugin,
   ],
 };
 

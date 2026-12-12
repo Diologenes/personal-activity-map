@@ -1,21 +1,33 @@
-import { ipcRenderer, webUtils } from 'electron';
+import { ipcRenderer, webUtils, type IpcRendererEvent } from 'electron';
 import type { GarminMapApi } from '../../../shared/types/garmin-map-api';
+
+const invokeImport = async <Result>(channel: string, onStatus: (status: string) => void, ...args: unknown[]): Promise<Result> => {
+  const listener = (_event: IpcRendererEvent, status: string) => onStatus(status);
+  ipcRenderer.on('activities:import-status', listener);
+  try {
+    return await ipcRenderer.invoke(channel, ...args);
+  } finally {
+    ipcRenderer.removeListener('activities:import-status', listener);
+  }
+};
 
 export const garminMapApi: GarminMapApi = {
   settings: {
     list: () => ipcRenderer.invoke('settings:list'),
     hasGarminApiKey: () => ipcRenderer.invoke('settings:has-garmin-api-key'),
     saveGarminApiKey: (apiKey: string) => ipcRenderer.invoke('settings:save-garmin-api-key', apiKey),
+    openLocalDataDirectory: () => ipcRenderer.invoke('settings:open-local-data-directory'),
   },
   activities: {
     list: () => ipcRenderer.invoke('activities:list'),
     setHidden: (id, hideActivity) => ipcRenderer.invoke('activities:set-hidden', id, hideActivity),
     delete: (id) => ipcRenderer.invoke('activities:delete', id),
     deleteAll: () => ipcRenderer.invoke('activities:delete-all'),
-    importGarmin: () => ipcRenderer.invoke('activities:import'),
-    importFit: async (files) =>
-      ipcRenderer.invoke(
+    importGarmin: (onStatus) => invokeImport('activities:import-garmin', onStatus),
+    importFit: async (files, onStatus) =>
+      invokeImport(
         'activities:import-fit',
+        onStatus,
         files.map((file) => webUtils.getPathForFile(file)),
       ),
   },

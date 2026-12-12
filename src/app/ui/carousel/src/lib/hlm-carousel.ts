@@ -15,7 +15,13 @@ import { EmblaCarouselDirective } from 'embla-carousel-angular';
     '(keydown)': 'onKeydown($event)',
   },
   template: `
-    <div emblaCarousel class="overflow-hidden" [plugins]="plugins()" [options]="_emblaOptions()" [subscribeToEvents]="['init', 'select', 'reInit']" (emblaChange)="onEmblaEvent($event)">
+    <div
+      emblaCarousel
+      class="overflow-hidden"
+      [plugins]="plugins()"
+      [options]="_emblaOptions()"
+      [subscribeToEvents]="['init', 'select', 'reInit']"
+      (emblaChange)="onEmblaEvent($event)">
       <ng-content select="[hlmCarouselContent],hlm-carousel-content" />
     </div>
     <ng-content />

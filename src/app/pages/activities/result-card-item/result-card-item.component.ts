@@ -14,7 +14,20 @@ import { toast } from '@spartan-ng/brain/sonner';
 
 @Component({
   selector: 'app-activities-result-card-item',
-  imports: [ActivityDistancePipe, ActivityDurationPipe, ActivityStartPipe, HlmButton, HlmCard, HlmCardAction, HlmCardContent, HlmCardHeader, HlmCardTitle, HlmToggle, NgIcon, UpperCasePipe],
+  imports: [
+    ActivityDistancePipe,
+    ActivityDurationPipe,
+    ActivityStartPipe,
+    HlmButton,
+    HlmCard,
+    HlmCardAction,
+    HlmCardContent,
+    HlmCardHeader,
+    HlmCardTitle,
+    HlmToggle,
+    NgIcon,
+    UpperCasePipe,
+  ],
   host: { class: '' },
   providers: [provideIcons({ lucideRouteArrowRight, lucideRotateCwClock, lucideBox, lucideTrash, lucideEyeOff, lucideEye })],
   templateUrl: './result-card-item.component.html',

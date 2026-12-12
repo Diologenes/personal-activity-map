@@ -5,7 +5,7 @@ import { HlmCard, HlmCardContent, HlmCardDescription, HlmCardHeader, HlmCardTitl
 import { HlmInput } from '@spartan-ng/helm/input';
 import { PageTitleComponent } from '../../components/page-title/page-title.component';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCircleCheck, lucideSave } from '@ng-icons/lucide';
+import { lucideCircleCheck, lucideFolderOpen, lucideSave } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { AppStore } from '../../app.store';
 import { SettingsService } from '../../services/settings.service';
@@ -18,8 +18,23 @@ const settingsFormSchema = z.object({
 
 @Component({
   selector: 'app-settings',
-  imports: [FormField, FormRoot, HlmButton, HlmCard, HlmCardContent, HlmCardDescription, HlmCardHeader, HlmCardTitle, HlmInput, PageTitleComponent, NgIcon, HlmAlert, HlmAlertTitle, HlmAlertDescription],
-  providers: [provideIcons({ lucideSave, lucideCircleCheck })],
+  imports: [
+    FormField,
+    FormRoot,
+    HlmButton,
+    HlmCard,
+    HlmCardContent,
+    HlmCardDescription,
+    HlmCardHeader,
+    HlmCardTitle,
+    HlmInput,
+    PageTitleComponent,
+    NgIcon,
+    HlmAlert,
+    HlmAlertTitle,
+    HlmAlertDescription,
+  ],
+  providers: [provideIcons({ lucideSave, lucideCircleCheck, lucideFolderOpen })],
   templateUrl: './settings.component.html',
 })
 export class SettingsComponent {
@@ -52,4 +67,13 @@ export class SettingsComponent {
       },
     },
   );
+
+  protected async openLocalDataDirectory() {
+    try {
+      await this._settingsService.openLocalDataDirectory();
+    } catch (error) {
+      toast.error('Could not open the local data folder.');
+      console.error(error);
+    }
+  }
 }

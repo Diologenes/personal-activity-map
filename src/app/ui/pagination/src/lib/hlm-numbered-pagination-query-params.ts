@@ -19,7 +19,7 @@ let nextId = 0;
   exportAs: 'hlmNumberedPaginationQueryParams',
   imports: [HlmPagination, HlmPaginationContent, HlmPaginationItem, HlmPaginationPrevious, HlmPaginationNext, HlmPaginationLink, HlmPaginationEllipsis, HlmSelectImports],
   template: `
-    <div class="text-muted-foreground flex items-center gap-1 text-sm text-nowrap">
+    <div class="flex items-center gap-1 text-sm text-nowrap text-muted-foreground">
       <b>{{ totalItems() }}</b>
       {{ totalItemsLabel() }} |
       <b>{{ _lastPageNumber() }}</b>
@@ -30,7 +30,12 @@ let nextId = 0;
       <ul hlmPaginationContent>
         @if (showEdges() && !_isFirstPageActive()) {
           <li hlmPaginationItem>
-            <hlm-pagination-previous [link]="link()" [queryParams]="{ page: currentPage() - 1 }" queryParamsHandling="merge" [text]="previousLabel()" [aria-label]="previousAriaLabel()" />
+            <hlm-pagination-previous
+              [link]="link()"
+              [queryParams]="{ page: currentPage() - 1 }"
+              queryParamsHandling="merge"
+              [text]="previousLabel()"
+              [aria-label]="previousAriaLabel()" />
           </li>
         }
 
@@ -39,7 +44,13 @@ let nextId = 0;
             @if (page === '...') {
               <hlm-pagination-ellipsis />
             } @else {
-              <a hlmPaginationLink [link]="currentPage() !== page ? link() : undefined" [queryParams]="{ page }" queryParamsHandling="merge" [isActive]="currentPage() === page" [attr.tabindex]="currentPage() === page ? -1 : null">
+              <a
+                hlmPaginationLink
+                [link]="currentPage() !== page ? link() : undefined"
+                [queryParams]="{ page }"
+                queryParamsHandling="merge"
+                [isActive]="currentPage() === page"
+                [attr.tabindex]="currentPage() === page ? -1 : null">
                 {{ page }}
               </a>
             }

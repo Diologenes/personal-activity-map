@@ -1,10 +1,10 @@
 import AdmZip from 'adm-zip';
-import type { FeatureCollection, LineString } from 'geojson';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
+import type { ActivityRoute } from '../../shared/types/activity-route';
 import { readFitActivity } from './fit-activity-reader';
 
-export const readActivityRouteFromArchive = async (archivePath: string): Promise<FeatureCollection<LineString> | null> => {
+export const readActivityRouteFromArchive = async (archivePath: string): Promise<ActivityRoute | null> => {
   try {
     const archive = new AdmZip(await readFile(archivePath));
     const fitEntries = archive.getEntries().filter((entry) => !entry.isDirectory && /\.fit$/i.test(entry.entryName));

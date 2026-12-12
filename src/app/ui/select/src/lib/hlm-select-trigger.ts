@@ -13,9 +13,17 @@ import type { ClassValue } from 'cn';
   imports: [NgIcon, BrnSelectTrigger, BrnFieldControlDescribedBy],
   providers: [provideIcons({ lucideChevronDown })],
   template: `
-    <button brnSelectTrigger brnFieldControlDescribedBy [forceInvalid]="forceInvalid()" [id]="buttonId()" [class]="_computedClass()" [aria-invalid]="ariaInvalidInput()" [attr.data-size]="size()" data-slot="select-trigger">
+    <button
+      brnSelectTrigger
+      brnFieldControlDescribedBy
+      [forceInvalid]="forceInvalid()"
+      [id]="buttonId()"
+      [class]="_computedClass()"
+      [aria-invalid]="ariaInvalidInput()"
+      [attr.data-size]="size()"
+      data-slot="select-trigger">
       <ng-content />
-      <ng-icon name="lucideChevronDown" class="text-muted-foreground text-[length:--spacing(4)] ms-auto" />
+      <ng-icon name="lucideChevronDown" class="ms-auto text-[length:--spacing(4)] text-muted-foreground" />
     </button>
   `,
 })

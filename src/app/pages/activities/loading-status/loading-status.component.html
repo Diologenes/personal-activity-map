@@ -1,1 +1,5 @@
-<app-component-status-box icon="spinner" [title]="title()" [description]="description()" />
+<app-component-status-box icon="spinner" [title]="title()" [description]="description()">
+  @if (state() === 'importing' && importStatus(); as status) {
+      <p class="max-w-xs text-xs wrap-anywhere text-muted-foreground">{{ status }}</p>
+  }
+</app-component-status-box>

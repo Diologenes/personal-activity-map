@@ -2,32 +2,33 @@
 @let singleActivity = activityList.length === 1 ? activityList[0] : null;
 @let totals = activityTotals();
 
-<section class="border-border bg-background/95 rounded-3xl border px-5 shadow-lg backdrop-blur-md">
-  <h2 class="flex min-h-12 items-center py-2 text-sm font-semibold wrap-anywhere">{{ singleActivity ? singleActivity.activityName : 'Activity summary' }}</h2>
-  <dl class="grid grid-cols-2 gap-3 pb-4 text-sm">
+<section>
+  <h2 class="truncate text-sm font-semibold">{{ singleActivity ? singleActivity.activityName : 'Activity summary' }}</h2>
+  <dl class="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
     @if (!singleActivity) {
       <div>
-        <dt class="text-subtle-foreground text-xs">Activities</dt>
+        <dt class="text-xs text-subtle-foreground">Activities</dt>
         <dd class="font-semibold tabular-nums">{{ activityList.length }}</dd>
       </div>
     }
     <div>
-      <dt class="text-subtle-foreground text-xs">{{ singleActivity ? 'Distance' : 'Total distance' }}</dt>
+      <dt class="text-xs text-subtle-foreground">{{ singleActivity ? 'Distance' : 'Total distance' }}</dt>
       <dd class="font-semibold tabular-nums">{{ totals.distance | activityDistance }}</dd>
     </div>
     <div>
-      <dt class="text-subtle-foreground text-xs">{{ singleActivity ? 'Duration' : 'Total duration' }}</dt>
+      <dt class="text-xs text-subtle-foreground">{{ singleActivity ? 'Duration' : 'Total duration' }}</dt>
       <dd class="font-semibold tabular-nums">{{ totals.duration | activityDuration }}</dd>
     </div>
     @if (singleActivity) {
-      <div class="min-w-0 wrap-anywhere">
-        <dt class="text-subtle-foreground text-xs">Location</dt>
-        <dd class="font-semibold">{{ singleActivity.locationName || '—' }}</dd>
+      <div class="min-w-0">
+        <dt class="text-xs text-subtle-foreground">Location</dt>
+        <dd class="truncate font-semibold">{{ singleActivity.locationName || '—' }}</dd>
       </div>
       <div>
-        <dt class="text-subtle-foreground text-xs">Date</dt>
+        <dt class="text-xs text-subtle-foreground">Date</dt>
         <dd class="font-semibold">{{ singleActivity.beginTimestamp | activityStart: false }}</dd>
       </div>
     }
   </dl>
 </section>
+<ng-content />

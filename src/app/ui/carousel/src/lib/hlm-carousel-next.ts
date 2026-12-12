@@ -24,7 +24,9 @@ import { HlmCarousel } from './hlm-carousel';
 export class HlmCarouselNext {
   private readonly _button = inject(HlmButton);
   protected readonly _carousel = inject(HlmCarousel);
-  private readonly _computedClass = computed(() => hlm('rounded-full absolute h-8 w-8', this._carousel.orientation() === 'horizontal' ? '-end-12 top-1/2 -translate-y-1/2' : '-bottom-12 left-1/2 -translate-x-1/2 rotate-90'));
+  private readonly _computedClass = computed(() =>
+    hlm('rounded-full absolute h-8 w-8', this._carousel.orientation() === 'horizontal' ? '-end-12 top-1/2 -translate-y-1/2' : '-bottom-12 left-1/2 -translate-x-1/2 rotate-90'),
+  );
   protected readonly isDisabled = () => !this._carousel.canScrollNext();
 
   constructor() {

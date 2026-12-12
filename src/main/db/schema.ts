@@ -1,5 +1,4 @@
-import { integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import type { FeatureCollection, LineString } from 'geojson';
+import { blob, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const activities = sqliteTable('activities', {
   id: integer('id').primaryKey({ autoIncrement: true }),
@@ -18,5 +17,5 @@ export const activities = sqliteTable('activities', {
   importSource: text('import_source').notNull(),
   importedAt: text('imported_at').notNull(),
   hideActivity: integer('hide_activity', { mode: 'boolean' }).notNull().default(false),
-  routeGeoJson: text('route_geojson', { mode: 'json' }).$type<FeatureCollection<LineString>>(),
+  routeGeoJson: blob('route_geojson', { mode: 'buffer' }),
 });

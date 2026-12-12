@@ -9,7 +9,7 @@ import { classes } from '@spartan-ng/helm/utils';
   host: { 'data-slot': 'field-separator' },
   template: `
     <hlm-separator class="absolute inset-0 top-1/2" />
-    <span data-slot="field-separator-content" class="text-muted-foreground px-2 bg-background relative mx-auto block w-fit">
+    <span data-slot="field-separator-content" class="relative mx-auto block w-fit bg-background px-2 text-muted-foreground">
       <ng-content />
     </span>
   `,

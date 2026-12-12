@@ -16,18 +16,17 @@
     </div>
 
     <div>
+      @let selection = selectedActivity();
       <label for="activity-id" class="mb-2 block text-sm font-medium text-foreground">Activity</label>
-      <hlm-select [formField]="filterForm.activityId" [itemToString]="activityLabel">
+      <hlm-select #activityField [formField]="filterForm.activityId" [itemToString]="activityLabel">
         <hlm-select-trigger buttonId="activity-id" class="w-full">
-          <hlm-select-value [placeholder]="activityPlaceholder()" />
+          <hlm-select-value class="block! min-w-0 truncate" [placeholder]="activityPlaceholder()" [attr.title]="selection?.label" />
         </hlm-select-trigger>
-        <hlm-select-content *hlmSelectPortal showScroll>
+        <hlm-select-content *hlmSelectPortal showScroll class="max-w-[calc(100vw-4.5rem)] min-w-[min(24rem,calc(100vw-4.5rem))]">
           <hlm-select-item value="">All</hlm-select-item>
           @for (activity of availableVisibleActivities(); track activity.value) {
             <hlm-select-item [value]="activity.value"
-              ><span class="min-w-0"
-                ><span class="truncate">{{ activity.label }}</span></span
-              ></hlm-select-item
+              ><span class="min-w-0 wrap-anywhere">{{ activity.label }}</span></hlm-select-item
             >
           }
         </hlm-select-content>
@@ -52,7 +51,13 @@
 
     <div class="mt-4">
       <span class="mb-3 block text-sm font-medium text-foreground">Line width</span>
-      <hlm-slider [min]="0" [max]="routeWeights.length - 1" [step]="1" [tickLabelInterval]="1" [formatTick]="routeWeightLabel" [(value)]="mapDesignForm.routeWeightPosition().value" />
+      <hlm-slider
+        [min]="0"
+        [max]="routeWeights.length - 1"
+        [step]="1"
+        [tickLabelInterval]="1"
+        [formatTick]="routeWeightLabel"
+        [(value)]="mapDesignForm.routeWeightPosition().value" />
     </div>
   </div>
 </aside>

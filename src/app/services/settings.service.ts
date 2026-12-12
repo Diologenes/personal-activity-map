@@ -22,4 +22,8 @@ export class SettingsService {
     if (result.ok) this._appStore.setGarminKeyStatus('configured');
     return result;
   }
+
+  openLocalDataDirectory() {
+    return window.garminMap.settings.openLocalDataDirectory();
+  }
 }

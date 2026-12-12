@@ -20,8 +20,9 @@ export class ActivitiesComponent {
   protected readonly visibleActivities = this._appStore.visibleActivities;
 
   protected readonly loadingState = computed<ActivityLoadingState | null>(() => {
-    if (this._appStore.isImportingGarmin()) return 'importing';
+    const operation = this._appStore.activityOperation();
+    if (operation === 'garmin-import' || operation === 'fit-import') return 'importing';
     if (this.activityStatus() === 'loading') return 'loading';
-    return this._appStore.activityOperation() === 'delete-all' ? 'deleting' : null;
+    return operation === 'delete-all' ? 'deleting' : null;
   });
 }

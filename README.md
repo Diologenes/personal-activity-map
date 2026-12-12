@@ -2,7 +2,7 @@
 
 Personal Activity Map brings your Garmin Connect activities and local FIT files together in one desktop app. See where you've been on a map of your GPS tracks and compare your distance and activity time across years.
 
-![Map showing GPS routes from all years in the default theme](documentation/images/map-2.png)
+[Downloads and installation instructions for macOS (Apple Silicon) and Windows (x64)](https://github.com/Diologenes/personal-activity-map/releases)
 
 ## Explore your activities
 
@@ -10,7 +10,13 @@ Personal Activity Map brings your Garmin Connect activities and local FIT files 
 
 Show all your GPS routes at once, filter them by year, or pick a single activity. The map summarizes the distance and duration of the routes on screen. Switch between the **Default** and **Dark** themes and adjust **Line width** to make dense routes easier to read.
 
-![Dark map showing routes from 2024, with a summary of their count, distance, and duration](documentation/images/map-1.png)
+![Map showing GPS routes from all years in the default theme](documentation/images/map-1.png)
+
+![Dark map showing routes from all years, with a summary of their count, distance, and duration](documentation/images/map-2.png)
+
+Select an activity to see its distance, duration, location, and date. When elevation data is available, hover over the elevation profile to see the corresponding position on the route.
+
+![Detail view](documentation/images/map-3.png)
 
 ### Activities and yearly statistics
 
@@ -31,14 +37,14 @@ npm start
 
 ## Import your activities
 
-- **Garmin Connect.** While signed in to Garmin Connect in your browser, create a personal API key. Save it in **Settings** in the desktop app, then open **Activities** and select **Update Garmin activities**. Use the same button whenever you want to import new activities. [Personal API key settings in Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken)
-- **Local FIT files.** In **Activities**, open the three-dot menu beside **Update Garmin activities** and choose **Manual upload from .fit file**. Select one or more `.fit` or `.fit.gz` files. You can import local files without a Garmin account or API key. The app reports how many files it imported, skipped as duplicates, or failed to import.
+- **Garmin Connect.** While signed in to Garmin Connect in your browser, create a personal API key. Save it in **Settings** in the desktop app, then open **Activities** and select **Import Garmin activities**. Use the same button whenever you want to import new activities. [Personal API key settings in Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken)
+- **Local FIT files.** In **Activities**, open the three-dot menu beside **Import Garmin activities** and choose **Import from .fit / .fit.gz file**. Select one or more `.fit` or `.fit.gz` files. You can import local files without a Garmin account or API key. The app reports how many files it imported, skipped as duplicates, or failed to import.
 
 ## Where your data is stored
 
 The app keeps imported activities, GPS tracks, and Garmin downloads on this device. An internet connection is needed to import from Garmin Connect and load the OpenStreetMap basemap from OpenFreeMap.
 
-Look for `PersonalActivityMap/LocalAppData` inside the application data folder for your system.
+To open the folder from the app, go to **Settings → Local data → Open data folder**. You can also find `PersonalActivityMap/LocalAppData` inside the application data folder for your system.
 
 | Platform | Application data folder                  |
 | -------- | ---------------------------------------- |
@@ -46,7 +52,7 @@ Look for `PersonalActivityMap/LocalAppData` inside the application data folder f
 | Windows  | `%APPDATA%`                              |
 | Linux    | `~/.config` or `$XDG_CONFIG_HOME` if set |
 
-The folder contains `db.sqlite` for activities and routes, `garmin-downloads/` for downloaded Garmin archives, and `settings.json` for the Garmin API key, which is stored in plain text. If you used an earlier version, the app can pick up an existing data folder and rename `garmin-map.sqlite` to `db.sqlite`.
+The folder contains `db.sqlite` for activities and routes, `garmin-downloads/` for downloaded Garmin archives, and `settings.json` for the Garmin API key, which is stored in plain text.
 
 Use **Activities → three-dot menu → Delete local data** to remove all imported activities and downloaded Garmin files from this device.
 

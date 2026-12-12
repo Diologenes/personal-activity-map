@@ -1,106 +1,77 @@
-import { afterRenderEffect, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { maplibreGL } from '@maplibre/maplibre-gl-leaflet';
-import { geoJSON, map, type GeoJSON, type Map as LeafletMap } from 'leaflet';
-import { setWorkerUrl } from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
-import 'leaflet/dist/leaflet.css';
-import 'maplibre-gl/dist/maplibre-gl.css';
+import { NgTemplateOutlet } from '@angular/common';
+import { afterRenderEffect, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideX } from '@ng-icons/lucide';
+import { HlmButton } from '@spartan-ng/helm/button';
 import type { ActivityListItem } from '../../../shared/types/activity-list-item';
-import { FilterComponent } from './filter/filter.component';
-import { ActivitySummaryComponent } from './activity-summary/activity-summary.component';
-import { defaultMapDesign, mapThemes } from './themes/map-themes';
-import { StatusBoxComponent } from '../../components/status-box/status-box.component';
 import { AppStore } from '../../app.store';
+import { StatusBoxComponent } from '../../components/status-box/status-box.component';
+import { ActivityMap } from './activity-map';
+import { ActivitySummaryComponent } from './activity-summary/activity-summary.component';
+import { ElevationProfileComponent } from './elevation-profile/elevation-profile.component';
+import { FilterComponent } from './filter/filter.component';
+import { defaultMapDesign, mapThemes } from './themes/map-themes';
 
-setWorkerUrl(workerUrl);
-
-const openStreetMapLink = '<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
-const openFreeMapAttribution = ['<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a>', '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a>', `Data from ${openStreetMapLink}`].join(' ');
+type ActivityWithGpsRoute = ActivityListItem & { routeGeoJson: NonNullable<ActivityListItem['routeGeoJson']> };
 
 @Component({
   selector: 'app-map',
-  imports: [FilterComponent, ActivitySummaryComponent, StatusBoxComponent],
+  imports: [FilterComponent, ActivitySummaryComponent, StatusBoxComponent, ElevationProfileComponent, HlmButton, NgIcon, NgTemplateOutlet],
+  providers: [provideIcons({ lucideX })],
   host: { class: 'isolate flex flex-1 flex-col' },
   templateUrl: './map.component.html',
 })
 export class MapComponent {
-  private readonly _appStore = inject(AppStore);
+  private readonly appStore = inject(AppStore);
   private readonly mapContainer = viewChild<ElementRef<HTMLDivElement>>('mapContainer');
+  private readonly filter = viewChild.required(FilterComponent);
   private readonly mapControls = viewChild.required<ElementRef<HTMLDivElement>>('mapControls');
-  private readonly mapView = signal<{ baseMap: LeafletMap; routes: GeoJSON } | null>(null);
+  private readonly routeDetails = viewChild<ElementRef<HTMLDivElement>>('routeDetails');
+  protected readonly elevationProfile = viewChild(ElevationProfileComponent);
+  private readonly activityMap = signal<ActivityMap | null>(null);
 
   protected readonly filteredActivities = signal<readonly ActivityListItem[]>([]);
-  protected readonly activeRoutes = computed(() => this.filteredActivities().filter(({ routeGeoJson }) => routeGeoJson !== null && routeGeoJson.features.length > 0));
-  protected readonly loadingState = this._appStore.activityStatus;
+  protected readonly selectedActivity = signal<ActivityListItem | null>(null);
+  protected readonly activitiesWithRoutes = computed(() =>
+    this.filteredActivities().filter((activity): activity is ActivityWithGpsRoute => {
+      const route = activity.routeGeoJson;
+      return route !== null && route.features.length > 0;
+    }),
+  );
+  protected readonly loadingState = this.appStore.activityStatus;
   protected readonly mapDesign = signal(defaultMapDesign);
 
-  private readonly activeMapTheme = computed(() => mapThemes[this.mapDesign().theme]);
-
   constructor() {
-    const destroyRef = inject(DestroyRef);
-    afterRenderEffect(() => {
-      const mapContainer = this.mapContainer()?.nativeElement;
-      if (!mapContainer) return;
-      const baseMap = map(mapContainer, { trackResize: false, preferCanvas: true, maxZoom: 19 }).setView([51.16, 10.45], 6);
-      baseMap.attributionControl.setPrefix(false);
-      baseMap.zoomControl.setPosition('topright');
+    afterRenderEffect((onCleanup) => {
+      const container = this.mapContainer()?.nativeElement;
+      if (!container) return;
 
-      const routes = geoJSON(undefined, { interactive: false }).addTo(baseMap);
-      this.mapView.set({ baseMap, routes });
+      const activityMap = new ActivityMap(container);
+      this.activityMap.set(activityMap);
 
-      const resizeObserver = new ResizeObserver(() => baseMap.invalidateSize({ debounceMoveend: true }));
-      resizeObserver.observe(mapContainer);
-
-      destroyRef.onDestroy(() => {
-        resizeObserver.disconnect();
-        baseMap.remove();
+      onCleanup(() => {
+        this.activityMap.set(null);
+        activityMap.destroy();
       });
     });
 
     afterRenderEffect(() => {
-      const mapView = this.mapView();
-      if (!mapView) return;
+      const activityMap = this.activityMap();
+      if (!activityMap) return;
 
-      const { baseMap, routes } = mapView;
-
-      routes.clearLayers();
-      for (const { routeGeoJson } of this.activeRoutes()) {
-        if (routeGeoJson) routes.addData(routeGeoJson);
-      }
-
-      const bounds = routes.getBounds();
-      if (bounds.isValid()) {
-        const controlsBounds = this.mapControls().nativeElement.getBoundingClientRect();
-        const mapBounds = baseMap.getContainer().getBoundingClientRect();
-        const leftInset = controlsBounds.bottom > mapBounds.top ? controlsBounds.right - mapBounds.left : 0;
-        baseMap.invalidateSize({ debounceMoveend: true });
-        baseMap.fitBounds(bounds, { paddingTopLeft: [leftInset + 24, 24], paddingBottomRight: [24, 24], maxZoom: 16 });
-      }
-    });
-
-    afterRenderEffect((onCleanup) => {
-      const mapView = this.mapView();
-      if (!mapView) return;
-
-      const { baseMap } = mapView;
-      const { style, designAttribution } = this.activeMapTheme();
-      const background = maplibreGL({
-        style,
-        attributionControl: { customAttribution: designAttribution ? `${openFreeMapAttribution} · ${designAttribution}` : openFreeMapAttribution },
-      }).addTo(baseMap);
-      onCleanup(() => background.remove());
+      const activities = this.activitiesWithRoutes();
+      const controls = this.mapControls().nativeElement;
+      const onRouteClick = this.selectedActivity() ? undefined : (activityId: number) => this.filter().selectActivity(activityId);
+      activityMap.showRoutes(activities, controls, this.routeDetails()?.nativeElement, onRouteClick);
     });
 
     afterRenderEffect(() => {
-      const mapView = this.mapView();
-      if (!mapView) return;
+      const { theme, routeWeight } = this.mapDesign();
+      this.activityMap()?.setDesign(mapThemes[theme], routeWeight);
+    });
 
-      const { baseMap, routes } = mapView;
-      const { routeColorVariable } = this.activeMapTheme();
-      const color = getComputedStyle(baseMap.getContainer()).getPropertyValue(routeColorVariable).trim();
-      const routeStyle = { color, weight: this.mapDesign().routeWeight };
-      routes.options.style = routeStyle;
-      routes.setStyle(routeStyle);
+    afterRenderEffect(() => {
+      this.activityMap()?.setProfilePoint(this.elevationProfile()?.hoveredPoint() ?? null);
     });
   }
 }

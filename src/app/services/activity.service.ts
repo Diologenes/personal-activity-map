@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import type { ActivityListItem, ActivityWithRouteJson } from '../../shared/types/activity-list-item';
 import type { ActivityImportErrorCode, ActivityImportResult } from '../../shared/types/garmin-map-api';
@@ -10,9 +10,9 @@ const importErrorMessages: Record<ActivityImportErrorCode, string> = {
   'import-failed': 'Could not import activities from Garmin. Please try again.',
 };
 
-const parseActivity = ({ routeGeoJsonText, ...activity }: ActivityWithRouteJson): ActivityListItem => {
+const parseActivity = ({ routeGeoJson, ...activity }: ActivityWithRouteJson): ActivityListItem => {
   try {
-    return { ...activity, routeGeoJson: routeGeoJsonText === null ? null : (JSON.parse(routeGeoJsonText) as ActivityListItem['routeGeoJson']) };
+    return { ...activity, routeGeoJson: routeGeoJson === null ? null : (JSON.parse(routeGeoJson) as ActivityListItem['routeGeoJson']) };
   } catch (error) {
     console.error(`Could not read route for activity ${activity.id}.`, error);
     return { ...activity, routeGeoJson: null };
@@ -22,46 +22,53 @@ const parseActivity = ({ routeGeoJsonText, ...activity }: ActivityWithRouteJson)
 @Injectable({ providedIn: 'root' })
 export class ActivityService {
   private readonly _appStore = inject(AppStore);
+  private readonly _importStatus = signal<string | undefined>(undefined);
+  readonly importStatus = this._importStatus.asReadonly();
 
   async loadActivities() {
     try {
       const activities = await window.garminMap.activities.list();
       this._appStore.setActivities(activities.map(parseActivity));
     } catch (error) {
-      this._appStore.setActivityStatus('error');
+      this._appStore.markActivityLoadFailed();
       console.error('Could not load activities.', error);
+    } finally {
+      if (this._appStore.activityOperation() === 'initialize-activity-list') this._appStore.setActivityOperation(null);
     }
   }
 
   async importGarmin() {
     if (this._appStore.activityActionsDisabled() || this._appStore.garminKeyStatus() !== 'configured') return false;
-    this._appStore.setGarminImport('importing');
-
-    let result: ActivityImportResult;
+    this._appStore.setActivityOperation('garmin-import');
     try {
-      result = await window.garminMap.activities.importGarmin();
-    } catch (error) {
-      console.error('Garmin import failed.', error);
-      result = { ok: false, code: 'import-failed' };
-    }
+      let result: ActivityImportResult;
+      try {
+        result = await window.garminMap.activities.importGarmin((status) => this._importStatus.set(status));
+      } catch (error) {
+        console.error('Garmin import failed.', error);
+        result = { ok: false, code: 'import-failed' };
+      }
 
-    if (result.ok) {
-      if (result.importedCount > 0) await this.refreshActivitiesAfterImport();
-      this._appStore.recordCompletedActivityImport();
-      toast.success(result.importedCount === 0 ? 'No new Garmin activities.' : `Saved ${result.importedCount} new Garmin activities.`);
-    } else {
-      if (result.code === 'missing-api-key') this._appStore.setGarminKeyStatus('missing');
-      toast.error(importErrorMessages[result.code]);
+      if (result.ok) {
+        if (result.importedCount > 0) await this.refreshActivitiesAfterImport();
+        this._appStore.recordCompletedActivityImport();
+        toast.success(result.importedCount === 0 ? 'No new Garmin activities.' : `Saved ${result.importedCount} new Garmin activities.`);
+      } else {
+        if (result.code === 'missing-api-key') this._appStore.setGarminKeyStatus('missing');
+        toast.error(importErrorMessages[result.code]);
+      }
+      return result.ok;
+    } finally {
+      this._importStatus.set(undefined);
+      this._appStore.setActivityOperation(null);
     }
-    this._appStore.setGarminImport(result);
-    return result.ok;
   }
 
   async importFit(files: readonly File[]) {
     if (this._appStore.activityActionsDisabled()) throw new Error('Wait for the current activity operation to finish.');
     this._appStore.setActivityOperation('fit-import');
     try {
-      const result = await window.garminMap.activities.importFit(files);
+      const result = await window.garminMap.activities.importFit(files, (status) => this._importStatus.set(status));
       if (result.importedCount > 0) {
         await this.refreshActivitiesAfterImport();
         this._appStore.recordCompletedActivityImport();
@@ -79,6 +86,7 @@ export class ActivityService {
       }
       return result;
     } finally {
+      this._importStatus.set(undefined);
       this._appStore.setActivityOperation(null);
     }
   }
@@ -129,6 +137,6 @@ export class ActivityService {
 
   private async refreshActivitiesAfterImport() {
     await this.loadActivities();
-    if (this._appStore.activityStatus() === 'error') toast.error('Activities were saved, but the list could not be refreshed.');
+    if (this._appStore.activityLoadFailed()) toast.error('Activities were saved, but the list could not be refreshed.');
   }
 }

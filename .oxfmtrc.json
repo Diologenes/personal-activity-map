@@ -1,5 +1,11 @@
 {
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "singleQuote": true,
-  "printWidth": 300,
-  "sortPackageJson": true
+  "printWidth": 180,
+  "bracketSameLine": true,
+  "sortPackageJson": true,
+  "sortTailwindcss": {
+    "stylesheet": "./src/index.css",
+    "functions": ["cn", "cva"]
+  }
 }

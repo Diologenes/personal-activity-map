@@ -5,6 +5,7 @@ import { promisify } from 'node:util';
 import { gunzip } from 'node:zlib';
 import type { ManualImportResult } from '../../shared/types/garmin-map-api';
 import { insertNewActivities, type NewActivity } from '../repositories/db.activities.repository';
+import { logger } from '../utils/logger';
 import { readFitActivity } from './fit-activity-reader';
 
 const decompress = promisify(gunzip);
@@ -35,8 +36,8 @@ const readManualActivity = async (filePath: string): Promise<NewActivity> => {
 
   return {
     fitSha256: createHash('sha256').update(data).digest('hex'),
-    importSource: 'manual',
-    activityName: `Manual Import (${sportLabel})`,
+    importSource: 'fit-import',
+    activityName: `Fit Import (${sportLabel})`,
     activityType,
     locationName: '',
     beginTimestamp,
@@ -50,16 +51,21 @@ const readManualActivity = async (filePath: string): Promise<NewActivity> => {
   };
 };
 
-export const importFitActivities = async (filePaths: readonly string[]): Promise<ManualImportResult> => {
+export const importFitActivities = async (filePaths: readonly string[], reportStatus: (status: string) => void): Promise<ManualImportResult> => {
+  logger.info('Importing FIT activities...');
   const activities: NewActivity[] = [];
   const failures: ManualImportResult['failures'] = [];
 
   for (const filePath of filePaths) {
+    const name = path.basename(filePath) || 'Unknown file';
+    reportStatus(`Processing file ${name} ...`);
+    logger.info(`Importing from "${filePath}"...`);
     try {
       activities.push(await readManualActivity(filePath));
     } catch (error) {
+      logger.warn('Could not import FIT file %s. %O', name, error);
       const message = error instanceof Error && !('path' in error) ? error.message : 'Could not read the file.';
-      failures.push({ name: path.basename(filePath) || 'Unknown file', message });
+      failures.push({ name, message });
     }
   }
 

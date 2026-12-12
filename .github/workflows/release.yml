@@ -1,12 +1,25 @@
 name: Release desktop app
+run-name: Release ${{ inputs.tag || github.ref_name }}
 
 on:
   push:
     tags:
       - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag (for example v1.0.6)
+        required: true
+        type: string
 
 permissions:
   contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   build:
@@ -24,16 +37,25 @@ jobs:
             runner: windows-2025
             arch: x64
             artifact: windows-x64
-            path: out/make/squirrel.windows/x64/*.exe
+            path: out/make/*-Setup-*.exe
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || '' }}
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - name: Set app version from release tag
+        shell: bash
+        run: |
+          if [[ "$RELEASE_TAG" != v[0-9]* ]]; then
+            echo '::error::Expected a version tag such as v1.0.6.'
+            exit 1
+          fi
+          npm version "${RELEASE_TAG#v}" --no-git-tag-version --allow-same-version --ignore-scripts
       - run: npm run make -- --arch=${{ matrix.arch }}
       - uses: actions/upload-artifact@v7
         with:
@@ -52,12 +74,43 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: release-assets
-      - name: Create release with installers
+      - name: Publish installers on GitHub
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          RELEASE_TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$RELEASE_TAG" --verify-tag --generate-notes \
-            release-assets/macos-arm64/*.zip release-assets/windows-x64/*.exe
+          installers=(release-assets/macos-arm64/*.zip release-assets/windows-x64/*.exe)
+
+          if existing_assets=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name'); then
+            for installer in "${installers[@]}"; do
+              if ! grep -Fxq -- "${installer##*/}" <<< "$existing_assets"; then
+                gh release upload "$RELEASE_TAG" "$installer"
+              fi
+            done
+            exit 0
+          fi
+
+          cat > "$RUNNER_TEMP/release-notes.md" <<'EOF'
+          ## Downloads and installation
+
+          Download the file for your platform from **Assets** below.
+
+          ### macOS (Apple Silicon)
+
+          Download the ZIP with `darwin-arm64` in its name, extract it, and move `PersonalActivityMap.app` to **Applications**.
+
+          This build is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch because it cannot verify the developer. If you trust the download and choose to proceed, follow [Apple’s instructions for opening an app that hasn’t been notarized](https://support.apple.com/en-us/102445).
+
+          ### Windows (x64)
+
+          Download the `Setup-…-x64.exe` file and run it. The setup wizard lets you choose the installation folder.
+
+          The installer is unsigned. If **Microsoft Defender SmartScreen** displays a warning and you trust the download, select **More info → Run anyway** if available.
+
+          On Windows 11, **Smart App Control** may block the installer outright. It has no per-app exception. If it blocks this build, installing it would require turning off Smart App Control system-wide. See [Microsoft’s Smart App Control FAQ](https://support.microsoft.com/en-us/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions). Managed PCs may also block the installer through organizational policy.
+
+          EOF
+
+          gh release create "$RELEASE_TAG" --verify-tag --generate-notes --notes-file "$RUNNER_TEMP/release-notes.md" \
+            "${installers[@]}"

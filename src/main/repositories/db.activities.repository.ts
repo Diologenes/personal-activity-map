@@ -1,10 +1,17 @@
-import { desc, eq, isNotNull, sql } from 'drizzle-orm';
+import { desc, eq, isNotNull } from 'drizzle-orm';
+import { brotliCompressSync, brotliDecompressSync, constants } from 'node:zlib';
 import type { GarminActivityWithRoute } from '../../shared/schemas/garmin-activity.schema';
 import type { ActivityWithRouteJson } from '../../shared/types/activity-list-item';
+import type { ActivityRoute } from '../../shared/types/activity-route';
 import { getDatabase } from '../db/database';
 import { activities as activitiesTable } from '../db/schema';
+import { logger } from '../utils/logger';
 
-export type NewActivity = Omit<typeof activitiesTable.$inferInsert, 'id' | 'importedAt'>;
+const routeCompressionOptions = { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } };
+
+export type NewActivity = Omit<typeof activitiesTable.$inferInsert, 'id' | 'importedAt' | 'routeGeoJson'> & {
+  routeGeoJson?: ActivityRoute | null;
+};
 
 export const getExistingGarminActivityIds = (): Set<number> => {
   const rows = getDatabase().select({ garminActivityId: activitiesTable.garminActivityId }).from(activitiesTable).where(isNotNull(activitiesTable.garminActivityId)).all();
@@ -18,10 +25,14 @@ export const insertNewActivities = (activities: readonly NewActivity[]): number 
   return db.transaction((transaction) => {
     let inserted = 0;
 
-    for (const activity of activities) {
+    for (const { routeGeoJson, ...activity } of activities) {
       const result = transaction
         .insert(activitiesTable)
-        .values({ ...activity, importedAt })
+        .values({
+          ...activity,
+          importedAt,
+          routeGeoJson: routeGeoJson == null ? null : brotliCompressSync(JSON.stringify(routeGeoJson), routeCompressionOptions),
+        })
         .onConflictDoNothing()
         .run();
 
@@ -47,7 +58,7 @@ export const insertNewGarminActivities = (activities: readonly GarminActivityWit
       locationName: activity.locationName,
       movingDuration: activity.movingDuration ?? null,
       routeGeoJson: activity.routeGeoJson,
-      importSource: 'Garmin',
+      importSource: 'garmin',
     })),
   );
 
@@ -63,13 +74,23 @@ export const getActivityList = (): ActivityWithRouteJson[] =>
       duration: activitiesTable.duration,
       locationName: activitiesTable.locationName,
       hideActivity: activitiesTable.hideActivity,
-      routeGeoJsonText: sql<string | null>`cast(${activitiesTable.routeGeoJson} as text)`,
+      compressedRoute: activitiesTable.routeGeoJson,
     })
     .from(activitiesTable)
     .orderBy(desc(activitiesTable.beginTimestamp))
-    .all();
+    .all()
+    .map(({ compressedRoute, ...activity }) => {
+      try {
+        const routeGeoJson = compressedRoute === null ? null : brotliDecompressSync(compressedRoute).toString('utf8');
+        return { ...activity, routeGeoJson };
+      } catch (error) {
+        logger.warn('Could not decompress route for activity %s. %O', activity.id, error);
+        return { ...activity, routeGeoJson: null };
+      }
+    });
 
-export const getGarminActivityId = (id: number): number | null => getDatabase().select({ garminActivityId: activitiesTable.garminActivityId }).from(activitiesTable).where(eq(activitiesTable.id, id)).get()?.garminActivityId ?? null;
+export const getGarminActivityId = (id: number): number | null =>
+  getDatabase().select({ garminActivityId: activitiesTable.garminActivityId }).from(activitiesTable).where(eq(activitiesTable.id, id)).get()?.garminActivityId ?? null;
 
 export const setActivityHidden = (id: number, hideActivity: boolean): void => {
   getDatabase().update(activitiesTable).set({ hideActivity }).where(eq(activitiesTable.id, id)).run();

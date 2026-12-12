@@ -11,9 +11,7 @@
 
   @if (loadingState(); as state) {
     <app-activity-loading-status [state]="state" />
-  }
-
-  @if (activityStatus() === 'ready' && !hasActivities) {
+  } @else if (activityStatus() === 'ready' && !hasActivities) {
     <app-component-status-box icon="lucidePersonEllipse" title="No activities found" description="Import your activities first" />
   }
 

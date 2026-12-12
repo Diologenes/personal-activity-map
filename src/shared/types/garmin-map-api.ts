@@ -14,10 +14,11 @@ export type GarminMapApi = {
     list: () => Promise<AppSettings>;
     hasGarminApiKey: () => Promise<boolean>;
     saveGarminApiKey: (apiKey: string) => Promise<{ ok: true } | { ok: false; message: string }>;
+    openLocalDataDirectory: () => Promise<void>;
   };
   activities: {
-    importGarmin: () => Promise<ActivityImportResult>;
-    importFit: (files: readonly File[]) => Promise<ManualImportResult>;
+    importGarmin: (onStatus: (status: string) => void) => Promise<ActivityImportResult>;
+    importFit: (files: readonly File[], onStatus: (status: string) => void) => Promise<ManualImportResult>;
     list: () => Promise<ActivityWithRouteJson[]>;
     setHidden: (id: number, hideActivity: boolean) => Promise<void>;
     delete: (id: number) => Promise<void>;

@@ -30,7 +30,9 @@
   --color-indigo-900: #39446f;
   --color-indigo-950: #262b45;
 
-  --background-image-app-glow: radial-gradient(ellipse at 0% 0%, color-mix(in oklab, var(--color-indigo-800) 14%, transparent), transparent 95%), radial-gradient(ellipse at 100% 20%, color-mix(in oklab, var(--color-orchid-900) 35%, transparent), transparent 72%);
+  --background-image-app-glow:
+    radial-gradient(ellipse at 0% 0%, color-mix(in oklab, var(--color-indigo-800) 14%, transparent), transparent 95%),
+    radial-gradient(ellipse at 100% 20%, color-mix(in oklab, var(--color-orchid-900) 35%, transparent), transparent 72%);
   --background-image-brand: linear-gradient(145deg, var(--color-indigo-700), var(--color-orchid-800));
 }
 
@@ -78,7 +80,9 @@
   color: var(--foreground);
 
   --map-route-default: var(--color-orchid-800);
-  --map-route-dark: #ffd08f;
+  --map-route-dark: var(--color-amber-200);
+  --map-route-hover-default: var(--color-orchid-400);
+  --map-route-hover-dark: var(--color-orchid-400);
 }
 
 ::selection {
@@ -135,6 +139,28 @@ a[href]:not(.no-underline, [role='button']) {
 
 app-map .leaflet-container {
   background: var(--background);
+}
+app-map .leaflet-tooltip.route-endpoint-label {
+  display: grid;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  padding: 0;
+  border-radius: 100%;
+  font-size: 13px;
+  font-weight: 700;
+}
+app-map .leaflet-tooltip.route-profile-tooltip {
+  background: var(--popover);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+app-map .leaflet-tooltip.route-profile-tooltip::before {
+  border-top-color: var(--popover);
 }
 app-map .leaflet-container .leaflet-control-zoom {
   border-color: var(--border);

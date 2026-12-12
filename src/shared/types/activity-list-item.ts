@@ -1,4 +1,4 @@
-import type { FeatureCollection, LineString } from 'geojson';
+import type { ActivityRoute } from './activity-route';
 
 export type ActivitySummary = {
   importSource: string;
@@ -13,9 +13,9 @@ export type ActivitySummary = {
 };
 
 export type ActivityListItem = ActivitySummary & {
-  routeGeoJson: FeatureCollection<LineString> | null;
+  routeGeoJson: ActivityRoute | null;
 };
 
 export type ActivityWithRouteJson = ActivitySummary & {
-  routeGeoJsonText: string | null;
+  routeGeoJson: string | null;
 };

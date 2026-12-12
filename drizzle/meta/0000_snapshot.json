@@ -122,7 +122,7 @@
         },
         "route_geojson": {
           "name": "route_geojson",
-          "type": "text",
+          "type": "blob",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false

@@ -1,7 +1,7 @@
 <div hlmButtonGroup>
   <button hlmBtn [disabled]="actionsDisabled() || garminDisabled()" (click)="importGarmin()">
-    <ng-icon name="lucideUpload" />
-    Update Garmin activities
+    <ng-icon name="lucideDownload" />
+    Import Garmin activities
   </button>
   <button #menuTrigger hlmBtn size="icon" [disabled]="actionsDisabled()" [hlmDropdownMenuTrigger]="menu" align="end">
     <ng-icon name="lucideEllipsisVertical" />
@@ -10,8 +10,8 @@
     <hlm-dropdown-menu>
       <hlm-dropdown-menu-group>
         <button hlmDropdownMenuItem [disabled]="actionsDisabled()" (triggered)="openManualImportDialog()">
-          <ng-icon name="lucideUpload" />
-          Manual upload from .fit file
+          <ng-icon name="lucideDownload" />
+          Import from .fit / .fit.gz file
         </button>
         <hlm-dropdown-menu-separator />
         <button hlmDropdownMenuItem variant="destructive" [disabled]="actionsDisabled()" (triggered)="deleteLocalDataDialog.open()">
@@ -31,7 +31,10 @@
     </hlm-alert-dialog-header>
     <hlm-alert-dialog-footer>
       <button hlmAlertDialogCancel>Cancel</button>
-      <button hlmAlertDialogAction variant="destructive" (click)="deleteLocalDataDialog.close(); deleteAllActivities()">Delete local data</button>
+      <button hlmAlertDialogAction variant="destructive" (click)="deleteLocalDataDialog.close(); deleteAllActivities()">
+        <ng-icon name="lucideTrash" />
+        Delete local data
+      </button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>
 </hlm-alert-dialog>

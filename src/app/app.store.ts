@@ -1,39 +1,39 @@
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import type { ActivityListItem } from '../shared/types/activity-list-item';
-import type { ActivityImportResult } from '../shared/types/garmin-map-api';
 
 type AppState = {
   activities: readonly ActivityListItem[];
-  activityStatus: 'loading' | 'ready' | 'error';
+  activityLoadFailed: boolean;
   garminKeyStatus: 'loading' | 'missing' | 'configured' | 'error';
-  garminImport: 'idle' | 'importing' | ActivityImportResult;
-  activityOperation: 'fit-import' | 'delete-one' | 'delete-all' | 'set-hidden' | null;
+  activityOperation: 'initialize-activity-list' | 'garmin-import' | 'fit-import' | 'delete-one' | 'delete-all' | 'set-hidden' | null;
   completedActivityImports: number;
 };
 
 const initialState: AppState = {
   activities: [],
-  activityStatus: 'loading',
+  activityLoadFailed: false,
   garminKeyStatus: 'loading',
-  garminImport: 'idle',
-  activityOperation: null,
+  activityOperation: 'initialize-activity-list',
   completedActivityImports: 0,
 };
 
 export const AppStore = signalStore(
   { providedIn: 'root' },
   withState(initialState),
-  withComputed(({ activities, activityStatus, garminImport, activityOperation }) => ({
+  withComputed(({ activities, activityLoadFailed, activityOperation }) => ({
     visibleActivities: () => activities().filter(({ hideActivity }) => !hideActivity),
-    isImportingGarmin: () => garminImport() === 'importing',
-    activityActionsDisabled: () => activityStatus() === 'loading' || garminImport() === 'importing' || activityOperation() !== null,
+    activityStatus: (): 'loading' | 'ready' | 'error' => {
+      if (activityOperation() === 'initialize-activity-list') return 'loading';
+      return activityLoadFailed() ? 'error' : 'ready';
+    },
+    activityActionsDisabled: () => activityOperation() !== null,
   })),
   withMethods((store) => ({
     setActivities(activities: readonly ActivityListItem[]) {
-      patchState(store, { activities, activityStatus: 'ready' });
+      patchState(store, { activities, activityLoadFailed: false });
     },
-    setActivityStatus(activityStatus: AppState['activityStatus']) {
-      patchState(store, { activityStatus });
+    markActivityLoadFailed() {
+      patchState(store, { activityLoadFailed: true });
     },
     removeActivity(id: number) {
       patchState(store, ({ activities }) => ({ activities: activities.filter((activity) => activity.id !== id) }));
@@ -43,9 +43,6 @@ export const AppStore = signalStore(
     },
     setGarminKeyStatus(garminKeyStatus: AppState['garminKeyStatus']) {
       patchState(store, { garminKeyStatus });
-    },
-    setGarminImport(garminImport: AppState['garminImport']) {
-      patchState(store, { garminImport });
     },
     setActivityOperation(activityOperation: AppState['activityOperation']) {
       patchState(store, { activityOperation });

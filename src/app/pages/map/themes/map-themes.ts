@@ -8,16 +8,19 @@ export const mapThemes = {
     style: mapTilerBasicDefaultStyle as StyleSpecification,
     designAttribution: null,
     routeColorVariable: '--map-route-default',
+    routeHoverColorVariable: '--map-route-hover-default',
   },
   dark: {
     label: 'Dark',
     style: mapTilerBasicDarkStyle as StyleSpecification,
     designAttribution: null,
     routeColorVariable: '--map-route-dark',
+    routeHoverColorVariable: '--map-route-hover-dark',
   },
 } as const;
 
 export type MapTheme = keyof typeof mapThemes;
+export type MapThemeConfig = (typeof mapThemes)[MapTheme];
 
 export type MapDesign = { theme: MapTheme; routeWeight: number };
 

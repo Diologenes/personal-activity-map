@@ -1,25 +1,64 @@
 @let hasActivities = filteredActivities().length > 0;
 @let state = loadingState();
-@let routes = activeRoutes();
+@let visibleActivitiesWithRoutes = activitiesWithRoutes();
 
-<div class="relative flex min-w-0 flex-1 flex-col">
-  <div #mapControls [hidden]="!hasActivities" class="flex flex-col gap-3 p-4 sm:absolute sm:top-0 sm:left-0 sm:z-10 sm:max-h-full sm:w-72 sm:overflow-y-auto lg:w-80">
-    <app-filter (filteredActivitiesChange)="filteredActivities.set($event)" (mapDesignChange)="mapDesign.set($event)" />
-
-    @if (state !== 'loading' && routes.length > 0) {
-      <app-activity-summary [activities]="routes" />
-    }
+<div
+  class="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(18rem,1fr)_auto] sm:min-h-96 sm:grid-rows-[minmax(0,1fr)_auto] sm:[--map-sidebar-width:16rem] lg:[--map-sidebar-width:calc(18rem+20px)]">
+  <div
+    #mapControls
+    [hidden]="!hasActivities"
+    class="z-10 col-start-1 row-start-1 p-4 sm:max-h-full sm:min-h-0 sm:w-[calc(var(--map-sidebar-width)+2rem)] sm:self-start sm:overflow-y-auto">
+    <app-filter
+      #filter
+      class="sm:w-(--map-sidebar-width)"
+      (filteredActivitiesChange)="filteredActivities.set($event)"
+      (selectedActivityChange)="selectedActivity.set($event)"
+      (mapDesignChange)="mapDesign.set($event)" />
   </div>
 
-  <div class="relative isolate min-h-96 flex-1 content-center">
+  <div class="relative isolate col-start-1 row-[2/4] content-center sm:row-[1/3]">
     @if (state === 'loading') {
       <app-component-status-box icon="spinner" title="Loading map" />
     } @else if (hasActivities) {
-      <div #mapContainer class="absolute inset-0"></div>
+      <div #mapContainer class="absolute inset-0 z-0"></div>
     } @else if (state === 'error') {
       <app-component-status-box icon="lucidePersonEllipse" title="Could not load activities" />
     } @else {
       <app-component-status-box icon="lucidePersonEllipse" title="No activities found" description="Import your activities first" />
     }
   </div>
+
+  @if (state !== 'loading' && visibleActivitiesWithRoutes.length > 0) {
+    <div class="pointer-events-none z-10 col-start-1 row-start-3 px-4 pb-7 sm:row-start-2">
+      @let selectedRoute = selectedActivity()?.routeGeoJson;
+      <div #routeDetails class="flex min-w-0 flex-col gap-3 sm:flex-row">
+        <app-activity-summary [activities]="visibleActivitiesWithRoutes" class="pointer-events-auto relative sm:w-(--map-sidebar-width)">
+          @if (selectedRoute && !elevationProfile()?.hasProfile()) {
+            <ng-container *ngTemplateOutlet="closeButton" />
+          }
+        </app-activity-summary>
+        @if (selectedRoute) {
+          <app-elevation-profile [route]="selectedRoute" class="pointer-events-auto relative sm:flex-1">
+            @if (elevationProfile()?.hasProfile()) {
+              <ng-container *ngTemplateOutlet="closeButton" />
+            }
+          </app-elevation-profile>
+        }
+      </div>
+    </div>
+  }
 </div>
+
+<ng-template #closeButton>
+  <button
+    hlmBtn
+    type="button"
+    variant="outline"
+    size="icon-sm"
+    class="absolute -top-4 -right-2 z-10 bg-background shadow-md hover:bg-accent"
+    aria-label="Close activity details"
+    title="Close activity details"
+    (click)="filter.clearActivity()">
+    <ng-icon name="lucideX" aria-hidden="true" />
+  </button>
+</ng-template>

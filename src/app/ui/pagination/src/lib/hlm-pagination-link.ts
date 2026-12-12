@@ -10,7 +10,19 @@ import { classes } from '@spartan-ng/helm/utils';
   hostDirectives: [
     {
       directive: RouterLink,
-      inputs: ['target', 'queryParams', 'fragment', 'queryParamsHandling', 'state', 'info', 'relativeTo', 'preserveFragment', 'skipLocationChange', 'replaceUrl', 'routerLink: link'],
+      inputs: [
+        'target',
+        'queryParams',
+        'fragment',
+        'queryParamsHandling',
+        'state',
+        'info',
+        'relativeTo',
+        'preserveFragment',
+        'skipLocationChange',
+        'replaceUrl',
+        'routerLink: link',
+      ],
     },
   ],
   host: {
