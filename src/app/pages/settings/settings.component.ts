@@ -12,6 +12,8 @@ import { SettingsService } from '../../services/settings.service';
 import { z } from 'zod';
 import { HlmAlert, HlmAlertDescription, HlmAlertTitle } from '@spartan-ng/helm/alert';
 
+import { version } from '../../../../package.json';
+
 const settingsFormSchema = z.object({
   garminApiKey: z.string().min(20),
 });
@@ -41,6 +43,7 @@ export class SettingsComponent {
   private readonly _appStore = inject(AppStore);
   private readonly _settingsService = inject(SettingsService);
   private readonly settingsModel = signal({ garminApiKey: '' });
+  protected readonly version = version;
   protected readonly garminKeyStatus = this._appStore.garminKeyStatus;
 
   protected readonly settingsForm = form(
@@ -67,6 +70,15 @@ export class SettingsComponent {
       },
     },
   );
+
+  protected async openLicenses() {
+    try {
+      await this._settingsService.openLicenses();
+    } catch (error) {
+      toast.error('Could not open the license file.');
+      console.error(error);
+    }
+  }
 
   protected async openLocalDataDirectory() {
     try {

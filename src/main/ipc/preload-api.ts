@@ -16,6 +16,7 @@ export const desktopApi: DesktopApi = {
     list: () => ipcRenderer.invoke('settings:list'),
     hasGarminApiKey: () => ipcRenderer.invoke('settings:has-garmin-api-key'),
     saveGarminApiKey: (apiKey: string) => ipcRenderer.invoke('settings:save-garmin-api-key', apiKey),
+    openLicenses: () => ipcRenderer.invoke('settings:open-licenses'),
     openLocalDataDirectory: () => ipcRenderer.invoke('settings:open-local-data-directory'),
   },
   activities: {

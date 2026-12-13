@@ -10,6 +10,8 @@ import { FuseV1Options, FuseVersion } from '@electron/fuses';
 import { copyFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { generateLicenses } from './scripts/licenses.mjs';
+
 const appIcon = './assets/app-icon';
 
 // Forge flips these fuses before signing the application.
@@ -51,7 +53,9 @@ const config: ForgeConfig = {
   },
   rebuildConfig: {},
   hooks: {
+    preStart: generateLicenses,
     prePackage: async (_config, platform) => {
+      await generateLicenses();
       // The app does not use cookies, so the macOS package can avoid a Keychain prompt.
       fusesPlugin.fusesConfig[FuseV1Options.EnableCookieEncryption] = platform !== 'darwin' && platform !== 'mas';
     },

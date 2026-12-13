@@ -23,6 +23,10 @@ export class SettingsService {
     return result;
   }
 
+  openLicenses() {
+    return window.desktopApi.settings.openLicenses();
+  }
+
   openLocalDataDirectory() {
     return window.desktopApi.settings.openLocalDataDirectory();
   }

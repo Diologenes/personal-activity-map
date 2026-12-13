@@ -7,3 +7,4 @@ const getResourcePath = (name: string, developmentDirectory = '') =>
 export const getLocalDataDirectory = () => path.join(app.getPath('userData'), 'LocalAppData');
 export const getMigrationsDirectory = () => getResourcePath('drizzle');
 export const getAppIconPath = () => getResourcePath('app-icon.png', 'assets');
+export const getLicensesPath = () => getResourcePath('THIRD-PARTY-LICENSES.txt', 'assets');

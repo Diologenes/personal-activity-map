@@ -14,6 +14,7 @@ export type DesktopApi = {
     list: () => Promise<AppSettings>;
     hasGarminApiKey: () => Promise<boolean>;
     saveGarminApiKey: (apiKey: string) => Promise<{ ok: true } | { ok: false; message: string }>;
+    openLicenses: () => Promise<void>;
     openLocalDataDirectory: () => Promise<void>;
   };
   activities: {

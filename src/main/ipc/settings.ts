@@ -2,7 +2,7 @@ import { ipcMain, shell } from 'electron';
 import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
 import { getSettings, saveGarminApiKey } from '../settings/settings.repository';
-import { getLocalDataDirectory } from '../utils/paths';
+import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = () => {
   ipcMain.handle('settings:list', () => getSettings());
@@ -19,6 +19,11 @@ export const registerSettingsIpc = () => {
 
     await saveGarminApiKey(validation.data);
     return { ok: true };
+  });
+
+  ipcMain.handle('settings:open-licenses', async () => {
+    const error = await shell.openPath(getLicensesPath());
+    if (error) throw new Error(error);
   });
 
   ipcMain.handle('settings:open-local-data-directory', async () => {
