@@ -1,7 +1,10 @@
+import { bisector, extent } from 'd3-array';
 import { LngLat } from 'maplibre-gl';
 import type { ActivityRoute } from '../../../../shared/types/activity-route';
 
 export type ElevationPoint = { distance: number; elevation: number; elapsedTime: number | null; position: LngLat };
+
+const byDistance = bisector<ElevationPoint, number>((point) => point.distance);
 
 export function buildElevationProfile(route: ActivityRoute) {
   const segments: ElevationPoint[][] = [];
@@ -34,16 +37,9 @@ export function buildElevationProfile(route: ActivityRoute) {
     }
   }
 
-  if (segments.length === 0 || distance === 0) return null;
-
-  let min = Infinity;
-  let max = -Infinity;
-  for (const segment of segments) {
-    for (const { elevation } of segment) {
-      min = Math.min(min, elevation);
-      max = Math.max(max, elevation);
-    }
-  }
+  if (distance === 0) return null;
+  const [min, max] = extent(segments.length === 1 ? segments[0] : segments.flat(), (point) => point.elevation);
+  if (min === undefined) return null;
 
   // Keep the chart scale readable even on short or nearly flat routes.
   const bottom = Math.floor((min - 5) / 10) * 10;
@@ -55,18 +51,9 @@ export function findElevationPoint(segments: readonly (readonly ElevationPoint[]
   const segment = segments.find((points) => distance >= points[0].distance && distance <= points[points.length - 1].distance);
   if (!segment) return null;
 
-  let low = 0;
-  let high = segment.length - 1;
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2);
-    if (segment[middle].distance < distance) {
-      low = middle + 1;
-    } else {
-      high = middle;
-    }
-  }
-
-  const next = segment[low];
-  const previous = segment[low - 1];
+  // Prefer the earlier point on a tie, whereas bisector.center chooses the later one.
+  const index = byDistance.left(segment, distance);
+  const next = segment[index];
+  const previous = segment[index - 1];
   return previous && distance - previous.distance <= next.distance - distance ? previous : next;
 }

@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto';
-import { access, mkdir, rename, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir } from 'node:fs/promises';
+import writeFileAtomic from 'write-file-atomic';
 import type { ActivityImportResult } from '../../shared/types/desktop-api';
 import { getSettings } from '../settings/settings.repository';
 import { logger } from '../utils/logger';
@@ -28,13 +28,7 @@ const saveActivityArchives = async (accessToken: string, activities: readonly Ga
 
     reportStatus(`Downloading Garmin activity "${activityId}" ...`);
     const archive = await downloadActivityArchive(accessToken, activityId);
-    const temporaryPath = `${archivePath}.${randomUUID()}.tmp`;
-    try {
-      await writeFile(temporaryPath, archive);
-      await rename(temporaryPath, archivePath);
-    } finally {
-      await rm(temporaryPath, { force: true });
-    }
+    await writeFileAtomic(archivePath, archive);
   }
 };
 

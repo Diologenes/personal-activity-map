@@ -1,5 +1,6 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
+import writeFileAtomic from 'write-file-atomic';
 import { AppSettingsSchema, type AppSettings } from '../../shared/schemas/app-settings.schema';
 import { getLocalDataDirectory } from '../utils/paths';
 
@@ -32,5 +33,5 @@ export const saveGarminApiKey = async (apiKey: string): Promise<void> => {
 
   settings.garminApiKey = apiKey;
   await mkdir(path.dirname(settingsFilePath), { recursive: true });
-  await writeFile(settingsFilePath, `${JSON.stringify(settings, null, 2)}\n`, 'utf8');
+  await writeFileAtomic(settingsFilePath, `${JSON.stringify(settings, null, 2)}\n`, 'utf8');
 };

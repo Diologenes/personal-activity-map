@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
+import { mean } from 'd3-array';
 import type { ActivitySummary } from '../../../../../shared/types/activity-list-item';
 import { ActivityDurationPipe } from '../../../../pipes/activity-duration.pipe';
-import { summarizeMeasurements } from '../activity-statistics.utils';
 import { StatisticCardComponent } from '../statistic-card/statistic-card.component';
 
 @Component({
@@ -13,8 +13,5 @@ import { StatisticCardComponent } from '../statistic-card/statistic-card.compone
 export class StatisticTypeAverageDurationComponent {
   readonly activities = input.required<readonly ActivitySummary[]>();
 
-  protected readonly averageDuration = computed(() => {
-    const { total, count } = summarizeMeasurements(this.activities(), 'duration');
-    return total === null ? null : total / count;
-  });
+  protected readonly averageDuration = computed(() => mean(this.activities(), (activity) => activity.duration) ?? null);
 }

@@ -1,4 +1,5 @@
 import { Component, computed, input } from '@angular/core';
+import { max } from 'd3-array';
 import type { ActivitySummary } from '../../../../../shared/types/activity-list-item';
 import { ActivityDistancePipe } from '../../../../pipes/activity-distance.pipe';
 import { StatisticCardComponent } from '../statistic-card/statistic-card.component';
@@ -12,13 +13,5 @@ import { StatisticCardComponent } from '../statistic-card/statistic-card.compone
 export class StatisticTypeLongestDistanceComponent {
   readonly activities = input.required<readonly ActivitySummary[]>();
 
-  protected readonly longestDistance = computed(() => {
-    let longestDistance: number | null = null;
-    for (const { distance } of this.activities()) {
-      if (distance === null) continue;
-      longestDistance = Math.max(longestDistance ?? distance, distance);
-    }
-
-    return longestDistance;
-  });
+  protected readonly longestDistance = computed(() => max(this.activities(), (activity) => activity.distance) ?? null);
 }

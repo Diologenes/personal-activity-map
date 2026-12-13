@@ -7,6 +7,8 @@ import { MakerSquirrel } from '@electron-forge/maker-squirrel';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
+import { copyFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
 const appIcon = './assets/app-icon';
 
@@ -25,7 +27,15 @@ const config: ForgeConfig = {
   packagerConfig: {
     asar: true,
     icon: appIcon,
-    extraResource: ['./drizzle', `${appIcon}.png`],
+    extraResource: ['./drizzle', `${appIcon}.png`, './assets/THIRD-PARTY-LICENSES.txt'],
+    afterExtract: [
+      async ({ buildPath, platform }) => {
+        // The macOS ZIP contains only the .app, but Electron ships Chromium's notices beside it.
+        if (platform !== 'darwin' && platform !== 'mas') return;
+        const notices = 'LICENSES.chromium.html';
+        await copyFile(join(buildPath, notices), join(buildPath, 'Electron.app', 'Contents', 'Resources', notices));
+      },
+    ],
     // Vite leaves better-sqlite3 external so its native binding can load at runtime.
     prune: false,
     ignore: (file) => !/^\/(?:\.vite|node_modules\/better-sqlite3)(?:\/|$)/.test(file) && file !== '' && file !== '/node_modules',

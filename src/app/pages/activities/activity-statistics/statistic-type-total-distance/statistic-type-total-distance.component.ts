@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import type { ActivitySummary } from '../../../../../shared/types/activity-list-item';
 import { ActivityDistancePipe } from '../../../../pipes/activity-distance.pipe';
-import { summarizeMeasurements } from '../activity-statistics.utils';
+import { activityTotal } from '../../../../utils/activity-total';
 import { StatisticCardComponent } from '../statistic-card/statistic-card.component';
 
 @Component({
@@ -14,7 +14,7 @@ export class StatisticTypeTotalDistanceComponent {
   readonly activities = input.required<readonly ActivitySummary[]>();
 
   protected readonly roundedDistance = computed(() => {
-    const { total: distance } = summarizeMeasurements(this.activities(), 'distance');
+    const distance = activityTotal(this.activities(), 'distance');
     return distance === null ? null : Math.round(distance / 10) * 10;
   });
 }

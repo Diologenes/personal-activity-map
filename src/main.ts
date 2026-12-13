@@ -1,5 +1,5 @@
 import { app, BrowserWindow, shell } from 'electron';
-import { execFile } from 'node:child_process';
+import squirrelStartup from 'electron-squirrel-startup';
 import path from 'node:path';
 import { registerActivitiesIpc } from './main/ipc/activities';
 import { registerSettingsIpc } from './main/ipc/settings';
@@ -15,33 +15,6 @@ const EXTERNAL_URLS = new Set([
 ]);
 
 const appIconPath = getAppIconPath();
-
-const handleSquirrelEvent = (): boolean => {
-  if (process.platform !== 'win32' || !app.isPackaged) return false;
-
-  let shortcutCommand: string;
-  switch (process.argv[1]) {
-    case '--squirrel-install':
-    case '--squirrel-updated':
-      shortcutCommand = '--createShortcut';
-      break;
-    case '--squirrel-uninstall':
-      shortcutCommand = '--removeShortcut';
-      break;
-    case '--squirrel-obsolete':
-      app.quit();
-      return true;
-    default:
-      return false;
-  }
-
-  const updateExe = path.resolve(path.dirname(process.execPath), '..', 'Update.exe');
-  execFile(updateExe, [shortcutCommand, path.basename(process.execPath)], { windowsHide: true }, (error) => {
-    if (error) logger.error(`Squirrel ${shortcutCommand} failed: ${error.message}`);
-    app.quit();
-  });
-  return true;
-};
 
 const createWindow = () => {
   const mainWindow = new BrowserWindow({
@@ -80,7 +53,7 @@ const createWindow = () => {
   //mainWindow.webContents.openDevTools();
 };
 
-if (!handleSquirrelEvent()) {
+if (!squirrelStartup) {
   if (process.platform === 'win32' && app.isPackaged) {
     // Match the ID Squirrel assigns to the app's shortcuts.
     app.setAppUserModelId(`com.squirrel.personal_activity_map.${path.basename(process.execPath, '.exe')}`);

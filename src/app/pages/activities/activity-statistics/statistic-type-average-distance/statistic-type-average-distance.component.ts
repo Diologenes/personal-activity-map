@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
+import { mean } from 'd3-array';
 import type { ActivitySummary } from '../../../../../shared/types/activity-list-item';
 import { ActivityDistancePipe } from '../../../../pipes/activity-distance.pipe';
-import { summarizeMeasurements } from '../activity-statistics.utils';
 import { StatisticCardComponent } from '../statistic-card/statistic-card.component';
 
 @Component({
@@ -13,8 +13,5 @@ import { StatisticCardComponent } from '../statistic-card/statistic-card.compone
 export class StatisticTypeAverageDistanceComponent {
   readonly activities = input.required<readonly ActivitySummary[]>();
 
-  protected readonly averageDistance = computed(() => {
-    const { total, count } = summarizeMeasurements(this.activities(), 'distance');
-    return total === null ? null : total / count;
-  });
+  protected readonly averageDistance = computed(() => mean(this.activities(), (activity) => activity.distance) ?? null);
 }
