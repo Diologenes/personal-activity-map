@@ -3,10 +3,10 @@ import { AutoUnpackNativesPlugin } from '@electron-forge/plugin-auto-unpack-nati
 import { MakerZIP } from '@electron-forge/maker-zip';
 import { MakerDeb } from '@electron-forge/maker-deb';
 import { MakerRpm } from '@electron-forge/maker-rpm';
+import { MakerSquirrel } from '@electron-forge/maker-squirrel';
 import { VitePlugin } from '@electron-forge/plugin-vite';
 import { FusesPlugin } from '@electron-forge/plugin-fuses';
 import { FuseV1Options, FuseVersion } from '@electron/fuses';
-import { MakerNsis } from 'electron-forge-maker-nsis';
 
 const appIcon = './assets/app-icon';
 
@@ -47,11 +47,10 @@ const config: ForgeConfig = {
     },
   },
   makers: [
-    new MakerNsis({
-      oneClick: false,
-      allowToChangeInstallationDirectory: true,
-      installerIcon: `${appIcon}.ico`,
-      artifactName: '${productName}-Setup-${version}-${arch}.${ext}',
+    new MakerSquirrel({
+      name: 'personal_activity_map',
+      setupIcon: `${appIcon}.ico`,
+      loadingGif: './assets/windows-install-splash.gif',
     }),
     new MakerZIP({}, ['darwin']),
     new MakerRpm({ options: { icon: `${appIcon}.png` } }),

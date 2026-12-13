@@ -37,7 +37,8 @@ jobs:
             runner: windows-2025
             arch: x64
             artifact: windows-x64
-            path: out/make/*-Setup-*.exe
+            # Match both the current setup file and installers rebuilt from older tags.
+            path: out/make/**/*Setup*.exe
     steps:
       - uses: actions/checkout@v7
         with:
@@ -80,7 +81,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          installers=(release-assets/macos-arm64/*.zip release-assets/windows-x64/*.exe)
+          # Artifact uploads can preserve subdirectories below the first wildcard.
+          shopt -s globstar nullglob
+          macos_installers=(release-assets/macos-arm64/**/*.zip)
+          windows_installers=(release-assets/windows-x64/**/*.exe)
+          if (( ${#macos_installers[@]} == 0 || ${#windows_installers[@]} == 0 )); then
+            echo "::error::Expected installers for both platforms. Found ${#macos_installers[@]} macOS ZIP file(s) and ${#windows_installers[@]} Windows EXE file(s)."
+            exit 1
+          fi
+          installers=("${macos_installers[@]}" "${windows_installers[@]}")
 
           if existing_assets=$(gh release view "$RELEASE_TAG" --json assets --jq '.assets[].name'); then
             for installer in "${installers[@]}"; do
@@ -104,7 +113,7 @@ jobs:
 
           ### Windows (x64)
 
-          Download the `Setup-…-x64.exe` file and run it. The setup wizard lets you choose the installation folder.
+          Download the Windows setup executable and run it. With Squirrel setup, the app installs for your Windows account and opens when setup finishes.
 
           The installer is unsigned. If **Microsoft Defender SmartScreen** displays a warning and you trust the download, select **More info → Run anyway** if available.
 
