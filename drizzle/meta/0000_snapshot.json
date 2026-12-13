@@ -126,6 +126,13 @@
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
+        },
+        "route_geojson_simplified": {
+          "name": "route_geojson_simplified",
+          "type": "blob",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         }
       },
       "indexes": {

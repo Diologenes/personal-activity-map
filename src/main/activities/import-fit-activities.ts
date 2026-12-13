@@ -6,6 +6,7 @@ import { gunzip } from 'node:zlib';
 import type { ManualImportResult } from '../../shared/types/desktop-api';
 import { logger } from '../utils/logger';
 import { insertNewActivities, type NewActivity } from './activities.repository';
+import { encodeRoutes } from './encode-routes.mjs';
 import { readFitActivity } from './fit-activity-reader';
 
 const decompress = promisify(gunzip);
@@ -47,7 +48,7 @@ const readManualActivity = async (filePath: string): Promise<NewActivity> => {
     calories: sum(sessions.map(({ totalCalories }) => totalCalories)),
     averageSpeed: sessions.length === 1 ? (sessions[0].enhancedAvgSpeed ?? sessions[0].avgSpeed) : null,
     avgElevation: sessions.length === 1 ? (sessions[0].enhancedAvgAltitude ?? sessions[0].avgAltitude) : null,
-    routeGeoJson: features.length > 0 ? { type: 'FeatureCollection', features } : null,
+    ...encodeRoutes({ type: 'FeatureCollection', features }),
   };
 };
 

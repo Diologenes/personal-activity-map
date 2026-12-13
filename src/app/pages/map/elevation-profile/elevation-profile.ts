@@ -1,7 +1,7 @@
-import { latLng, type LatLng } from 'leaflet';
+import { LngLat } from 'maplibre-gl';
 import type { ActivityRoute } from '../../../../shared/types/activity-route';
 
-export type ElevationPoint = { distance: number; elevation: number; elapsedTime: number | null; position: LatLng };
+export type ElevationPoint = { distance: number; elevation: number; elapsedTime: number | null; position: LngLat };
 
 export function buildElevationProfile(route: ActivityRoute) {
   const segments: ElevationPoint[][] = [];
@@ -9,11 +9,11 @@ export function buildElevationProfile(route: ActivityRoute) {
   let startTime: number | undefined;
 
   for (const { geometry, properties } of route.features) {
-    let previous: LatLng | undefined;
+    let previous: LngLat | undefined;
     let points: ElevationPoint[] = [];
 
     for (const [index, [longitude, latitude, elevation]] of geometry.coordinates.entries()) {
-      const position = latLng(latitude, longitude);
+      const position = new LngLat(longitude, latitude);
       if (previous) distance += previous.distanceTo(position);
       previous = position;
 

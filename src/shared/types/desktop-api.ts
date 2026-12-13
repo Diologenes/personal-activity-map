@@ -20,6 +20,7 @@ export type DesktopApi = {
     importGarmin: (onStatus: (status: string) => void) => Promise<ActivityImportResult>;
     importFit: (files: readonly File[], onStatus: (status: string) => void) => Promise<ManualImportResult>;
     list: () => Promise<ActivityWithRouteJson[]>;
+    getRoute: (id: number) => Promise<string | null>;
     setHidden: (id: number, hideActivity: boolean) => Promise<void>;
     delete: (id: number) => Promise<void>;
     deleteAll: () => Promise<void>;

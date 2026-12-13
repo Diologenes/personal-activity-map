@@ -1,19 +1,23 @@
 import type { StyleSpecification } from 'maplibre-gl';
-import mapTilerBasicDefaultStyle from './map-style-default.json';
-import mapTilerBasicDarkStyle from './map-style-dark.json';
+import defaultStyleJson from './map-style-default.json';
+import darkStyleJson from './map-style-dark.json';
+
+const defaultStyle = defaultStyleJson as StyleSpecification;
+const darkStyle = darkStyleJson as StyleSpecification;
+
+// Both themes use the same vector tiles and fonts. Only their layers change.
+export const baseMapStyle: StyleSpecification = { ...defaultStyle, layers: [] };
 
 export const mapThemes = {
   default: {
     label: 'Default',
-    style: mapTilerBasicDefaultStyle as StyleSpecification,
-    designAttribution: null,
+    layers: defaultStyle.layers,
     routeColorVariable: '--map-route-default',
     routeHoverColorVariable: '--map-route-hover-default',
   },
   dark: {
     label: 'Dark',
-    style: mapTilerBasicDarkStyle as StyleSpecification,
-    designAttribution: null,
+    layers: darkStyle.layers,
     routeColorVariable: '--map-route-dark',
     routeHoverColorVariable: '--map-route-hover-dark',
   },

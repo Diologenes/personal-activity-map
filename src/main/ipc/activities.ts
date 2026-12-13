@@ -1,6 +1,6 @@
 import { ipcMain, type IpcMainInvokeEvent } from 'electron';
 import type { ActivityImportResult } from '../../shared/types/desktop-api';
-import { getActivityList, setActivityHidden } from '../activities/activities.repository';
+import { getActivityList, getActivityRoute, setActivityHidden } from '../activities/activities.repository';
 import { deleteAllStoredActivities, deleteStoredActivity } from '../activities/delete-activities';
 import { importFitActivities } from '../activities/import-fit-activities';
 import { importGarminActivities } from '../activities/import-garmin-activities';
@@ -11,6 +11,7 @@ const reportImportStatus = (event: IpcMainInvokeEvent) => (status: string) => ev
 
 export const registerActivitiesIpc = () => {
   ipcMain.handle('activities:list', () => getActivityList());
+  ipcMain.handle('activities:get-route', (_event, id: number) => getActivityRoute(id));
   ipcMain.handle('activities:set-hidden', (_event, id: number, hideActivity: boolean) => setActivityHidden(id, hideActivity));
 
   ipcMain.handle('activities:import-garmin', async (event): Promise<ActivityImportResult> => {

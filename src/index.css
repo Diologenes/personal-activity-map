@@ -137,55 +137,70 @@ a[href]:not(.no-underline, [role='button']) {
   content: '';
 }
 
-app-map .leaflet-container {
+app-map .maplibregl-map {
+  position: absolute;
   background: var(--background);
 }
-app-map .leaflet-tooltip.route-endpoint-label {
+app-map .route-endpoint-label {
   display: grid;
   background: var(--primary);
   color: var(--primary-foreground);
   width: 32px;
   height: 32px;
   place-items: center;
-  padding: 0;
   border-radius: 100%;
   font-size: 13px;
   font-weight: 700;
+  pointer-events: none;
 }
-app-map .leaflet-tooltip.route-profile-tooltip {
+app-map .route-profile-tooltip {
+  z-index: 1;
+  padding: 4px 8px;
   background: var(--popover);
   border: 1px solid var(--border);
   border-radius: 0.5rem;
   color: var(--foreground);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
 }
-app-map .leaflet-tooltip.route-profile-tooltip::before {
-  border-top-color: var(--popover);
+app-map .route-profile-tooltip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -13px;
+  transform: translate(-50%, 50%);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--primary);
 }
-app-map .leaflet-container .leaflet-control-zoom {
-  border-color: var(--border);
-}
-app-map .leaflet-control-zoom a {
-  border-color: var(--border);
+app-map .maplibregl-ctrl-group {
+  border: 1px solid var(--border);
   background: var(--card);
-  color: var(--foreground);
 }
-app-map .leaflet-control-zoom a:hover,
-app-map .leaflet-control-zoom a:focus-visible {
+app-map .maplibregl-ctrl-group button + button {
+  border-color: var(--border);
+}
+app-map .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+  filter: brightness(0) invert(1);
+}
+app-map .maplibregl-ctrl-group button:not(:disabled):hover,
+app-map .maplibregl-ctrl-group button:focus-visible {
   background: var(--accent);
-  color: var(--primary);
 }
-app-map .leaflet-control-zoom a:focus-visible {
+app-map .maplibregl-ctrl-group button:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
-app-map .leaflet-control-zoom a.leaflet-disabled {
-  background: var(--card);
-  color: var(--subtle-foreground);
-}
-app-map .leaflet-container .leaflet-control-attribution {
+app-map .maplibregl-ctrl-attrib:not(.maplibregl-compact),
+app-map .maplibregl-ctrl-attrib.maplibregl-compact-show {
   background: var(--card);
   color: var(--muted-foreground);
+}
+app-map .maplibregl-ctrl-attrib a {
+  color: var(--primary);
 }
 
 @layer base {

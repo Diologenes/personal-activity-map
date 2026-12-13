@@ -18,4 +18,5 @@ export const activities = sqliteTable('activities', {
   importedAt: text('imported_at').notNull(),
   hideActivity: integer('hide_activity', { mode: 'boolean' }).notNull().default(false),
   routeGeoJson: blob('route_geojson', { mode: 'buffer' }),
+  routeGeoJsonSimplified: blob('route_geojson_simplified', { mode: 'buffer' }),
 });

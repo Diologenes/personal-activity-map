@@ -20,6 +20,7 @@ export const desktopApi: DesktopApi = {
   },
   activities: {
     list: () => ipcRenderer.invoke('activities:list'),
+    getRoute: (id) => ipcRenderer.invoke('activities:get-route', id),
     setHidden: (id, hideActivity) => ipcRenderer.invoke('activities:set-hidden', id, hideActivity),
     delete: (id) => ipcRenderer.invoke('activities:delete', id),
     deleteAll: () => ipcRenderer.invoke('activities:delete-all'),

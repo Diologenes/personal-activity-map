@@ -30,7 +30,7 @@ import { HlmToaster } from '@spartan-ng/helm/sonner';
                 routerLinkActive
                 [routerLinkActiveOptions]="{ exact: link.exact }"
                 ariaCurrentWhenActive="page"
-                class="flex min-h-10 items-center gap-2 border-b-3 border-transparent px-4 text-[12px] font-semibold tracking-wider text-muted-foreground uppercase no-underline transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current=page]:border-primary aria-[current=page]:text-primary max-[600px]:px-3">
+                class="flex min-h-10 items-center gap-2 border-b-3 border-transparent px-4 text-[12px] font-semibold tracking-wider text-muted-foreground uppercase no-underline hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current=page]:border-primary aria-[current=page]:text-primary max-[600px]:px-3">
                 <ng-icon [name]="link.icon" size="14" />
                 {{ link.label }}
               </a>

@@ -14,7 +14,7 @@ Show all your GPS routes at once, filter them by year, or pick a single activity
 
 ![Dark map showing routes from all years, with a summary of their count, distance, and duration](documentation/images/map-2.png)
 
-Select an activity to see its distance, duration, location, and date. When elevation data is available, hover over the elevation profile to see the corresponding position on the route.
+The overview uses routes simplified with a 10-meter tolerance. Select an activity to load the original GPS track and see its distance, duration, location, and date. When elevation data is available, hover over the elevation profile to see the corresponding position on the route.
 
 ![Detail view](documentation/images/map-3.png)
 
@@ -58,7 +58,7 @@ Use **Activities → three-dot menu → Delete local data** to remove all import
 
 ## Development
 
-The app uses Electron Forge and Vite, with Angular for the interface, Leaflet and MapLibre for the map, and SQLite for local storage.
+The app uses Electron Forge and Vite, with Angular for the interface, MapLibre GL JS for the map, and SQLite for local storage.
 
 | Command               | Purpose                                                       |
 | --------------------- | ------------------------------------------------------------- |
@@ -68,3 +68,11 @@ The app uses Electron Forge and Vite, with Angular for the interface, Leaflet an
 | `npm run db:generate` | Generate a migration after changing the SQLite schema.        |
 | `npm run package`     | Package the Electron app.                                     |
 | `npm run make`        | Build distributables using the project's Forge configuration. |
+
+### Load-test the map
+
+Start the app at least once with `npm start` so it creates the SQLite database (`db.sqlite`) on disk. Quit the app before seeding.
+
+Run `npm run db:seed` to append 1,000 random runs or `npm run db:seed -- 5000` to append 5,000. Restart with `npm start` and select all years.
+
+Each run adds activities to the existing database, even if the activities table is empty. There is no separate cleanup. Back up your database first if you want to restore it later. Set `SEED_DB` to target another initialized SQLite file.

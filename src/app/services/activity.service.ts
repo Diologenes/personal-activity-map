@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import type { ActivityListItem, ActivityWithRouteJson } from '../../shared/types/activity-list-item';
+import type { ActivityRoute } from '../../shared/types/activity-route';
 import type { ActivityImportErrorCode, ActivityImportResult } from '../../shared/types/desktop-api';
 import { AppStore } from '../app.store';
 
@@ -10,12 +11,12 @@ const importErrorMessages: Record<ActivityImportErrorCode, string> = {
   'import-failed': 'Could not import activities from Garmin. Please try again.',
 };
 
-const parseActivity = ({ routeGeoJson, ...activity }: ActivityWithRouteJson): ActivityListItem => {
+const parseActivity = ({ simplifiedRoute, ...activity }: ActivityWithRouteJson): ActivityListItem => {
   try {
-    return { ...activity, routeGeoJson: routeGeoJson === null ? null : (JSON.parse(routeGeoJson) as ActivityListItem['routeGeoJson']) };
+    return { ...activity, simplifiedRoute: simplifiedRoute === null ? null : (JSON.parse(simplifiedRoute) as ActivityListItem['simplifiedRoute']) };
   } catch (error) {
     console.error(`Could not read route for activity ${activity.id}.`, error);
-    return { ...activity, routeGeoJson: null };
+    return { ...activity, simplifiedRoute: null };
   }
 };
 
@@ -34,6 +35,17 @@ export class ActivityService {
       console.error('Could not load activities.', error);
     } finally {
       if (this._appStore.activityOperation() === 'initialize-activity-list') this._appStore.setActivityOperation(null);
+    }
+  }
+
+  async getRoute(id: number): Promise<ActivityRoute | null> {
+    try {
+      const route = await window.desktopApi.activities.getRoute(id);
+      return route === null ? null : JSON.parse(route);
+    } catch (error) {
+      console.error(`Could not load route for activity ${id}.`, error);
+      toast.error('Could not load the original route.');
+      return null;
     }
   }
 

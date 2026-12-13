@@ -4,6 +4,7 @@ import type { ActivityImportResult } from '../../shared/types/desktop-api';
 import { getSettings } from '../settings/settings.repository';
 import { logger } from '../utils/logger';
 import { getExistingGarminActivityIds, insertNewActivities, type NewActivity } from './activities.repository';
+import { encodeRoutes } from './encode-routes.mjs';
 import type { GarminActivity } from './garmin/garmin-activity.schema';
 import { garminDownloadDirectory, getGarminArchivePath, readActivityRouteFromArchive } from './garmin/garmin-archives';
 import { downloadActivityArchive, fetchAllActivities, getAccessToken } from './garmin/garmin-client';
@@ -77,7 +78,7 @@ export const importGarminActivities = async (reportStatus: (status: string) => v
         duration: activity.duration ?? null,
         locationName: activity.locationName,
         movingDuration: activity.movingDuration ?? null,
-        routeGeoJson,
+        ...encodeRoutes(routeGeoJson),
         importSource: 'garmin',
       });
     }

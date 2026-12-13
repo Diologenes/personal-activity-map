@@ -1,12 +1,11 @@
-import type { FeatureCollection, LineString, Position } from 'geojson';
-import { tooltip, type LayerGroup } from 'leaflet';
+import type { MultiLineString, Position } from 'geojson';
+import { Marker, type Map } from 'maplibre-gl';
 
-function findRouteEndpoints(route: FeatureCollection<LineString>) {
+function findRouteEndpoints(route: MultiLineString) {
   let start: Position | undefined;
   let finish: Position | undefined;
 
-  for (const segment of route.features) {
-    const coordinates = segment.geometry.coordinates;
+  for (const coordinates of route.coordinates) {
     if (coordinates.length === 0) continue;
 
     start ??= coordinates[0];
@@ -16,28 +15,19 @@ function findRouteEndpoints(route: FeatureCollection<LineString>) {
   return start && finish ? { start, finish } : null;
 }
 
-function addEndpointLabel(layer: LayerGroup, [longitude, latitude]: Position, content: string, direction: 'left' | 'right'): void {
-  const label = tooltip([latitude, longitude], {
-    className: 'route-endpoint-label',
-    permanent: true,
-    opacity: 1,
-    direction,
-  });
-
-  label.setContent(content);
-  label.addTo(layer);
+function endpointLabel(map: Map, [lng, lat]: Position, content: string, left: boolean): Marker {
+  const element = document.createElement('div');
+  element.className = 'route-endpoint-label';
+  element.textContent = content;
+  return new Marker({ element, offset: [left ? -20 : 20, 0] }).setLngLat([lng, lat]).addTo(map);
 }
 
-export function addRouteEndpointLabels(layer: LayerGroup, route: FeatureCollection<LineString>): void {
+export function addRouteEndpointLabels(map: Map, route: MultiLineString): Marker[] {
   const endpoints = findRouteEndpoints(route);
-  if (!endpoints) return;
+  if (!endpoints) return [];
 
   // Outward-facing labels stay readable when the start and finish are close together.
   const { start, finish } = endpoints;
-  const placeStartLabelOnLeft = start[0] <= finish[0];
-  const startLabelDirection = placeStartLabelOnLeft ? 'left' : 'right';
-  const finishLabelDirection = placeStartLabelOnLeft ? 'right' : 'left';
-
-  addEndpointLabel(layer, start, 'A', startLabelDirection);
-  addEndpointLabel(layer, finish, 'B', finishLabelDirection);
+  const startOnLeft = start[0] <= finish[0];
+  return [endpointLabel(map, start, 'A', startOnLeft), endpointLabel(map, finish, 'B', !startOnLeft)];
 }
