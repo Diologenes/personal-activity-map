@@ -1,8 +1,12 @@
 import AdmZip from 'adm-zip';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import type { ActivityRoute } from '../../shared/types/activity-route';
-import { readFitActivity } from './fit-activity-reader';
+import type { ActivityRoute } from '../../../shared/types/activity-route';
+import { getLocalDataDirectory } from '../../utils/paths';
+import { readFitActivity } from '../fit-activity-reader';
+
+export const garminDownloadDirectory = path.join(getLocalDataDirectory(), 'garmin-downloads');
+export const getGarminArchivePath = (activityId: number) => path.join(garminDownloadDirectory, `${activityId}.zip`);
 
 export const readActivityRouteFromArchive = async (archivePath: string): Promise<ActivityRoute | null> => {
   try {

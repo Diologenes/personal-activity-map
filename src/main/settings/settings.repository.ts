@@ -21,7 +21,6 @@ export const getSettings = async (): Promise<AppSettings> => {
   try {
     settings = JSON.parse(contents);
   } catch {
-    // JSON parse errors can include the Garmin API key from the settings file.
     throw new Error('Settings file contains invalid JSON.');
   }
   return AppSettingsSchema.parse(settings);

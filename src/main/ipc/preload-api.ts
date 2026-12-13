@@ -1,5 +1,5 @@
 import { ipcRenderer, webUtils, type IpcRendererEvent } from 'electron';
-import type { GarminMapApi } from '../../../shared/types/garmin-map-api';
+import type { DesktopApi } from '../../shared/types/desktop-api';
 
 const invokeImport = async <Result>(channel: string, onStatus: (status: string) => void, ...args: unknown[]): Promise<Result> => {
   const listener = (_event: IpcRendererEvent, status: string) => onStatus(status);
@@ -11,7 +11,7 @@ const invokeImport = async <Result>(channel: string, onStatus: (status: string) 
   }
 };
 
-export const garminMapApi: GarminMapApi = {
+export const desktopApi: DesktopApi = {
   settings: {
     list: () => ipcRenderer.invoke('settings:list'),
     hasGarminApiKey: () => ipcRenderer.invoke('settings:has-garmin-api-key'),

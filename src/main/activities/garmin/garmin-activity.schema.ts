@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import type { ActivityRoute } from '../types/activity-route';
 
 export const GarminActivitySchema = z.looseObject({
   activityId: z.number(),
@@ -22,5 +21,3 @@ export const GarminActivitySchema = z.looseObject({
 });
 
 export type GarminActivity = z.infer<typeof GarminActivitySchema>;
-
-export type GarminActivityWithRoute = GarminActivity & { routeGeoJson: ActivityRoute | null };

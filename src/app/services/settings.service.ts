@@ -7,7 +7,7 @@ export class SettingsService {
 
   async loadGarminKeyStatus() {
     try {
-      const configured = await window.garminMap.settings.hasGarminApiKey();
+      const configured = await window.desktopApi.settings.hasGarminApiKey();
       if (this._appStore.garminKeyStatus() === 'loading') {
         this._appStore.setGarminKeyStatus(configured ? 'configured' : 'missing');
       }
@@ -18,12 +18,12 @@ export class SettingsService {
   }
 
   async saveGarminApiKey(apiKey: string) {
-    const result = await window.garminMap.settings.saveGarminApiKey(apiKey);
+    const result = await window.desktopApi.settings.saveGarminApiKey(apiKey);
     if (result.ok) this._appStore.setGarminKeyStatus('configured');
     return result;
   }
 
   openLocalDataDirectory() {
-    return window.garminMap.settings.openLocalDataDirectory();
+    return window.desktopApi.settings.openLocalDataDirectory();
   }
 }

@@ -1,4 +1,4 @@
 import { contextBridge } from 'electron';
-import { garminMapApi } from './main/adapter/ipc/garmin-map';
+import { desktopApi } from './main/ipc/preload-api';
 
-contextBridge.exposeInMainWorld('garminMap', garminMapApi);
+contextBridge.exposeInMainWorld('desktopApi', desktopApi);

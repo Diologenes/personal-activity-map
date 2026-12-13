@@ -3,5 +3,5 @@
 declare module '*.css';
 
 interface Window {
-  garminMap: import('./shared/types/garmin-map-api').GarminMapApi;
+  desktopApi: import('./shared/types/desktop-api').DesktopApi;
 }

@@ -1,6 +1,6 @@
 import { app, BrowserWindow, shell } from 'electron';
 import path from 'node:path';
-import { registerGarminIpc } from './main/ipc/garmin';
+import { registerActivitiesIpc } from './main/ipc/activities';
 import { registerSettingsIpc } from './main/ipc/settings';
 import { logger } from './main/utils/logger';
 import { getAppIconPath } from './main/utils/paths';
@@ -60,7 +60,7 @@ app.whenReady().then(() => {
   }
 
   registerSettingsIpc();
-  registerGarminIpc();
+  registerActivitiesIpc();
   createWindow();
 
   app.on('activate', () => {

@@ -1,15 +1,14 @@
-import { shell } from 'electron';
+import { ipcMain, shell } from 'electron';
 import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
-import { handleIpc } from '../adapter/ipc/handle-ipc';
-import { getSettings, saveGarminApiKey } from '../repositories/settings.repository';
+import { getSettings, saveGarminApiKey } from '../settings/settings.repository';
 import { getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = () => {
-  handleIpc('settings:list', () => getSettings());
-  handleIpc('settings:has-garmin-api-key', async () => Boolean((await getSettings()).garminApiKey.trim()));
+  ipcMain.handle('settings:list', () => getSettings());
+  ipcMain.handle('settings:has-garmin-api-key', async () => Boolean((await getSettings()).garminApiKey.trim()));
 
-  handleIpc('settings:save-garmin-api-key', async (_event, apiKey: unknown) => {
+  ipcMain.handle('settings:save-garmin-api-key', async (_event, apiKey: unknown) => {
     const validation = z.string().min(20, { error: 'Key is too short' }).safeParse(apiKey);
     if (!validation.success) {
       return {
@@ -22,7 +21,7 @@ export const registerSettingsIpc = () => {
     return { ok: true };
   });
 
-  handleIpc('settings:open-local-data-directory', async () => {
+  ipcMain.handle('settings:open-local-data-directory', async () => {
     const directory = getLocalDataDirectory();
     await mkdir(directory, { recursive: true });
 

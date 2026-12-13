@@ -1,7 +1,7 @@
 import { setTimeout } from 'node:timers/promises';
-import { GarminActivitySchema, type GarminActivity } from '../../shared/schemas/garmin-activity.schema';
-import { fetchRequest } from '../adapter/http/fetch-request';
-import { logger } from '../utils/logger';
+import { logger } from '../../utils/logger';
+import { fetchRequest } from './fetch-request';
+import { GarminActivitySchema, type GarminActivity } from './garmin-activity.schema';
 
 const GARMIN_API_BASE_URL = 'https://personal.connectapi.garmin.com';
 const TOKEN_ENDPOINT = `${GARMIN_API_BASE_URL}/personalapitoken-service/personal-api/personal-api-key/token`;

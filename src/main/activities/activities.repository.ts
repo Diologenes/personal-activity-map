@@ -1,6 +1,5 @@
 import { desc, eq, isNotNull } from 'drizzle-orm';
 import { brotliCompressSync, brotliDecompressSync, constants } from 'node:zlib';
-import type { GarminActivityWithRoute } from '../../shared/schemas/garmin-activity.schema';
 import type { ActivityWithRouteJson } from '../../shared/types/activity-list-item';
 import type { ActivityRoute } from '../../shared/types/activity-route';
 import { getDatabase } from '../db/database';
@@ -42,25 +41,6 @@ export const insertNewActivities = (activities: readonly NewActivity[]): number 
     return inserted;
   });
 };
-
-export const insertNewGarminActivities = (activities: readonly GarminActivityWithRoute[]): number =>
-  insertNewActivities(
-    activities.map((activity) => ({
-      garminActivityId: activity.activityId,
-      activityType: activity.activityType.typeKey,
-      activityName: activity.activityName,
-      averageSpeed: activity.averageSpeed ?? null,
-      avgElevation: activity.avgElevation ?? null,
-      beginTimestamp: activity.beginTimestamp ?? null,
-      calories: activity.calories ?? null,
-      distance: activity.distance ?? null,
-      duration: activity.duration ?? null,
-      locationName: activity.locationName,
-      movingDuration: activity.movingDuration ?? null,
-      routeGeoJson: activity.routeGeoJson,
-      importSource: 'garmin',
-    })),
-  );
 
 export const getActivityList = (): ActivityWithRouteJson[] =>
   getDatabase()

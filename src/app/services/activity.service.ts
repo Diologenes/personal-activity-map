@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import type { ActivityListItem, ActivityWithRouteJson } from '../../shared/types/activity-list-item';
-import type { ActivityImportErrorCode, ActivityImportResult } from '../../shared/types/garmin-map-api';
+import type { ActivityImportErrorCode, ActivityImportResult } from '../../shared/types/desktop-api';
 import { AppStore } from '../app.store';
 
 const importErrorMessages: Record<ActivityImportErrorCode, string> = {
@@ -27,7 +27,7 @@ export class ActivityService {
 
   async loadActivities() {
     try {
-      const activities = await window.garminMap.activities.list();
+      const activities = await window.desktopApi.activities.list();
       this._appStore.setActivities(activities.map(parseActivity));
     } catch (error) {
       this._appStore.markActivityLoadFailed();
@@ -43,7 +43,7 @@ export class ActivityService {
     try {
       let result: ActivityImportResult;
       try {
-        result = await window.garminMap.activities.importGarmin((status) => this._importStatus.set(status));
+        result = await window.desktopApi.activities.importGarmin((status) => this._importStatus.set(status));
       } catch (error) {
         console.error('Garmin import failed.', error);
         result = { ok: false, code: 'import-failed' };
@@ -68,7 +68,7 @@ export class ActivityService {
     if (this._appStore.activityActionsDisabled()) throw new Error('Wait for the current activity operation to finish.');
     this._appStore.setActivityOperation('fit-import');
     try {
-      const result = await window.garminMap.activities.importFit(files, (status) => this._importStatus.set(status));
+      const result = await window.desktopApi.activities.importFit(files, (status) => this._importStatus.set(status));
       if (result.importedCount > 0) {
         await this.refreshActivitiesAfterImport();
         this._appStore.recordCompletedActivityImport();
@@ -96,11 +96,11 @@ export class ActivityService {
     this._appStore.setActivityOperation(id === undefined ? 'delete-all' : 'delete-one');
     try {
       if (id === undefined) {
-        await window.garminMap.activities.deleteAll();
+        await window.desktopApi.activities.deleteAll();
         this._appStore.setActivities([]);
         toast.success('Local activity data deleted.');
       } else {
-        await window.garminMap.activities.delete(id);
+        await window.desktopApi.activities.delete(id);
         this._appStore.removeActivity(id);
         toast.success('Activity deleted.');
       }
@@ -123,7 +123,7 @@ export class ActivityService {
     if (this._appStore.activityActionsDisabled()) return false;
     this._appStore.setActivityOperation('set-hidden');
     try {
-      await window.garminMap.activities.setHidden(id, hideActivity);
+      await window.desktopApi.activities.setHidden(id, hideActivity);
       this._appStore.setActivityHidden(id, hideActivity);
       return true;
     } catch (error) {

@@ -1,26 +1,19 @@
 import { randomUUID } from 'node:crypto';
-import { rmSync } from 'node:fs';
 import { access, mkdir, rename, rm, writeFile } from 'node:fs/promises';
-import path from 'node:path';
-import type { GarminActivity, GarminActivityWithRoute } from '../../shared/schemas/garmin-activity.schema';
-import type { ActivityImportResult } from '../../shared/types/garmin-map-api';
-import { compactDatabase } from '../db/database';
-import { deleteActivity, deleteAllActivities, getExistingGarminActivityIds, getGarminActivityId, insertNewGarminActivities } from '../repositories/db.activities.repository';
-import { downloadActivityArchive, fetchAllActivities, getAccessToken } from '../repositories/garmin.repository';
-import { getSettings } from '../repositories/settings.repository';
+import type { ActivityImportResult } from '../../shared/types/desktop-api';
+import { getSettings } from '../settings/settings.repository';
 import { logger } from '../utils/logger';
-import { getLocalDataDirectory } from '../utils/paths';
-import { readActivityRouteFromArchive } from './activity-archive-reader';
-
-const downloadDirectory = path.join(getLocalDataDirectory(), 'garmin-downloads');
-const getArchivePath = (activityId: number) => path.join(downloadDirectory, `${activityId}.zip`);
+import { getExistingGarminActivityIds, insertNewActivities, type NewActivity } from './activities.repository';
+import type { GarminActivity } from './garmin/garmin-activity.schema';
+import { garminDownloadDirectory, getGarminArchivePath, readActivityRouteFromArchive } from './garmin/garmin-archives';
+import { downloadActivityArchive, fetchAllActivities, getAccessToken } from './garmin/garmin-client';
 
 const saveActivityArchives = async (accessToken: string, activities: readonly GarminActivity[], reportStatus: (status: string) => void): Promise<void> => {
   logger.info('Downloading activity archives...');
-  await mkdir(downloadDirectory, { recursive: true });
+  await mkdir(garminDownloadDirectory, { recursive: true });
 
   for (const { activityId } of activities) {
-    const archivePath = getArchivePath(activityId);
+    const archivePath = getGarminArchivePath(activityId);
     try {
       await access(archivePath);
       continue;
@@ -69,34 +62,29 @@ export const importGarminActivities = async (reportStatus: (status: string) => v
     await saveActivityArchives(accessToken, activities, reportStatus);
 
     reportStatus('Reading activity archives ...');
-    const activitiesWithRoutes: GarminActivityWithRoute[] = [];
+    const newActivities: NewActivity[] = [];
     for (const activity of activities) {
-      const routeGeoJson = await readActivityRouteFromArchive(getArchivePath(activity.activityId));
-      activitiesWithRoutes.push({ ...activity, routeGeoJson });
+      const routeGeoJson = await readActivityRouteFromArchive(getGarminArchivePath(activity.activityId));
+      newActivities.push({
+        garminActivityId: activity.activityId,
+        activityType: activity.activityType.typeKey,
+        activityName: activity.activityName,
+        averageSpeed: activity.averageSpeed ?? null,
+        avgElevation: activity.avgElevation ?? null,
+        beginTimestamp: activity.beginTimestamp ?? null,
+        calories: activity.calories ?? null,
+        distance: activity.distance ?? null,
+        duration: activity.duration ?? null,
+        locationName: activity.locationName,
+        movingDuration: activity.movingDuration ?? null,
+        routeGeoJson,
+        importSource: 'garmin',
+      });
     }
 
-    return { ok: true, importedCount: insertNewGarminActivities(activitiesWithRoutes) };
+    return { ok: true, importedCount: insertNewActivities(newActivities) };
   } catch (error) {
     logger.error('Activity import failed. %O', error);
     return { ok: false, code: 'import-failed' };
-  }
-};
-
-export const deleteStoredActivity = (id: number): void => {
-  logger.info(`Deleting activity for "${id}"...`);
-  const garminActivityId = getGarminActivityId(id);
-  if (garminActivityId !== null) rmSync(getArchivePath(garminActivityId), { force: true });
-  deleteActivity(id);
-};
-
-export const deleteAllGarminActivities = (): void => {
-  logger.info('Deleting all activities...');
-  deleteAllActivities();
-  rmSync(downloadDirectory, { recursive: true, force: true });
-
-  try {
-    compactDatabase();
-  } catch (error) {
-    logger.warn('Could not reclaim disk space after deleting local activity data. %O', error);
   }
 };

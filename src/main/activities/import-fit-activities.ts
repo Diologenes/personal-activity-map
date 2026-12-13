@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { gunzip } from 'node:zlib';
-import type { ManualImportResult } from '../../shared/types/garmin-map-api';
-import { insertNewActivities, type NewActivity } from '../repositories/db.activities.repository';
+import type { ManualImportResult } from '../../shared/types/desktop-api';
 import { logger } from '../utils/logger';
+import { insertNewActivities, type NewActivity } from './activities.repository';
 import { readFitActivity } from './fit-activity-reader';
 
 const decompress = promisify(gunzip);

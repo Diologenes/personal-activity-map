@@ -9,7 +9,7 @@ export type ManualImportResult = {
   failures: { name: string; message: string }[];
 };
 
-export type GarminMapApi = {
+export type DesktopApi = {
   settings: {
     list: () => Promise<AppSettings>;
     hasGarminApiKey: () => Promise<boolean>;
