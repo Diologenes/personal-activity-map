@@ -1,64 +1,40 @@
 import type { MultiLineString, Position } from 'geojson';
 import { brotliCompressSync, constants } from 'node:zlib';
+import simplify from 'simplify-js';
 import type { ActivityRoute } from '../../shared/types/activity-route';
 
 const toleranceMeters = 10;
-const metersPerDegreeLatitude = 111320;
+// Earth's equator is about 40,075 km long. Dividing by 360 gives ~111,320 m per degree.
+// For local GPS tracks this is also a useful approximation for a degree of latitude.
+const metersPerDegree = 111_320;
 
 function longitudeDelta(from: number, to: number): number {
+  // Crossing the date line from 179° to -179° is a 2° step east.
   const delta = to - from;
   if (delta > 180) return delta - 360;
   if (delta < -180) return delta + 360;
   return delta;
 }
 
-// Work in local meters so the tolerance also applies to east-west tracks at higher latitudes.
-function findSplitPoint(points: Position[], first: number, last: number): number | undefined {
-  const [startLng, startLat] = points[first];
-  const [endLng, endLat] = points[last];
-  const midLatitude = (startLat + endLat) / 2;
-  const metersPerDegreeLongitude = metersPerDegreeLatitude * Math.cos((midLatitude * Math.PI) / 180);
-  const dx = longitudeDelta(startLng, endLng) * metersPerDegreeLongitude;
-  const dy = (endLat - startLat) * metersPerDegreeLatitude;
-  const lengthSquared = dx * dx + dy * dy;
+function simplifySegment(coordinates: Position[]): Position[] {
+  if (coordinates.length === 0) return [];
 
-  let maxDistanceSquared = toleranceMeters ** 2;
-  let split: number | undefined;
-  for (let i = first + 1; i < last; i++) {
-    const [lng, lat] = points[i];
-    const x = longitudeDelta(startLng, lng) * metersPerDegreeLongitude;
-    const y = (lat - startLat) * metersPerDegreeLatitude;
+  // simplify-js measures distances in the units of x and y. Use the start as our origin in meters.
+  const [startLng, startLat] = coordinates[0];
 
-    // Clamp the nearest point to the segment. A closed loop can have identical endpoints.
-    const fraction = lengthSquared === 0 ? 0 : (x * dx + y * dy) / lengthSquared;
-    const nearest = Math.max(0, Math.min(1, fraction));
-    const distanceSquared = (x - nearest * dx) ** 2 + (y - nearest * dy) ** 2;
-    if (distanceSquared > maxDistanceSquared) {
-      maxDistanceSquared = distanceSquared;
-      split = i;
-    }
-  }
-  return split;
-}
+  // Meridians converge toward the poles. At 60° latitude a degree of longitude is half as wide
+  // as at the equator. Use one scale for the entire segment so all points share the same grid.
+  const metersPerDegreeLongitude = metersPerDegree * Math.cos((startLat * Math.PI) / 180);
+  const points = coordinates.map(([lng, lat]) => ({
+    x: longitudeDelta(startLng, lng) * metersPerDegreeLongitude,
+    y: (lat - startLat) * metersPerDegree,
+    coordinates: [lng, lat],
+  }));
 
-function simplifySegment(points: Position[]): Position[] {
-  if (points.length === 0) return [];
-
-  // Iterative Douglas-Peucker avoids deep recursion on long tracks.
-  const keep = new Uint8Array(points.length);
-  keep[0] = 1;
-  keep[points.length - 1] = 1;
-  const pending: [number, number][] = [[0, points.length - 1]];
-  while (pending.length > 0) {
-    const [first, last] = pending.pop()!;
-    const split = findSplitPoint(points, first, last);
-    if (split === undefined) continue;
-
-    keep[split] = 1;
-    pending.push([first, split], [split, last]);
-  }
-
-  return points.filter((_, index) => keep[index]).map(([lng, lat]) => [lng, lat]);
+  // true skips the radial prefilter and runs Douglas-Peucker directly.
+  // simplify-js returns the retained point objects, so we can reuse the original GPS coordinates.
+  const simplified = simplify(points, toleranceMeters, true) as typeof points;
+  return simplified.map((point) => point.coordinates);
 }
 
 function compress(route: ActivityRoute | MultiLineString): Buffer {
