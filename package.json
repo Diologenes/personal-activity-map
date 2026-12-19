@@ -78,7 +78,7 @@
     "electron": "44.12.2",
     "lefthook": "^2.3.2",
     "license-checker-rseidelsohn": "^5.0.1",
-    "oxfmt": "^0.41.0",
+    "oxfmt": "^0.83.0",
     "oxlint": "^1.96.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
