@@ -1,5 +1,15 @@
 # Personal Activity Map
 
+[![Latest release](https://img.shields.io/github/v/release/Diologenes/personal-activity-map?style=flat)](https://github.com/Diologenes/personal-activity-map/releases/latest)
+[![Total downloads](https://img.shields.io/github/downloads/Diologenes/personal-activity-map/total?style=flat)](https://github.com/Diologenes/personal-activity-map/releases)
+
+[![Angular](https://img.shields.io/badge/Angular-DD0031?style=flat&logo=angular&logoColor=white)](https://angular.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Electron](https://img.shields.io/badge/Electron-47848F?style=flat&logo=electron&logoColor=white)](https://www.electronjs.org/)
+[![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![MapLibre](https://img.shields.io/badge/MapLibre-396CB2?style=flat&logo=maplibre&logoColor=white)](https://maplibre.org/)
+[![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat&logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/)
+
 Personal Activity Map brings your Garmin Connect activities and local FIT files together in one desktop app. See where you've been on a map of your GPS tracks and compare your distance and activity time across years.
 
 [Downloads and installation instructions for macOS (Apple Silicon) and Windows (x64)](https://github.com/Diologenes/personal-activity-map/releases)
