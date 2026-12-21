@@ -4,7 +4,7 @@
 
 <section>
   <h2 class="truncate text-sm font-semibold">{{ singleActivity ? singleActivity.activityName : 'Activity summary' }}</h2>
-  <dl class="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+  <dl class="grid gap-x-4 text-sm" [class]="compact() ? 'mt-1 grid-cols-1 gap-y-2 leading-4 sm:grid-cols-2' : 'mt-1.5 grid-cols-2 gap-y-1.5'">
     @if (!singleActivity) {
       <div>
         <dt class="text-xs text-subtle-foreground">Activities</dt>
@@ -22,7 +22,9 @@
     @if (singleActivity) {
       <div class="min-w-0">
         <dt class="text-xs text-subtle-foreground">Location</dt>
-        <dd class="truncate font-semibold">{{ singleActivity.locationName || '—' }}</dd>
+        <dd class="font-semibold" [class]="compact() ? 'wrap-anywhere' : 'truncate'" [title]="singleActivity.locationName">
+          {{ singleActivity.locationName || '—' }}
+        </dd>
       </div>
       <div>
         <dt class="text-xs text-subtle-foreground">Date</dt>
@@ -31,4 +33,3 @@
     }
   </dl>
 </section>
-<ng-content />

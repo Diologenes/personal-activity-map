@@ -14,17 +14,12 @@
     #mapControls
     [hidden]="!hasActivities"
     class="z-10 col-start-1 row-start-1 p-4 sm:max-h-full sm:min-h-0 sm:w-[calc(var(--map-sidebar-width)+2rem)] sm:self-start sm:overflow-y-auto">
-    <app-filter
-      #filter
-      class="sm:w-(--map-sidebar-width)"
-      (filteredActivitiesChange)="filteredActivities.set($event)"
-      (selectedActivityChange)="selectedActivity.set($event)"
-      (mapDesignChange)="mapDesign.set($event)" />
+    <app-filter #filter class="sm:w-(--map-sidebar-width)" (filteredActivitiesChange)="filteredActivities.set($event)" (mapDesignChange)="mapDesign.set($event)" />
   </div>
 
   <div class="relative isolate col-start-1 row-[2/4] content-center sm:row-[1/3]">
     @if (hasActivities) {
-      <div #mapContainer class="absolute inset-0 z-0"></div>
+      <div #mapContainer class="activity-map absolute inset-0 z-0"></div>
     } @else if (state === 'error') {
       <app-component-status-box icon="lucidePersonEllipse" title="Could not load activities" />
     } @else if (state === 'ready') {
@@ -34,35 +29,20 @@
 
   @if (state !== 'loading' && visibleActivitiesWithRoutes.length > 0) {
     <div class="pointer-events-none z-10 col-start-1 row-start-3 px-4 pb-7 sm:row-start-2">
-      @let route = selectedRoute.value();
-      <div #routeDetails class="flex min-w-0 flex-col gap-3 sm:flex-row">
-        <app-activity-summary [activities]="visibleActivitiesWithRoutes" class="pointer-events-auto relative sm:w-(--map-sidebar-width)">
-          @if (selectedActivity() && !elevationProfile()?.hasProfile()) {
-            <ng-container *ngTemplateOutlet="closeButton" />
-          }
-        </app-activity-summary>
-        @if (route) {
-          <app-elevation-profile [route]="route" class="pointer-events-auto relative sm:flex-1">
-            @if (elevationProfile()?.hasProfile()) {
-              <ng-container *ngTemplateOutlet="closeButton" />
-            }
-          </app-elevation-profile>
-        }
+      <div #routeDetails>
+        <app-activity-summary
+          [activities]="visibleActivitiesWithRoutes"
+          class="pointer-events-auto rounded-3xl border border-border bg-background/95 px-4 py-3 shadow-lg backdrop-blur-md sm:w-(--map-sidebar-width)" />
       </div>
     </div>
   }
 </div>
 
-<ng-template #closeButton>
-  <button
-    hlmBtn
-    type="button"
-    variant="outline"
-    size="icon-sm"
-    class="absolute -top-4 -right-2 z-10 bg-background shadow-md hover:bg-accent"
-    aria-label="Close activity details"
-    title="Close activity details"
-    (click)="filter.clearActivity()">
-    <ng-icon name="lucideX" aria-hidden="true" />
-  </button>
-</ng-template>
+@let selection = filter.selectedActivity();
+<hlm-dialog [state]="selection ? 'open' : 'closed'" (closed)="filter.selectActivity(null)">
+  <hlm-dialog-content *hlmDialogPortal class="h-[90dvh] w-[95vw] max-w-[2000px] overflow-hidden p-0 sm:max-w-[2000px] shadow-[0_0px_50px_rgba(0,0,0,0.3)]" closeLabel="Close activity details">
+    @if (selection) {
+      <app-activity-details [activity]="selection.activity" [theme]="mapDesign().theme" />
+    }
+  </hlm-dialog-content>
+</hlm-dialog>

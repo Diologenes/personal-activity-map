@@ -34,7 +34,7 @@ type HlmDialogContentContext = {
     }
 
     @if (showCloseButton()) {
-      <button hlmBtn variant="ghost" size="icon-sm" class="absolute end-4 top-4" hlmDialogClose>
+      <button hlmBtn variant="default" size="icon-lg" class="absolute end-4 top-4" hlmDialogClose>
         <span class="sr-only">{{ closeLabel() }}</span>
         <ng-icon name="lucideX" />
       </button>

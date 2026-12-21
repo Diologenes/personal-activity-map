@@ -2,7 +2,7 @@
   <div class="grid grid-cols-1 gap-4">
     <div>
       <label for="activity-year" class="mb-2 block text-sm font-medium text-foreground">Year</label>
-      <hlm-select [formField]="filterForm.year" [itemToString]="yearLabel">
+      <hlm-select [(value)]="year" [disabled]="!availableYears().length" [itemToString]="yearLabel">
         <hlm-select-trigger buttonId="activity-year" class="w-full">
           <hlm-select-value placeholder="All" />
         </hlm-select-trigger>
@@ -18,16 +18,13 @@
     <div>
       @let selection = selectedActivity();
       <label for="activity-id" class="mb-2 block text-sm font-medium text-foreground">Activity</label>
-      <hlm-select #activityField [formField]="filterForm.activityId" [itemToString]="activityLabel">
+      <hlm-select [(value)]="activityId" [disabled]="!availableVisibleActivities().length" [itemToString]="activityLabel">
         <hlm-select-trigger buttonId="activity-id" class="w-full">
           <hlm-select-value class="block! min-w-0 truncate" [placeholder]="activityPlaceholder()" [attr.title]="selection?.label" />
         </hlm-select-trigger>
         <hlm-select-content *hlmSelectPortal showScroll class="max-w-[calc(100vw-4.5rem)] min-w-[min(24rem,calc(100vw-4.5rem))]">
-          <hlm-select-item value="">All</hlm-select-item>
           @for (activity of availableVisibleActivities(); track activity.value) {
-            <hlm-select-item [value]="activity.value"
-              ><span class="min-w-0 wrap-anywhere">{{ activity.label }}</span></hlm-select-item
-            >
+            <hlm-select-item [value]="activity.value"><span class="min-w-0 wrap-anywhere">{{ activity.label }}</span></hlm-select-item>
           }
         </hlm-select-content>
       </hlm-select>

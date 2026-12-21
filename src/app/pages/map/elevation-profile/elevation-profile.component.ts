@@ -7,7 +7,7 @@ import { buildElevationProfile, findElevationPoint, type ElevationPoint } from '
   selector: 'app-elevation-profile',
   imports: [DecimalPipe],
   host: {
-    class: 'border-border bg-background/95 grid min-w-0 content-center rounded-3xl border px-4 py-3 shadow-lg backdrop-blur-md',
+    class: 'grid min-w-0 grid-cols-1',
     '[hidden]': '!profile()',
   },
   templateUrl: './elevation-profile.component.html',
@@ -17,7 +17,6 @@ export class ElevationProfileComponent {
 
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('chartCanvas');
   protected readonly profile = computed(() => buildElevationProfile(this.route()));
-  readonly hasProfile = computed(() => this.profile() !== null);
   readonly hoveredPoint = linkedSignal({ source: this.profile, computation: (): ElevationPoint | null => null });
 
   constructor() {

@@ -1,5 +1,5 @@
-import { Component, computed, effect, ElementRef, inject, output, signal, viewChild } from '@angular/core';
-import { disabled, FormField, form } from '@angular/forms/signals';
+import { Component, computed, effect, inject, linkedSignal, output, signal } from '@angular/core';
+import { FormField, form } from '@angular/forms/signals';
 import { HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue } from '@spartan-ng/helm/select';
 import { HlmSlider } from '@spartan-ng/helm/slider';
 import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
@@ -15,7 +15,6 @@ import { defaultMapDesign, mapThemes, type MapDesign, type MapTheme } from '../t
 })
 export class FilterComponent {
   readonly filteredActivitiesChange = output<readonly ActivityListItem[]>();
-  readonly selectedActivityChange = output<ActivityListItem | null>();
   readonly mapDesignChange = output<MapDesign>();
   protected readonly routeWeights: readonly number[] = [0.5, 1, 2, 3, 4, 6];
 
@@ -26,8 +25,8 @@ export class FilterComponent {
   private readonly mapDesign = signal({ theme: defaultMapDesign.theme, routeWeightPosition: [this.routeWeights.indexOf(defaultMapDesign.routeWeight)] });
   protected readonly mapDesignForm = form(this.mapDesign);
 
-  private readonly filterModel = signal({ year: '', activityId: '' });
-  private readonly activityField = viewChild.required<ElementRef<HTMLElement>>('activityField');
+  protected readonly year = signal('');
+  protected readonly activityId = linkedSignal({ source: () => this.availableVisibleActivities(), computation: () => '' });
   private readonly activityStart = new ActivityStartPipe();
 
   private readonly activityOptions = computed(() =>
@@ -52,19 +51,14 @@ export class FilterComponent {
   });
 
   protected readonly availableVisibleActivities = computed(() => {
-    const { year } = this.filterModel();
+    const year = this.year();
     const activityOptions = this.activityOptions();
     return year === '' ? activityOptions : activityOptions.filter((activity) => String(activity.year) === year);
   });
 
-  protected readonly selectedActivity = computed(() => {
-    const { activityId } = this.filterModel();
-    return this.availableVisibleActivities().find(({ value }) => value === activityId);
-  });
-
-  private readonly filteredActivities = computed(() => {
-    const selectedActivity = this.selectedActivity();
-    return selectedActivity ? [selectedActivity.activity] : this.availableVisibleActivities().map(({ activity }) => activity);
+  readonly selectedActivity = computed(() => {
+    const id = this.activityId();
+    return id ? this.availableVisibleActivities().find(({ value }) => value === id) : undefined;
   });
 
   protected readonly activityPlaceholder = computed(() =>
@@ -75,20 +69,8 @@ export class FilterComponent {
   protected readonly mapThemeOptions = Object.entries(mapThemes).map(([value, { label }]) => ({ value, label }));
   protected readonly mapThemeLabel = (theme: MapTheme) => mapThemes[theme].label;
 
-  protected readonly filterForm = form(this.filterModel, (path) => {
-    disabled(path.year, { when: () => this.availableYears().length === 0 });
-    disabled(path.activityId, { when: () => this.availableVisibleActivities().length === 0 });
-  });
-
   constructor() {
-    effect(() => {
-      if (this.filterModel().activityId !== '' && !this.selectedActivity()) {
-        this.selectActivity(null);
-      }
-    });
-
-    effect(() => this.filteredActivitiesChange.emit(this.filteredActivities()));
-    effect(() => this.selectedActivityChange.emit(this.selectedActivity()?.activity ?? null));
+    effect(() => this.filteredActivitiesChange.emit(this.availableVisibleActivities().map(({ activity }) => activity)));
     effect(() => {
       const { theme, routeWeightPosition } = this.mapDesign();
       this.mapDesignChange.emit({ theme, routeWeight: this.routeWeights[routeWeightPosition[0]] });
@@ -96,11 +78,6 @@ export class FilterComponent {
   }
 
   selectActivity(activityId: number | null): void {
-    this.filterForm.activityId().value.set(activityId === null ? '' : String(activityId));
-  }
-
-  clearActivity(): void {
-    this.selectActivity(null);
-    this.activityField().nativeElement.querySelector('button')?.focus({ preventScroll: true });
+    this.activityId.set(activityId === null ? '' : String(activityId));
   }
 }

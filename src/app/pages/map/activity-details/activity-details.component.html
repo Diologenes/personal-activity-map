@@ -1,0 +1,18 @@
+<h2 hlmDialogTitle class="sr-only">{{ activity().activityName || 'Activity details' }}</h2>
+
+<div class="relative min-h-0 flex-1">
+  @if (route.isLoading()) {
+    <app-component-status-box class="absolute inset-0 content-center" icon="spinner" title="Loading route" />
+  } @else if (geometry()) {
+    <div #mapContainer class="activity-map absolute inset-0"></div>
+  } @else {
+    <app-component-status-box class="absolute inset-0 content-center" icon="lucidePersonEllipse" title="No route available" />
+  }
+</div>
+
+<div class="flex max-h-[60%] shrink-0 overflow-y-auto border-t border-border bg-background">
+  <app-activity-summary [compact]="true" [activities]="[activity()]" class="w-1/5 min-w-[min(22rem,42%)] px-3 py-4 sm:px-4" />
+  @if (route.value(); as original) {
+    <app-elevation-profile [route]="original" class="flex-1 border-l border-border px-3 py-4 sm:px-5" />
+  }
+</div>

@@ -8,10 +8,11 @@ import { activityTotal } from '../../../utils/activity-total';
 @Component({
   selector: 'app-activity-summary',
   imports: [ActivityDistancePipe, ActivityDurationPipe, ActivityStartPipe],
-  host: { class: 'border-border bg-background/95 grid min-w-0 shrink-0 grid-cols-1 content-center rounded-3xl border px-4 py-3 shadow-lg backdrop-blur-md' },
+  host: { class: 'grid min-w-0 grid-cols-1 content-center' },
   templateUrl: './activity-summary.component.html',
 })
 export class ActivitySummaryComponent {
+  readonly compact = input(false);
   readonly activities = input.required<readonly ActivitySummary[]>();
 
   protected readonly activityTotals = computed(() => ({

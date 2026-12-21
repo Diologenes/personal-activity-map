@@ -42,14 +42,7 @@
 
 :root {
   color-scheme: dark;
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    'Segoe UI',
-    sans-serif;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -137,11 +130,11 @@ a[href]:not(.no-underline, [role='button']) {
   content: '';
 }
 
-app-map .maplibregl-map {
+.activity-map.maplibregl-map {
   position: absolute;
   background: var(--background);
 }
-app-map .route-endpoint-label {
+.activity-map .route-endpoint-label {
   display: grid;
   background: var(--primary);
   color: var(--primary-foreground);
@@ -153,7 +146,7 @@ app-map .route-endpoint-label {
   font-weight: 700;
   pointer-events: none;
 }
-app-map .route-profile-tooltip {
+.activity-map .route-profile-tooltip {
   z-index: 1;
   padding: 4px 8px;
   background: var(--popover);
@@ -164,7 +157,7 @@ app-map .route-profile-tooltip {
   white-space: nowrap;
   pointer-events: none;
 }
-app-map .route-profile-tooltip::after {
+.activity-map .route-profile-tooltip::after {
   content: '';
   position: absolute;
   left: 50%;
@@ -176,30 +169,30 @@ app-map .route-profile-tooltip::after {
   border-radius: 50%;
   background: var(--primary);
 }
-app-map .maplibregl-ctrl-group {
+.activity-map .maplibregl-ctrl-group {
   border: 1px solid var(--border);
   background: var(--card);
 }
-app-map .maplibregl-ctrl-group button + button {
+.activity-map .maplibregl-ctrl-group button + button {
   border-color: var(--border);
 }
-app-map .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+.activity-map .maplibregl-ctrl-group .maplibregl-ctrl-icon {
   filter: brightness(0) invert(1);
 }
-app-map .maplibregl-ctrl-group button:not(:disabled):hover,
-app-map .maplibregl-ctrl-group button:focus-visible {
+.activity-map .maplibregl-ctrl-group button:not(:disabled):hover,
+.activity-map .maplibregl-ctrl-group button:focus-visible {
   background: var(--accent);
 }
-app-map .maplibregl-ctrl-group button:focus-visible {
+.activity-map .maplibregl-ctrl-group button:focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: -2px;
 }
-app-map .maplibregl-ctrl-attrib:not(.maplibregl-compact),
-app-map .maplibregl-ctrl-attrib.maplibregl-compact-show {
+.activity-map .maplibregl-ctrl-attrib:not(.maplibregl-compact),
+.activity-map .maplibregl-ctrl-attrib.maplibregl-compact-show {
   background: var(--card);
   color: var(--muted-foreground);
 }
-app-map .maplibregl-ctrl-attrib a {
+.activity-map .maplibregl-ctrl-attrib a {
   color: var(--primary);
 }
 

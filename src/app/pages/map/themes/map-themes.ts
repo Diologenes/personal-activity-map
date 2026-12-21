@@ -29,3 +29,4 @@ export type MapThemeConfig = (typeof mapThemes)[MapTheme];
 export type MapDesign = { theme: MapTheme; routeWeight: number };
 
 export const defaultMapDesign: MapDesign = { theme: 'default', routeWeight: 2 };
+export const dialogRouteWeight = 3;
