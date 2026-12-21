@@ -1,35 +1,25 @@
-@let activityList = activities();
-@let singleActivity = activityList.length === 1 ? activityList[0] : null;
-@let totals = activityTotals();
+@let singleActivity = activity();
 
 <section>
-  <h2 class="truncate text-sm font-semibold">{{ singleActivity ? singleActivity.activityName : 'Activity summary' }}</h2>
+  <h2 class="truncate text-sm font-semibold">{{ singleActivity.activityName }}</h2>
   <dl class="grid gap-x-4 text-sm" [class]="compact() ? 'mt-1 grid-cols-1 gap-y-2 leading-4 sm:grid-cols-2' : 'mt-1.5 grid-cols-2 gap-y-1.5'">
-    @if (!singleActivity) {
-      <div>
-        <dt class="text-xs text-subtle-foreground">Activities</dt>
-        <dd class="font-semibold tabular-nums">{{ activityList.length }}</dd>
-      </div>
-    }
     <div>
-      <dt class="text-xs text-subtle-foreground">{{ singleActivity ? 'Distance' : 'Total distance' }}</dt>
-      <dd class="font-semibold tabular-nums">{{ totals.distance | activityDistance }}</dd>
+      <dt class="text-xs text-subtle-foreground">Distance</dt>
+      <dd class="font-semibold tabular-nums">{{ singleActivity.distance | activityDistance }}</dd>
     </div>
     <div>
-      <dt class="text-xs text-subtle-foreground">{{ singleActivity ? 'Duration' : 'Total duration' }}</dt>
-      <dd class="font-semibold tabular-nums">{{ totals.duration | activityDuration }}</dd>
+      <dt class="text-xs text-subtle-foreground">Duration</dt>
+      <dd class="font-semibold tabular-nums">{{ singleActivity.duration | activityDuration }}</dd>
     </div>
-    @if (singleActivity) {
-      <div class="min-w-0">
-        <dt class="text-xs text-subtle-foreground">Location</dt>
-        <dd class="font-semibold" [class]="compact() ? 'wrap-anywhere' : 'truncate'" [title]="singleActivity.locationName">
-          {{ singleActivity.locationName || '—' }}
-        </dd>
-      </div>
-      <div>
-        <dt class="text-xs text-subtle-foreground">Date</dt>
-        <dd class="font-semibold">{{ singleActivity.beginTimestamp | activityStart: false }}</dd>
-      </div>
-    }
+    <div class="min-w-0">
+      <dt class="text-xs text-subtle-foreground">Location</dt>
+      <dd class="font-semibold" [class]="compact() ? 'wrap-anywhere' : 'truncate'" [title]="singleActivity.locationName">
+        {{ singleActivity.locationName || '—' }}
+      </dd>
+    </div>
+    <div>
+      <dt class="text-xs text-subtle-foreground">Date</dt>
+      <dd class="font-semibold">{{ singleActivity.beginTimestamp | activityStart: false }}</dd>
+    </div>
   </dl>
 </section>

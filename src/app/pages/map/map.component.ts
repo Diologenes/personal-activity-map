@@ -5,13 +5,14 @@ import { AppStore } from '../../app.store';
 import { StatusBoxComponent } from '../../components/status-box/status-box.component';
 import { ActivityDetailsComponent } from './activity-details/activity-details.component';
 import { ActivityMap } from './activity-map';
-import { ActivitySummaryComponent } from './activity-summary/activity-summary.component';
+import { ActivitiesSummaryComponent } from './activities-summary/activities-summary.component';
 import { FilterComponent } from './filter/filter.component';
+import { ActivitySummaryComponent } from './activity-summary/activity-summary.component';
 import { defaultMapDesign } from './themes/map-themes';
 
 @Component({
   selector: 'app-map',
-  imports: [FilterComponent, ActivitySummaryComponent, StatusBoxComponent, HlmDialog, HlmDialogContent, HlmDialogPortal, ActivityDetailsComponent],
+  imports: [FilterComponent, ActivitiesSummaryComponent, ActivitySummaryComponent, StatusBoxComponent, HlmDialog, HlmDialogContent, HlmDialogPortal, ActivityDetailsComponent],
   host: { class: 'isolate flex flex-1 flex-col' },
   templateUrl: './map.component.html',
 })

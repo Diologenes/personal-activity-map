@@ -29,10 +29,12 @@
 
   @if (state !== 'loading' && visibleActivitiesWithRoutes.length > 0) {
     <div class="pointer-events-none z-10 col-start-1 row-start-3 px-4 pb-7 sm:row-start-2">
-      <div #routeDetails>
-        <app-activity-summary
-          [activities]="visibleActivitiesWithRoutes"
-          class="pointer-events-auto rounded-3xl border border-border bg-background/95 px-4 py-3 shadow-lg backdrop-blur-md sm:w-(--map-sidebar-width)" />
+      <div #routeDetails class="pointer-events-auto rounded-3xl border border-border bg-background/95 px-4 py-3 shadow-lg backdrop-blur-md sm:w-(--map-sidebar-width)">
+        @if (visibleActivitiesWithRoutes.length === 1) {
+          <app-activity-summary [activity]="visibleActivitiesWithRoutes[0]" />
+        } @else {
+          <app-activities-summary [activities]="visibleActivitiesWithRoutes" />
+        }
       </div>
     </div>
   }
@@ -40,7 +42,10 @@
 
 @let selection = filter.selectedActivity();
 <hlm-dialog [state]="selection ? 'open' : 'closed'" (closed)="filter.selectActivity(null)">
-  <hlm-dialog-content *hlmDialogPortal class="h-[90dvh] w-[95vw] max-w-[2000px] overflow-hidden p-0 sm:max-w-[2000px] shadow-[0_0px_50px_rgba(0,0,0,0.3)]" closeLabel="Close activity details">
+  <hlm-dialog-content
+    *hlmDialogPortal
+    class="h-[90dvh] w-[95vw] max-w-[2000px] overflow-hidden p-0 shadow-[0_0px_50px_rgba(0,0,0,0.3)] sm:max-w-[2000px]"
+    closeLabel="Close activity details">
     @if (selection) {
       <app-activity-details [activity]="selection.activity" [theme]="mapDesign().theme" />
     }

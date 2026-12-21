@@ -1,0 +1,19 @@
+@let totals = activityTotals();
+
+<section>
+  <h2 class="truncate text-sm font-semibold">Activity summary</h2>
+  <dl class="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
+    <div>
+      <dt class="text-xs text-subtle-foreground">Activities</dt>
+      <dd class="font-semibold tabular-nums">{{ activities().length }}</dd>
+    </div>
+    <div>
+      <dt class="text-xs text-subtle-foreground">Total distance</dt>
+      <dd class="font-semibold tabular-nums">{{ totals.distance | activityDistance }}</dd>
+    </div>
+    <div>
+      <dt class="text-xs text-subtle-foreground">Total duration</dt>
+      <dd class="font-semibold tabular-nums">{{ totals.duration | activityDuration }}</dd>
+    </div>
+  </dl>
+</section>

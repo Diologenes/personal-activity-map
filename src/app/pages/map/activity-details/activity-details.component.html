@@ -11,7 +11,7 @@
 </div>
 
 <div class="flex max-h-[60%] shrink-0 overflow-y-auto border-t border-border bg-background">
-  <app-activity-summary [compact]="true" [activities]="[activity()]" class="w-1/5 min-w-[min(22rem,42%)] px-3 py-4 sm:px-4" />
+  <app-activity-summary [compact]="true" [activity]="activity()" class="w-1/5 min-w-[min(22rem,42%)] px-3 py-4 sm:px-4" />
   @if (route.value(); as original) {
     <app-elevation-profile [route]="original" class="flex-1 border-l border-border px-3 py-4 sm:px-5" />
   }
