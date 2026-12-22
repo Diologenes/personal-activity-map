@@ -44,11 +44,11 @@ export const registerActivitiesIpc = () => {
     deleteStoredActivity(id);
   });
 
-  ipcMain.handle('activities:delete-all', () => {
+  ipcMain.handle('activities:delete-all', (_event, deleteGarminDownloads: boolean) => {
     if (importingActivities) {
       throw new Error('Wait for the activity import to finish before deleting local activity data.');
     }
 
-    deleteAllStoredActivities();
+    deleteAllStoredActivities(deleteGarminDownloads);
   });
 };

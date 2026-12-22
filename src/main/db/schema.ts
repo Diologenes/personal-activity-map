@@ -8,6 +8,7 @@ export const activities = sqliteTable('activities', {
   activityName: text('activity_name').notNull(),
   averageSpeed: real('average_speed'),
   avgElevation: real('avg_elevation'),
+  elevationGain: real('elevation_gain'),
   beginTimestamp: integer('begin_timestamp'),
   calories: real('calories'),
   distance: real('distance'),

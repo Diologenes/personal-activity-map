@@ -41,6 +41,7 @@ export const getActivityList = (): ActivityWithRouteJson[] =>
       activityName: activitiesTable.activityName,
       beginTimestamp: activitiesTable.beginTimestamp,
       distance: activitiesTable.distance,
+      elevationGain: activitiesTable.elevationGain,
       duration: activitiesTable.duration,
       locationName: activitiesTable.locationName,
       hideActivity: activitiesTable.hideActivity,

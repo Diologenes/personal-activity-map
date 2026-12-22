@@ -4,6 +4,16 @@ import type { ActivityRoute } from '../../shared/types/activity-route';
 
 const DEGREES_PER_SEMICIRCLE = 180 / 2 ** 31;
 
+export const sumFitValues = (values: (number | undefined)[]): number | null => {
+  if (!values.length) return null;
+  let total = 0;
+  for (const value of values) {
+    if (value === undefined) return null;
+    total += value;
+  }
+  return total;
+};
+
 const toPosition = ({ positionLat, positionLong, enhancedAltitude, altitude }: RecordMesg): Position | null => {
   if (typeof positionLat !== 'number' || typeof positionLong !== 'number') return null;
 

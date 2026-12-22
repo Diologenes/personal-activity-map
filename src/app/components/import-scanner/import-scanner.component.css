@@ -1,0 +1,11 @@
+@media (prefers-reduced-motion: no-preference) {
+  div {
+    animation: scan 1.0s linear infinite;
+  }
+}
+
+@keyframes scan {
+  to {
+    transform: translateX(100%);
+  }
+}

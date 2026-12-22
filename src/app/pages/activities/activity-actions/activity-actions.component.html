@@ -14,26 +14,30 @@
           Import from .fit / .fit.gz file
         </button>
         <hlm-dropdown-menu-separator />
-        <button hlmDropdownMenuItem variant="destructive" [disabled]="actionsDisabled()" (triggered)="deleteLocalDataDialog.open()">
+        <button hlmDropdownMenuItem variant="destructive" [disabled]="actionsDisabled()" (triggered)="deleteAllDialog.open()">
           <ng-icon name="lucideTrash" />
-          Delete local data
+          Delete all activities
         </button>
       </hlm-dropdown-menu-group>
     </hlm-dropdown-menu>
   </ng-template>
 </div>
 
-<hlm-alert-dialog #deleteLocalDataDialog="hlmAlertDialog" [restoreFocus]="menuTrigger">
+<hlm-alert-dialog #deleteAllDialog="hlmAlertDialog" [restoreFocus]="menuTrigger">
   <hlm-alert-dialog-content *hlmAlertDialogPortal>
     <hlm-alert-dialog-header>
-      <h2 hlmAlertDialogTitle>Delete local data?</h2>
-      <p hlmAlertDialogDescription>All saved activities and downloaded Garmin files on this device will be deleted.</p>
+      <h2 hlmAlertDialogTitle>Delete all activities?</h2>
+      <p hlmAlertDialogDescription>This permanently deletes all activities saved on this device.</p>
     </hlm-alert-dialog-header>
+    <div class="flex items-center gap-2">
+      <hlm-switch #downloads inputId="delete-garmin-downloads" [checked]="true" />
+      <label for="delete-garmin-downloads" class="cursor-pointer text-sm font-medium">Delete local Garmin files</label>
+    </div>
     <hlm-alert-dialog-footer>
       <button hlmAlertDialogCancel>Cancel</button>
-      <button hlmAlertDialogAction variant="destructive" (click)="deleteLocalDataDialog.close(); deleteAllActivities()">
+      <button hlmAlertDialogAction variant="destructive" (click)="deleteAllActivities(downloads.checked()); deleteAllDialog.close()">
         <ng-icon name="lucideTrash" />
-        Delete local data
+        Delete all activities
       </button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>

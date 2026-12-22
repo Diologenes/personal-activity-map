@@ -11,10 +11,10 @@ export const deleteStoredActivity = (id: number): void => {
   deleteActivity(id);
 };
 
-export const deleteAllStoredActivities = (): void => {
+export const deleteAllStoredActivities = (deleteGarminDownloads: boolean): void => {
   logger.info('Deleting all activities...');
   deleteAllActivities();
-  rmSync(garminDownloadDirectory, { recursive: true, force: true });
+  if (deleteGarminDownloads === true) rmSync(garminDownloadDirectory, { recursive: true, force: true });
 
   try {
     compactDatabase();

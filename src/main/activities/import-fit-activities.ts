@@ -7,18 +7,9 @@ import type { ManualImportResult } from '../../shared/types/desktop-api';
 import { logger } from '../utils/logger';
 import { insertNewActivities, type NewActivity } from './activities.repository';
 import { encodeRoutes } from './encode-routes.mjs';
-import { readFitActivity } from './fit-activity-reader';
+import { readFitActivity, sumFitValues } from './fit-activity-reader';
 
 const decompress = promisify(gunzip);
-
-const sum = (values: (number | undefined)[]): number | null => {
-  let total = 0;
-  for (const value of values) {
-    if (value === undefined) return null;
-    total += value;
-  }
-  return total;
-};
 
 const readManualActivity = async (filePath: string): Promise<NewActivity> => {
   if (!/\.fit(?:\.gz)?$/i.test(filePath)) throw new Error('Choose a .fit or .fit.gz file.');
@@ -42,10 +33,11 @@ const readManualActivity = async (filePath: string): Promise<NewActivity> => {
     activityType,
     locationName: '',
     beginTimestamp,
-    distance: sum(sessions.map(({ totalDistance }) => totalDistance)),
-    duration: sum(sessions.map(({ totalElapsedTime, totalTimerTime }) => totalElapsedTime ?? totalTimerTime)),
-    movingDuration: sum(sessions.map(({ totalMovingTime }) => totalMovingTime)),
-    calories: sum(sessions.map(({ totalCalories }) => totalCalories)),
+    elevationGain: sumFitValues(sessions.map(({ totalAscent }) => totalAscent)),
+    distance: sumFitValues(sessions.map(({ totalDistance }) => totalDistance)),
+    duration: sumFitValues(sessions.map(({ totalElapsedTime, totalTimerTime }) => totalElapsedTime ?? totalTimerTime)),
+    movingDuration: sumFitValues(sessions.map(({ totalMovingTime }) => totalMovingTime)),
+    calories: sumFitValues(sessions.map(({ totalCalories }) => totalCalories)),
     averageSpeed: sessions.length === 1 ? (sessions[0].enhancedAvgSpeed ?? sessions[0].avgSpeed) : null,
     avgElevation: sessions.length === 1 ? (sessions[0].enhancedAvgAltitude ?? sessions[0].avgAltitude) : null,
     ...encodeRoutes({ type: 'FeatureCollection', features }),

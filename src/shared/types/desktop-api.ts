@@ -24,6 +24,6 @@ export type DesktopApi = {
     getRoute: (id: number) => Promise<string | null>;
     setHidden: (id: number, hideActivity: boolean) => Promise<void>;
     delete: (id: number) => Promise<void>;
-    deleteAll: () => Promise<void>;
+    deleteAll: (deleteGarminDownloads: boolean) => Promise<void>;
   };
 };

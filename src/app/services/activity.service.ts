@@ -103,24 +103,24 @@ export class ActivityService {
     }
   }
 
-  async deleteActivities(id?: number) {
+  async deleteActivities(target: number | { deleteGarminDownloads: boolean }) {
     if (this._appStore.activityActionsDisabled()) return false;
-    this._appStore.setActivityOperation(id === undefined ? 'delete-all' : 'delete-one');
+    this._appStore.setActivityOperation(typeof target !== 'number' ? 'delete-all' : 'delete-one');
     try {
-      if (id === undefined) {
-        await window.desktopApi.activities.deleteAll();
+      if (typeof target !== 'number') {
+        await window.desktopApi.activities.deleteAll(target.deleteGarminDownloads);
         this._appStore.setActivities([]);
-        toast.success('Local activity data deleted.');
+        toast.success('All activities deleted.');
       } else {
-        await window.desktopApi.activities.delete(id);
-        this._appStore.removeActivity(id);
+        await window.desktopApi.activities.delete(target);
+        this._appStore.removeActivity(target);
         toast.success('Activity deleted.');
       }
       return true;
     } catch (error) {
-      if (id === undefined) {
+      if (typeof target !== 'number') {
         await this.loadActivities();
-        toast.error('Could not delete local activity data.');
+        toast.error('Could not complete deletion.');
         console.error(error);
       } else {
         toast.error(error instanceof Error ? error.message : 'Could not delete activity.');

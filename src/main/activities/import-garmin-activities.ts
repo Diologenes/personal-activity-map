@@ -6,7 +6,7 @@ import { logger } from '../utils/logger';
 import { getExistingGarminActivityIds, insertNewActivities, type NewActivity } from './activities.repository';
 import { encodeRoutes } from './encode-routes.mjs';
 import type { GarminActivity } from './garmin/garmin-activity.schema';
-import { garminDownloadDirectory, getGarminArchivePath, readActivityRouteFromArchive } from './garmin/garmin-archives';
+import { garminDownloadDirectory, getGarminArchivePath, readActivityFromArchive } from './garmin/garmin-archives';
 import { downloadActivityArchive, fetchAllActivities, getAccessToken } from './garmin/garmin-client';
 
 const saveActivityArchives = async (accessToken: string, activities: readonly GarminActivity[], reportStatus: (status: string) => void): Promise<void> => {
@@ -59,7 +59,7 @@ export const importGarminActivities = async (reportStatus: (status: string) => v
     reportStatus('Reading activity archives ...');
     const newActivities: NewActivity[] = [];
     for (const activity of activities) {
-      const routeGeoJson = await readActivityRouteFromArchive(getGarminArchivePath(activity.activityId));
+      const { route, elevationGain } = await readActivityFromArchive(getGarminArchivePath(activity.activityId));
       newActivities.push({
         garminActivityId: activity.activityId,
         activityType: activity.activityType.typeKey,
@@ -72,7 +72,8 @@ export const importGarminActivities = async (reportStatus: (status: string) => v
         duration: activity.duration ?? null,
         locationName: activity.locationName,
         movingDuration: activity.movingDuration ?? null,
-        ...encodeRoutes(routeGeoJson),
+        elevationGain: elevationGain ?? activity.elevationGain ?? null,
+        ...encodeRoutes(route),
         importSource: 'garmin',
       });
     }

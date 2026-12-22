@@ -9,6 +9,7 @@ export const GarminActivitySchema = z.looseObject({
   activityName: z.string(),
   averageSpeed: z.number().nullish(),
   avgElevation: z.number().nullish(),
+  elevationGain: z.number().nullish(),
   beginTimestamp: z.number().nullish(),
   calories: z.number().nullish(),
   distance: z.number().nullish(),

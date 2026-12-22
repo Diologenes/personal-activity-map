@@ -27,6 +27,7 @@ export const AppStore = signalStore(
       return activityLoadFailed() ? 'error' : 'ready';
     },
     activityActionsDisabled: () => activityOperation() !== null,
+    isImporting: () => activityOperation() === 'garmin-import' || activityOperation() === 'fit-import',
   })),
   withMethods((store) => ({
     setActivities(activities: readonly ActivityListItem[]) {

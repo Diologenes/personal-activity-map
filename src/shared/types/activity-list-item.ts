@@ -7,6 +7,7 @@ export type ActivitySummary = {
   activityName: string;
   beginTimestamp: number | null;
   distance: number | null;
+  elevationGain: number | null;
   duration: number | null;
   locationName: string;
   hideActivity: boolean;

@@ -30,7 +30,8 @@
       "@spartan-ng/helm/separator": ["./src/app/ui/separator/src/index.ts"],
       "@spartan-ng/helm/carousel": ["./src/app/ui/carousel/src/index.ts"],
       "@spartan-ng/helm/tooltip": ["./src/app/ui/tooltip/src/index.ts"],
-      "@spartan-ng/helm/toggle": ["./src/app/ui/toggle/src/index.ts"]
+      "@spartan-ng/helm/toggle": ["./src/app/ui/toggle/src/index.ts"],
+      "@spartan-ng/helm/switch": ["./src/app/ui/switch/src/index.ts"]
     }
   },
   "include": ["src/**/*", "*.ts", "*.mts"]

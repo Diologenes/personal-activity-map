@@ -24,7 +24,7 @@ export const desktopApi: DesktopApi = {
     getRoute: (id) => ipcRenderer.invoke('activities:get-route', id),
     setHidden: (id, hideActivity) => ipcRenderer.invoke('activities:set-hidden', id, hideActivity),
     delete: (id) => ipcRenderer.invoke('activities:delete', id),
-    deleteAll: () => ipcRenderer.invoke('activities:delete-all'),
+    deleteAll: (deleteGarminDownloads) => ipcRenderer.invoke('activities:delete-all', deleteGarminDownloads),
     importGarmin: (onStatus) => invokeImport('activities:import-garmin', onStatus),
     importFit: async (files, onStatus) =>
       invokeImport(

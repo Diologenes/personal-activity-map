@@ -6,6 +6,7 @@ CREATE TABLE `activities` (
 	`activity_name` text NOT NULL,
 	`average_speed` real,
 	`avg_elevation` real,
+	`elevation_gain` real,
 	`begin_timestamp` integer,
 	`calories` real,
 	`distance` real,

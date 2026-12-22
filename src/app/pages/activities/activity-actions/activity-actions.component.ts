@@ -12,6 +12,7 @@ import {
   HlmAlertDialogPortal,
   HlmAlertDialogTitle,
 } from '@spartan-ng/helm/alert-dialog';
+import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmButtonGroup } from '@spartan-ng/helm/button-group';
 import { HlmDropdownMenu, HlmDropdownMenuGroup, HlmDropdownMenuItem, HlmDropdownMenuSeparator, HlmDropdownMenuTrigger } from '@spartan-ng/helm/dropdown-menu';
@@ -39,6 +40,7 @@ import { ActivityService } from '../../../services/activity.service';
     HlmDropdownMenuItem,
     HlmDropdownMenuSeparator,
     HlmDropdownMenuTrigger,
+    HlmSwitch,
     NgIcon,
   ],
   providers: [provideIcons({ lucideTrash, lucideDownload, lucideEllipsisVertical })],
@@ -63,7 +65,7 @@ export class ActivityActionsComponent {
     });
   }
 
-  protected deleteAllActivities() {
-    return this._activityService.deleteActivities();
+  protected deleteAllActivities(deleteGarminDownloads: boolean) {
+    return this._activityService.deleteActivities({ deleteGarminDownloads });
   }
 }
