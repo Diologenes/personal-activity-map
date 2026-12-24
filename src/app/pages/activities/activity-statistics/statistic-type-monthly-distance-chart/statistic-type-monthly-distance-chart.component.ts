@@ -15,7 +15,7 @@ export class StatisticTypeMonthlyDistanceChartComponent {
   readonly monthlyTotals = input.required<StatisticMonthlyTotals>();
   readonly chartMax = input.required<number>();
 
-  private readonly distancePipe = new ActivityDistancePipe();
+  readonly #distancePipe = new ActivityDistancePipe();
 
   protected readonly months = computed(() => {
     const monthlyTotals = this.monthlyTotals();
@@ -31,7 +31,7 @@ export class StatisticTypeMonthlyDistanceChartComponent {
         continue;
       }
 
-      const formattedDistance = this.distancePipe.transform(monthData.activityDistance);
+      const formattedDistance = this.#distancePipe.transform(monthData.activityDistance);
       const height = chartMax === 0 ? 0 : (monthData.activityDistance / chartMax) * 100;
       months.push({ label, description: `${label}: ${formattedDistance} (${monthData.activityCount} activities)`, height });
     }

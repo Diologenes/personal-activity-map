@@ -14,7 +14,7 @@
     #mapControls
     [hidden]="!hasActivities"
     class="z-10 col-start-1 row-start-1 p-4 sm:max-h-full sm:min-h-0 sm:w-[calc(var(--map-sidebar-width)+2rem)] sm:self-start sm:overflow-y-auto">
-    <app-filter #filter class="sm:w-(--map-sidebar-width)" (filteredActivitiesChange)="filteredActivities.set($event)" (mapDesignChange)="mapDesign.set($event)" />
+    <app-filter #filter class="sm:w-(--map-sidebar-width)" (filteredActivitiesChange)="filteredActivities.set($event)" />
   </div>
 
   <div class="relative isolate col-start-1 row-[2/4] content-center sm:row-[1/3]">
@@ -47,7 +47,7 @@
     class="h-[90dvh] w-[95vw] max-w-[2000px] overflow-hidden p-0 shadow-[0_0px_50px_rgba(0,0,0,0.3)] sm:max-w-[2000px]"
     closeLabel="Close activity details">
     @if (selection) {
-      <app-activity-details [activity]="selection.activity" [theme]="mapDesign().theme" />
+      <app-activity-details [activity]="selection.activity" [theme]="mapTheme()" />
     }
   </hlm-dialog-content>
 </hlm-dialog>

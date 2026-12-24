@@ -1,7 +1,7 @@
 @let activityStatistics = statistics();
 @let activityYears = activityStatistics.years;
 
-<section hlmCard size="sm" class="min-w-0 bg-linear-to-b from-orchid-400/10 to-orchid-400/20">
+<section hlmCard size="sm" class="min-w-0">
   @if (activityYears.length > 0) {
     <hlm-carousel #carousel="hlmCarousel" class="block focus-visible:outline-ring" [options]="carouselOptions" [attr.tabindex]="activityYears.length > 1 ? 0 : null">
       <hlm-carousel-content class="ml-0 touch-pan-y">
@@ -9,7 +9,7 @@
           <hlm-carousel-item class="pl-0" [attr.inert]="carousel.currentSlide() === $index ? null : ''">
             <div hlmCardContent>
               <div class="flex items-center gap-2 pe-20">
-                <h3 class="text-2xl leading-none font-semibold tracking-tight text-orchid-200 tabular-nums">{{ activityYear.year }}</h3>
+                <h3 class="text-2xl leading-none font-semibold tracking-tight text-foreground tabular-nums">{{ activityYear.year }}</h3>
               </div>
               <div class="mt-6 grid min-w-0 gap-2 md:grid-cols-2 md:gap-6">
                 <div class="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3">

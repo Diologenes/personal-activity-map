@@ -14,7 +14,7 @@ const invokeImport = async <Result>(channel: string, onStatus: (status: string) 
 export const desktopApi: DesktopApi = {
   settings: {
     list: () => ipcRenderer.invoke('settings:list'),
-    hasGarminApiKey: () => ipcRenderer.invoke('settings:has-garmin-api-key'),
+    saveMapTheme: (theme) => ipcRenderer.invoke('settings:save-map-theme', theme),
     saveGarminApiKey: (apiKey: string) => ipcRenderer.invoke('settings:save-garmin-api-key', apiKey),
     openLicenses: () => ipcRenderer.invoke('settings:open-licenses'),
     openLocalDataDirectory: () => ipcRenderer.invoke('settings:open-local-data-directory'),

@@ -34,10 +34,10 @@ import { StatisticTypeTotalDurationComponent } from './statistic-type-total-dura
   templateUrl: './activity-statistics.component.html',
 })
 export class ActivityStatisticsComponent {
-  private readonly _appStore = inject(AppStore);
+  readonly #appStore = inject(AppStore);
 
   // Disable slide animations when the system's reduced motion setting is enabled.
   protected readonly carouselOptions = { breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } } };
 
-  protected readonly statistics = computed(() => buildActivityStatistics(this._appStore.visibleActivities()));
+  protected readonly statistics = computed(() => buildActivityStatistics(this.#appStore.visibleActivities()));
 }

@@ -19,13 +19,13 @@ import { lucideDownload } from '@ng-icons/lucide';
   },
 })
 export class ManualImportDialogComponent {
-  private readonly _dialogRef = inject(BrnDialogRef);
-  private readonly _activityService = inject(ActivityService);
+  readonly #dialogRef = inject(BrnDialogRef);
+  readonly #activityService = inject(ActivityService);
 
-  private readonly importModel = signal<{ files: File[] }>({ files: [] });
-  protected readonly importForm = form(this.importModel, (path) => minLength(path.files, 1), {
+  readonly #importModel = signal<{ files: File[] }>({ files: [] });
+  protected readonly importForm = form(this.#importModel, (path) => minLength(path.files, 1), {
     submission: {
-      action: (field) => this.importFiles(field().value().files),
+      action: (field) => this.#importFiles(field().value().files),
     },
   });
 
@@ -33,8 +33,8 @@ export class ManualImportDialogComponent {
     this.importForm.files().value.set(Array.from(files ?? []));
   }
 
-  private async importFiles(files: File[]) {
-    this._dialogRef.close();
-    await this._activityService.importFit(files);
+  async #importFiles(files: File[]) {
+    this.#dialogRef.close();
+    await this.#activityService.importFit(files);
   }
 }

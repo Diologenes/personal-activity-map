@@ -18,7 +18,7 @@ Personal Activity Map brings your Garmin Connect activities and local FIT files 
 
 ### Map
 
-Show all your GPS routes at once, filter them by year, or pick a single activity. The map summarizes the distance and duration of the routes on screen. Switch between the **Default** and **Dark** themes and adjust **Line width** to make dense routes easier to read.
+Show all your GPS routes at once, filter them by year, or pick a single activity. The map summarizes the distance and duration of the routes on screen. Choose **Default** or **Dark** under **Settings → Appearance**. Adjust **Line width** on the map to make dense routes easier to read.
 
 ![Map showing GPS routes from all years in the default theme](documentation/images/map-1.png)
 

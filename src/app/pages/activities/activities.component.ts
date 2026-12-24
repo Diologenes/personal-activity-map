@@ -13,15 +13,15 @@ import { StatusBoxComponent } from '../../components/status-box/status-box.compo
   templateUrl: './activities.component.html',
 })
 export class ActivitiesComponent {
-  private readonly _appStore = inject(AppStore);
+  readonly #appStore = inject(AppStore);
 
-  protected readonly activityStatus = this._appStore.activityStatus;
-  protected readonly activities = this._appStore.activities;
-  protected readonly visibleActivities = this._appStore.visibleActivities;
+  protected readonly activityStatus = this.#appStore.activityStatus;
+  protected readonly activities = this.#appStore.activities;
+  protected readonly visibleActivities = this.#appStore.visibleActivities;
 
   protected readonly loadingState = computed<ActivityLoadingState | null>(() => {
-    if (this._appStore.isImporting()) return 'importing';
+    if (this.#appStore.isImporting()) return 'importing';
     if (this.activityStatus() === 'loading') return 'loading';
-    return this._appStore.activityOperation() === 'delete-all' ? 'deleting' : null;
+    return this.#appStore.activityOperation() === 'delete-all' ? 'deleting' : null;
   });
 }

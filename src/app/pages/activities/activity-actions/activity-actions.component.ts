@@ -47,25 +47,25 @@ import { ActivityService } from '../../../services/activity.service';
   templateUrl: './activity-actions.component.html',
 })
 export class ActivityActionsComponent {
-  private readonly _hlmDialogService = inject(HlmDialogService);
-  private readonly _activityService = inject(ActivityService);
-  private readonly _appStore = inject(AppStore);
+  readonly #hlmDialogService = inject(HlmDialogService);
+  readonly #activityService = inject(ActivityService);
+  readonly #appStore = inject(AppStore);
 
-  protected readonly actionsDisabled = this._appStore.activityActionsDisabled;
-  protected readonly garminDisabled = computed(() => this._appStore.garminKeyStatus() !== 'configured');
+  protected readonly actionsDisabled = this.#appStore.activityActionsDisabled;
+  protected readonly garminDisabled = computed(() => this.#appStore.garminKeyStatus() !== 'configured');
 
   protected importGarmin() {
-    return this._activityService.importGarmin();
+    return this.#activityService.importGarmin();
   }
 
   protected openManualImportDialog() {
-    this._hlmDialogService.open(ManualImportDialogComponent, {
+    this.#hlmDialogService.open(ManualImportDialogComponent, {
       showCloseButton: false,
       closeOnOutsidePointerEvents: false,
     });
   }
 
   protected deleteAllActivities(deleteGarminDownloads: boolean) {
-    return this._activityService.deleteActivities({ deleteGarminDownloads });
+    return this.#activityService.deleteActivities({ deleteGarminDownloads });
   }
 }

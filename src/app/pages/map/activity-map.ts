@@ -43,8 +43,8 @@ abstract class RouteMap {
   protected readonly map: MapLibreMap;
   protected routes = emptyRoutes;
   protected routeFilter: FilterSpecification = true;
-  private activeTheme: MapThemeConfig = mapThemes[defaultMapDesign.theme];
-  private lineWidth = defaultMapDesign.routeWeight;
+  #activeTheme: MapThemeConfig = mapThemes[defaultMapDesign.theme];
+  #lineWidth = defaultMapDesign.routeWeight;
 
   protected constructor(container: HTMLElement, zoomPosition: 'top-left' | 'top-right') {
     // At the same scale MapLibre's 512px tiles are one zoom level below 256px tiles.
@@ -64,18 +64,18 @@ abstract class RouteMap {
 
     this.map.on('style.load', () => {
       this.map.addSource('routes', { type: 'geojson', data: this.routes });
-      this.applyTheme();
+      this.#applyTheme();
     });
   }
 
   setDesign(design: MapDesign): void {
     const theme = mapThemes[design.theme];
-    this.lineWidth = design.routeWeight;
-    if (this.activeTheme !== theme) {
-      this.activeTheme = theme;
-      if (this.map.getSource('routes')) this.applyTheme();
+    this.#lineWidth = design.routeWeight;
+    if (this.#activeTheme !== theme) {
+      this.#activeTheme = theme;
+      if (this.map.getSource('routes')) this.#applyTheme();
     } else if (this.map.getLayer('routes')) {
-      this.map.setPaintProperty('routes', 'line-width', this.routeWidth());
+      this.map.setPaintProperty('routes', 'line-width', this.#routeWidth());
     }
   }
 
@@ -83,10 +83,10 @@ abstract class RouteMap {
     this.map.remove();
   }
 
-  private applyTheme(): void {
+  #applyTheme(): void {
     // Replacing the whole style would send every GPS point back to the worker.
     for (const id of this.map.getLayersOrder()) this.map.removeLayer(id);
-    const theme = this.activeTheme;
+    const theme = this.#activeTheme;
     for (const layer of theme.layers) this.map.addLayer(layer);
 
     const styles = getComputedStyle(this.map.getContainer());
@@ -101,13 +101,13 @@ abstract class RouteMap {
       layout,
       paint: {
         'line-color': ['case', isHovered, hoverColor, color],
-        'line-width': this.routeWidth(),
+        'line-width': this.#routeWidth(),
       },
     });
   }
 
-  private routeWidth(): ExpressionSpecification {
-    return ['case', isHovered, this.lineWidth + 2, this.lineWidth];
+  #routeWidth(): ExpressionSpecification {
+    return ['case', isHovered, this.#lineWidth + 2, this.#lineWidth];
   }
 
   protected fitRoutes(bounds: LngLatBounds, horizontalPadding: number, leftInset = 0, bottomInset = 0): void {
@@ -122,51 +122,51 @@ abstract class RouteMap {
 }
 
 export class ActivityMap extends RouteMap {
-  private readonly routeBounds = new Map<number, LngLatBounds>();
-  private endpointLabels: Marker[] = [];
-  private hoveredId?: number;
-  private hasSingleRoute = false;
+  readonly #routeBounds = new Map<number, LngLatBounds>();
+  #endpointLabels: Marker[] = [];
+  #hoveredId?: number;
+  #hasSingleRoute = false;
 
   constructor(container: HTMLElement, onLoad: () => void, onRouteClick: (activityId: number) => void) {
     super(container, 'top-right');
     this.map.once('load', onLoad);
-    this.map.on('mousemove', ({ point }) => this.hoverRoute(this.routeAt(point)));
-    this.map.on('mouseout', () => this.hoverRoute(undefined));
+    this.map.on('mousemove', ({ point }) => this.#hoverRoute(this.#routeAt(point)));
+    this.map.on('mouseout', () => this.#hoverRoute(undefined));
     this.map.on('click', ({ point }) => {
-      const id = this.routeAt(point);
+      const id = this.#routeAt(point);
       if (id !== undefined) onRouteClick(id);
     });
   }
 
   setRoutes(activities: readonly ActivityListItem[]): void {
-    this.routeBounds.clear();
+    this.#routeBounds.clear();
     const features: FeatureCollection<MultiLineString>['features'] = [];
     for (const { id, simplifiedRoute } of activities) {
       if (!simplifiedRoute?.coordinates.length) continue;
 
       features.push({ type: 'Feature', id, properties: {}, geometry: simplifiedRoute });
-      this.routeBounds.set(id, getRouteBounds(simplifiedRoute));
+      this.#routeBounds.set(id, getRouteBounds(simplifiedRoute));
     }
     this.routes = { type: 'FeatureCollection', features };
     void this.map.getSource<GeoJSONSource>('routes')?.setData(this.routes);
   }
 
   showRoutes(activities: readonly ActivityListItem[], controls: HTMLElement, routeDetails?: HTMLElement): void {
-    this.hoverRoute(undefined);
-    this.hasSingleRoute = activities.length === 1;
+    this.#hoverRoute(undefined);
+    this.#hasSingleRoute = activities.length === 1;
     const ids = activities.map(({ id }) => id);
     if (ids.length === 0) this.routeFilter = false;
     else if (ids.length === this.routes.features.length) this.routeFilter = true;
     else this.routeFilter = ['match', ['id'], ids, true, false];
     if (this.map.getLayer('routes')) this.map.setFilter('routes', this.routeFilter);
 
-    for (const label of this.endpointLabels) label.remove();
-    const route = this.hasSingleRoute ? activities[0].simplifiedRoute : null;
-    this.endpointLabels = route ? addRouteEndpointLabels(this.map, route) : [];
+    for (const label of this.#endpointLabels) label.remove();
+    const route = this.#hasSingleRoute ? activities[0].simplifiedRoute : null;
+    this.#endpointLabels = route ? addRouteEndpointLabels(this.map, route) : [];
 
     const bounds = new LngLatBounds();
     for (const id of ids) {
-      const routeBounds = this.routeBounds.get(id);
+      const routeBounds = this.#routeBounds.get(id);
       if (routeBounds) bounds.extend(routeBounds);
     }
 
@@ -175,10 +175,10 @@ export class ActivityMap extends RouteMap {
     const leftInset = controlsBounds.bottom > mapBounds.top ? controlsBounds.right - mapBounds.left : 0;
     const detailsBounds = routeDetails?.getBoundingClientRect();
     const bottomInset = detailsBounds ? Math.max(0, mapBounds.bottom - detailsBounds.top) : 0;
-    this.fitRoutes(bounds, this.hasSingleRoute ? 40 : 24, leftInset, bottomInset);
+    this.fitRoutes(bounds, this.#hasSingleRoute ? 40 : 24, leftInset, bottomInset);
   }
 
-  private routeAt({ x, y }: Point): number | undefined {
+  #routeAt({ x, y }: Point): number | undefined {
     if (!this.map.getLayer('routes')) return;
     const [route] = this.map.queryRenderedFeatures(
       [
@@ -190,19 +190,19 @@ export class ActivityMap extends RouteMap {
     return typeof route?.id === 'number' ? route.id : undefined;
   }
 
-  private hoverRoute(id: number | undefined): void {
-    if (this.hoveredId === id) return;
-    if (!this.hasSingleRoute) {
-      if (this.hoveredId !== undefined) this.map.removeFeatureState({ source: 'routes', id: this.hoveredId }, 'hover');
+  #hoverRoute(id: number | undefined): void {
+    if (this.#hoveredId === id) return;
+    if (!this.#hasSingleRoute) {
+      if (this.#hoveredId !== undefined) this.map.removeFeatureState({ source: 'routes', id: this.#hoveredId }, 'hover');
       if (id !== undefined) this.map.setFeatureState({ source: 'routes', id }, { hover: true });
     }
-    this.hoveredId = id;
+    this.#hoveredId = id;
     this.map.getCanvas().style.cursor = id === undefined ? '' : 'pointer';
   }
 }
 
 export class ActivityDetailMap extends RouteMap {
-  private readonly profileMarker: Marker;
+  readonly #profileMarker: Marker;
 
   constructor(container: HTMLElement, route: MultiLineString) {
     super(container, 'top-left');
@@ -212,19 +212,19 @@ export class ActivityDetailMap extends RouteMap {
 
     const tooltip = document.createElement('div');
     tooltip.className = 'route-profile-tooltip';
-    this.profileMarker = new Marker({ element: tooltip, anchor: 'bottom', offset: [0, -12] });
+    this.#profileMarker = new Marker({ element: tooltip, anchor: 'bottom', offset: [0, -12] });
   }
 
   setProfilePoint(point: ElevationPoint | null): void {
     if (!point) {
-      this.profileMarker.remove();
+      this.#profileMarker.remove();
       return;
     }
 
     const { position, elapsedTime, elevation, distance } = point;
-    const tooltip = this.profileMarker.getElement();
+    const tooltip = this.#profileMarker.getElement();
     tooltip.textContent = `${formatElapsedTime(elapsedTime)} · ${Math.round(elevation)} m · ${activityDistance.transform(distance)}`;
-    this.profileMarker.setLngLat(position);
-    if (!tooltip.isConnected) this.profileMarker.addTo(this.map);
+    this.#profileMarker.setLngLat(position);
+    if (!tooltip.isConnected) this.#profileMarker.addTo(this.map);
   }
 }

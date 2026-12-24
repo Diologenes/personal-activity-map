@@ -8,6 +8,6 @@ import { classes } from '@spartan-ng/helm/utils';
 })
 export class HlmCardTitle {
   constructor() {
-    classes(() => 'text-xl text-orchid-200 font-semibold');
+    classes(() => 'text-xl text-primary font-semibold');
   }
 }

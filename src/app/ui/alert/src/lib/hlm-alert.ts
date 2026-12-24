@@ -8,10 +8,17 @@ const alertVariants = cva(
     variants: {
       variant: {
         default: 'bg-card text-card-foreground',
-        success: 'border-green-300 bg-card text-green-300 *:data-[slot=alert-description]:text-green-300/90 *:[ng-icon]:text-current',
-        destructive: 'bg-card text-destructive *:data-[slot=alert-description]:text-destructive/90 *:[ng-icon]:text-current',
+        success: 'border-alert-success bg-alert-success',
+        destructive: 'border-alert-destructive bg-alert-destructive',
       },
     },
+    compoundVariants: [
+      {
+        variant: ['success', 'destructive'],
+        class:
+          'text-indigo-100 text-shadow-black/20 text-shadow-xs *:data-[slot=alert-description]:font-medium *:data-[slot=alert-description]:text-inherit [&_a]:hover:text-inherit',
+      },
+    ],
     defaultVariants: {
       variant: 'default',
     },

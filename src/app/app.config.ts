@@ -11,7 +11,7 @@ export const appConfig: ApplicationConfig = {
     provideSpartanHlm(),
     provideAppInitializer(() => {
       void inject(ActivityService).loadActivities();
-      void inject(SettingsService).loadGarminKeyStatus();
+      return inject(SettingsService).loadSettings();
     }),
   ],
 };

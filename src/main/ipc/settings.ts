@@ -1,12 +1,17 @@
 import { ipcMain, shell } from 'electron';
 import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
-import { getSettings, saveGarminApiKey } from '../settings/settings.repository';
+import { MapThemeSchema } from '../../shared/schemas/app-settings.schema';
+import { getSettings, updateSettings } from '../settings/settings.repository';
 import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = () => {
-  ipcMain.handle('settings:list', () => getSettings());
-  ipcMain.handle('settings:has-garmin-api-key', async () => Boolean((await getSettings()).garminApiKey.trim()));
+  ipcMain.handle('settings:list', async () => {
+    const { garminApiKey, mapTheme } = await getSettings();
+    return { hasGarminApiKey: Boolean(garminApiKey.trim()), mapTheme };
+  });
+
+  ipcMain.handle('settings:save-map-theme', (_event, theme: unknown) => updateSettings({ mapTheme: MapThemeSchema.parse(theme) }));
 
   ipcMain.handle('settings:save-garmin-api-key', async (_event, apiKey: unknown) => {
     const validation = z.string().min(20, { error: 'Key is too short' }).safeParse(apiKey);
@@ -17,7 +22,7 @@ export const registerSettingsIpc = () => {
       };
     }
 
-    await saveGarminApiKey(validation.data);
+    await updateSettings({ garminApiKey: validation.data });
     return { ok: true };
   });
 

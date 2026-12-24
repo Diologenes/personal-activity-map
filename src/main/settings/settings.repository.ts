@@ -27,11 +27,10 @@ export const getSettings = async (): Promise<AppSettings> => {
   return AppSettingsSchema.parse(settings);
 };
 
-export const saveGarminApiKey = async (apiKey: string): Promise<void> => {
-  const settings = await getSettings();
+export const updateSettings = async (changes: Partial<AppSettings>): Promise<void> => {
+  const settings = { ...(await getSettings()), ...changes };
   const settingsFilePath = getSettingsFilePath();
 
-  settings.garminApiKey = apiKey;
   await mkdir(path.dirname(settingsFilePath), { recursive: true });
   await writeFileAtomic(settingsFilePath, `${JSON.stringify(settings, null, 2)}\n`, 'utf8');
 };

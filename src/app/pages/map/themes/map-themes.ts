@@ -1,3 +1,4 @@
+import type { MapTheme } from '../../../../shared/schemas/app-settings.schema';
 import type { StyleSpecification } from 'maplibre-gl';
 import defaultStyleJson from './map-style-default.json';
 import darkStyleJson from './map-style-dark.json';
@@ -10,20 +11,18 @@ export const baseMapStyle: StyleSpecification = { ...defaultStyle, layers: [] };
 
 export const mapThemes = {
   default: {
-    label: 'Default',
     layers: defaultStyle.layers,
     routeColorVariable: '--map-route-default',
     routeHoverColorVariable: '--map-route-hover-default',
   },
   dark: {
-    label: 'Dark',
     layers: darkStyle.layers,
     routeColorVariable: '--map-route-dark',
     routeHoverColorVariable: '--map-route-hover-dark',
   },
-} as const;
+} as const satisfies Record<MapTheme, unknown>;
 
-export type MapTheme = keyof typeof mapThemes;
+export type { MapTheme };
 export type MapThemeConfig = (typeof mapThemes)[MapTheme];
 
 export type MapDesign = { theme: MapTheme; routeWeight: number };

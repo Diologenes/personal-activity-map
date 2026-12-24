@@ -33,14 +33,14 @@ import { toast } from '@spartan-ng/brain/sonner';
   templateUrl: './result-card-item.component.html',
 })
 export class ResultCardItemComponent {
-  private readonly _activityService = inject(ActivityService);
+  readonly #activityService = inject(ActivityService);
 
   readonly index = input.required<number>();
   readonly actionsDisabled = input.required<boolean>();
   readonly activity = input.required<ActivityListItem>();
 
   protected deleteActivity() {
-    return this._activityService.deleteActivities(this.activity().id);
+    return this.#activityService.deleteActivities(this.activity().id);
   }
 
   protected async setActivityHidden(state: 'on' | 'off') {
@@ -48,7 +48,7 @@ export class ResultCardItemComponent {
     const hidden = state === 'on';
     if (hidden === hideActivity) return;
 
-    await this._activityService.setActivityHidden(id, hidden);
+    await this.#activityService.setActivityHidden(id, hidden);
     toast.success(hidden ? 'Activity is now hidden for statistics and map' : 'Activity is now visible');
   }
 }

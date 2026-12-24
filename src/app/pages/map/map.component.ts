@@ -8,7 +8,7 @@ import { ActivityMap } from './activity-map';
 import { ActivitiesSummaryComponent } from './activities-summary/activities-summary.component';
 import { FilterComponent } from './filter/filter.component';
 import { ActivitySummaryComponent } from './activity-summary/activity-summary.component';
-import { defaultMapDesign } from './themes/map-themes';
+import { SettingsService } from '../../services/settings.service';
 
 @Component({
   selector: 'app-map',
@@ -17,18 +17,18 @@ import { defaultMapDesign } from './themes/map-themes';
   templateUrl: './map.component.html',
 })
 export class MapComponent {
-  private readonly appStore = inject(AppStore);
+  readonly #appStore = inject(AppStore);
   private readonly mapContainer = viewChild<ElementRef<HTMLDivElement>>('mapContainer');
   private readonly filter = viewChild.required(FilterComponent);
   private readonly mapControls = viewChild.required<ElementRef<HTMLDivElement>>('mapControls');
   private readonly routeDetails = viewChild<ElementRef<HTMLDivElement>>('routeDetails');
-  private readonly activityMap = signal<ActivityMap | null>(null);
+  readonly #activityMap = signal<ActivityMap | null>(null);
 
   protected readonly filteredActivities = signal<readonly ActivityListItem[]>([]);
   protected readonly activitiesWithRoutes = computed(() => this.filteredActivities().filter((activity) => activity.simplifiedRoute?.coordinates.length));
-  protected readonly loadingState = this.appStore.activityStatus;
+  protected readonly loadingState = this.#appStore.activityStatus;
   protected readonly mapReady = signal(false);
-  protected readonly mapDesign = signal(defaultMapDesign);
+  protected readonly mapTheme = inject(SettingsService).mapTheme;
 
   constructor() {
     afterRenderEffect((onCleanup) => {
@@ -40,24 +40,24 @@ export class MapComponent {
         () => this.mapReady.set(true),
         (id) => this.filter().selectActivity(id),
       );
-      this.activityMap.set(activityMap);
+      this.#activityMap.set(activityMap);
 
       onCleanup(() => {
         this.mapReady.set(false);
-        this.activityMap.set(null);
+        this.#activityMap.set(null);
         activityMap.destroy();
       });
     });
 
-    afterRenderEffect(() => this.activityMap()?.setRoutes(this.appStore.visibleActivities()));
+    afterRenderEffect(() => this.#activityMap()?.setRoutes(this.#appStore.visibleActivities()));
 
     afterRenderEffect(() => {
-      const activityMap = this.activityMap();
+      const activityMap = this.#activityMap();
       if (!activityMap) return;
 
       activityMap.showRoutes(this.activitiesWithRoutes(), this.mapControls().nativeElement, this.routeDetails()?.nativeElement);
     });
 
-    afterRenderEffect(() => this.activityMap()?.setDesign(this.mapDesign()));
+    afterRenderEffect(() => this.#activityMap()?.setDesign({ theme: this.mapTheme(), routeWeight: this.filter().routeWeight() }));
   }
 }

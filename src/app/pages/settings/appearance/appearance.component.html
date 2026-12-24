@@ -1,0 +1,14 @@
+<app-component-section-header title="Appearance" />
+
+<section hlmCard>
+  <div hlmCardHeader><label hlmCardTitle for="map-theme">Map theme</label></div>
+  <div hlmCardContent>
+    <hlm-select [value]="mapTheme()" (valueChange)="saveTheme($event)" [itemToString]="themeLabel">
+      <hlm-select-trigger buttonId="map-theme" class="w-full sm:w-64"><hlm-select-value /></hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        <hlm-select-item value="default">{{ labels.default }}</hlm-select-item>
+        <hlm-select-item value="dark">{{ labels.dark }}</hlm-select-item>
+      </hlm-select-content>
+    </hlm-select>
+  </div>
+</section>

@@ -25,7 +25,7 @@ export class ElevationProfileComponent {
       const canvas = this.canvas()?.nativeElement;
       if (!profile || !canvas) return;
 
-      const draw = () => this.drawProfile(canvas, profile);
+      const draw = () => this.#drawProfile(canvas, profile);
       draw();
       const observer = new ResizeObserver(draw);
       observer.observe(canvas);
@@ -42,7 +42,7 @@ export class ElevationProfileComponent {
     this.hoveredPoint.set(findElevationPoint(profile.segments, progress * profile.distance));
   }
 
-  private drawProfile(canvas: HTMLCanvasElement, { segments, distance, bottom, top }: NonNullable<ReturnType<typeof buildElevationProfile>>): void {
+  #drawProfile(canvas: HTMLCanvasElement, { segments, distance, bottom, top }: NonNullable<ReturnType<typeof buildElevationProfile>>): void {
     const context = canvas.getContext('2d');
     const { width, height } = canvas.getBoundingClientRect();
     if (!context || width <= 2 || height <= 2) return;

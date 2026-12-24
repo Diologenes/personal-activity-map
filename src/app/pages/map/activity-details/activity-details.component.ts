@@ -19,14 +19,14 @@ export class ActivityDetailsComponent {
   readonly activity = input.required<ActivityListItem>();
   readonly theme = input.required<MapTheme>();
 
-  private readonly activityService = inject(ActivityService);
+  readonly #activityService = inject(ActivityService);
   private readonly container = viewChild<ElementRef<HTMLDivElement>>('mapContainer');
   private readonly profile = viewChild(ElevationProfileComponent);
-  private readonly map = signal<ActivityDetailMap | null>(null);
+  readonly #map = signal<ActivityDetailMap | null>(null);
 
   protected readonly route = resource({
     params: () => this.activity().id,
-    loader: ({ params }) => this.activityService.getRoute(params),
+    loader: ({ params }) => this.#activityService.getRoute(params),
     defaultValue: null,
   });
 
@@ -45,14 +45,14 @@ export class ActivityDetailsComponent {
       if (!container || !geometry) return;
 
       const map = new ActivityDetailMap(container, geometry);
-      this.map.set(map);
+      this.#map.set(map);
       onCleanup(() => {
-        this.map.set(null);
+        this.#map.set(null);
         map.destroy();
       });
     });
 
-    afterRenderEffect(() => this.map()?.setDesign({ theme: this.theme(), routeWeight: dialogRouteWeight }));
-    afterRenderEffect(() => this.map()?.setProfilePoint(this.profile()?.hoveredPoint() ?? null));
+    afterRenderEffect(() => this.#map()?.setDesign({ theme: this.theme(), routeWeight: dialogRouteWeight }));
+    afterRenderEffect(() => this.#map()?.setProfilePoint(this.profile()?.hoveredPoint() ?? null));
   }
 }

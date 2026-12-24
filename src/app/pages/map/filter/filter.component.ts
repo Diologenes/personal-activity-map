@@ -1,36 +1,34 @@
 import { Component, computed, effect, inject, linkedSignal, output, signal } from '@angular/core';
-import { FormField, form } from '@angular/forms/signals';
 import { HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue } from '@spartan-ng/helm/select';
 import { HlmSlider } from '@spartan-ng/helm/slider';
 import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
 import { AppStore } from '../../../app.store';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
-import { defaultMapDesign, mapThemes, type MapDesign, type MapTheme } from '../themes/map-themes';
+import { defaultMapDesign } from '../themes/map-themes';
 
 @Component({
   selector: 'app-filter',
-  imports: [FormField, HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue, HlmSlider],
+  imports: [HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue, HlmSlider],
   host: { class: 'border-border bg-background/95 flex shrink-0 flex-col rounded-3xl border p-5 shadow-lg backdrop-blur-md' },
   templateUrl: './filter.component.html',
 })
 export class FilterComponent {
   readonly filteredActivitiesChange = output<readonly ActivityListItem[]>();
-  readonly mapDesignChange = output<MapDesign>();
   protected readonly routeWeights: readonly number[] = [0.5, 1, 2, 3, 4, 6];
 
-  private readonly _appStore = inject(AppStore);
-  protected readonly loadingState = this._appStore.activityStatus;
+  readonly #appStore = inject(AppStore);
+  protected readonly loadingState = this.#appStore.activityStatus;
 
   protected readonly routeWeightLabel = (index: number) => String(this.routeWeights[index]);
-  private readonly mapDesign = signal({ theme: defaultMapDesign.theme, routeWeightPosition: [this.routeWeights.indexOf(defaultMapDesign.routeWeight)] });
-  protected readonly mapDesignForm = form(this.mapDesign);
+  protected readonly routeWeightPosition = signal([this.routeWeights.indexOf(defaultMapDesign.routeWeight)]);
+  readonly routeWeight = computed(() => this.routeWeights[this.routeWeightPosition()[0]]);
 
   protected readonly year = signal('');
   protected readonly activityId = linkedSignal({ source: () => this.availableVisibleActivities(), computation: () => '' });
-  private readonly activityStart = new ActivityStartPipe();
+  readonly #activityStart = new ActivityStartPipe();
 
-  private readonly activityOptions = computed(() =>
-    this._appStore.visibleActivities().map((activity) => {
+  readonly #activityOptions = computed(() =>
+    this.#appStore.visibleActivities().map((activity) => {
       const { beginTimestamp, locationName } = activity;
       const year = beginTimestamp === null ? null : new Date(beginTimestamp).getFullYear();
       const hasDate = year !== null && !Number.isNaN(year);
@@ -38,13 +36,13 @@ export class FilterComponent {
         activity,
         value: String(activity.id),
         year: hasDate ? year : null,
-        label: `${this.activityStart.transform(hasDate ? beginTimestamp : null, false)} ${locationName}`,
+        label: `${this.#activityStart.transform(hasDate ? beginTimestamp : null, false)} ${locationName}`,
       };
     }),
   );
 
   protected readonly availableYears = computed(() => {
-    const years = this.activityOptions()
+    const years = this.#activityOptions()
       .map(({ year }) => year)
       .filter((year) => year !== null);
     return [...new Set(years)].sort((a, b) => b - a);
@@ -52,7 +50,7 @@ export class FilterComponent {
 
   protected readonly availableVisibleActivities = computed(() => {
     const year = this.year();
-    const activityOptions = this.activityOptions();
+    const activityOptions = this.#activityOptions();
     return year === '' ? activityOptions : activityOptions.filter((activity) => String(activity.year) === year);
   });
 
@@ -66,15 +64,9 @@ export class FilterComponent {
   );
   protected readonly yearLabel = (year: string) => year || 'All';
   protected readonly activityLabel = (activityId: string) => this.availableVisibleActivities().find(({ value }) => value === activityId)?.label ?? this.activityPlaceholder();
-  protected readonly mapThemeOptions = Object.entries(mapThemes).map(([value, { label }]) => ({ value, label }));
-  protected readonly mapThemeLabel = (theme: MapTheme) => mapThemes[theme].label;
 
   constructor() {
     effect(() => this.filteredActivitiesChange.emit(this.availableVisibleActivities().map(({ activity }) => activity)));
-    effect(() => {
-      const { theme, routeWeightPosition } = this.mapDesign();
-      this.mapDesignChange.emit({ theme, routeWeight: this.routeWeights[routeWeightPosition[0]] });
-    });
   }
 
   selectActivity(activityId: number | null): void {

@@ -9,11 +9,11 @@ import { ResultCardItemComponent } from '../result-card-item/result-card-item.co
   templateUrl: './result-card-list.component.html',
 })
 export class ResultCardListComponent {
-  private readonly _appStore = inject(AppStore);
+  readonly #appStore = inject(AppStore);
 
   protected readonly itemsPerPage = 100;
-  protected readonly actionsDisabled = this._appStore.activityActionsDisabled;
-  protected readonly activities = this._appStore.activities;
+  protected readonly actionsDisabled = this.#appStore.activityActionsDisabled;
+  protected readonly activities = this.#appStore.activities;
 
   protected readonly pageOffset = computed(() => (this.currentPage() - 1) * this.itemsPerPage);
 
@@ -23,7 +23,7 @@ export class ResultCardListComponent {
   });
 
   protected currentPage = linkedSignal<{ totalItems: number; completedImports: number }, number>({
-    source: () => ({ totalItems: this.activities().length, completedImports: this._appStore.completedActivityImports() }),
+    source: () => ({ totalItems: this.activities().length, completedImports: this.#appStore.completedActivityImports() }),
     computation: ({ totalItems, completedImports }, previous) => {
       if (!previous || previous.source.completedImports !== completedImports) return 1;
       const lastPage = Math.max(1, Math.ceil(totalItems / this.itemsPerPage));

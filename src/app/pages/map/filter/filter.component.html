@@ -31,30 +31,10 @@
     </div>
   </div>
 
-  <hr class="border-t-indigo-800" />
+  <hr class="border-border" />
 
   <div>
-    <label for="map-theme" class="mb-2 block text-sm font-medium text-foreground">Theme</label>
-    <hlm-select [formField]="mapDesignForm.theme" [itemToString]="mapThemeLabel">
-      <hlm-select-trigger buttonId="map-theme" class="w-full">
-        <hlm-select-value />
-      </hlm-select-trigger>
-      <hlm-select-content *hlmSelectPortal>
-        @for (theme of mapThemeOptions; track theme.value) {
-          <hlm-select-item [value]="theme.value">{{ theme.label }}</hlm-select-item>
-        }
-      </hlm-select-content>
-    </hlm-select>
-
-    <div class="mt-4">
-      <span class="mb-3 block text-sm font-medium text-foreground">Line width</span>
-      <hlm-slider
-        [min]="0"
-        [max]="routeWeights.length - 1"
-        [step]="1"
-        [tickLabelInterval]="1"
-        [formatTick]="routeWeightLabel"
-        [(value)]="mapDesignForm.routeWeightPosition().value" />
-    </div>
+    <span class="mb-3 block text-sm font-medium text-foreground">Line width</span>
+    <hlm-slider [min]="0" [max]="routeWeights.length - 1" [step]="1" [tickLabelInterval]="1" [formatTick]="routeWeightLabel" [(value)]="routeWeightPosition" />
   </div>
 </aside>

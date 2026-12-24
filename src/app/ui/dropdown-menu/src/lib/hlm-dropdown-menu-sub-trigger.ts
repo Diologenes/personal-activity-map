@@ -36,6 +36,6 @@ export class HlmDropdownMenuSubTrigger {
       updateMenuPosition(this._cdkTrigger, this._menuPosition());
     });
 
-    classes(() => 'aria-expanded:bg-accent aria-expanded:text-accent-foreground');
+    classes(() => 'aria-expanded:bg-primary aria-expanded:text-primary-foreground');
   }
 }

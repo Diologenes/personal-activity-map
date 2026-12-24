@@ -22,19 +22,19 @@ const parseActivity = ({ simplifiedRoute, ...activity }: ActivityWithRouteJson):
 
 @Injectable({ providedIn: 'root' })
 export class ActivityService {
-  private readonly _appStore = inject(AppStore);
-  private readonly _importStatus = signal<string | undefined>(undefined);
-  readonly importStatus = this._importStatus.asReadonly();
+  readonly #appStore = inject(AppStore);
+  readonly #importStatus = signal<string | undefined>(undefined);
+  readonly importStatus = this.#importStatus.asReadonly();
 
   async loadActivities() {
     try {
       const activities = await window.desktopApi.activities.list();
-      this._appStore.setActivities(activities.map(parseActivity));
+      this.#appStore.setActivities(activities.map(parseActivity));
     } catch (error) {
-      this._appStore.markActivityLoadFailed();
+      this.#appStore.markActivityLoadFailed();
       console.error('Could not load activities.', error);
     } finally {
-      if (this._appStore.activityOperation() === 'initialize-activity-list') this._appStore.setActivityOperation(null);
+      if (this.#appStore.activityOperation() === 'initialize-activity-list') this.#appStore.setActivityOperation(null);
     }
   }
 
@@ -50,40 +50,40 @@ export class ActivityService {
   }
 
   async importGarmin() {
-    if (this._appStore.activityActionsDisabled() || this._appStore.garminKeyStatus() !== 'configured') return false;
-    this._appStore.setActivityOperation('garmin-import');
+    if (this.#appStore.activityActionsDisabled() || this.#appStore.garminKeyStatus() !== 'configured') return false;
+    this.#appStore.setActivityOperation('garmin-import');
     try {
       let result: ActivityImportResult;
       try {
-        result = await window.desktopApi.activities.importGarmin((status) => this._importStatus.set(status));
+        result = await window.desktopApi.activities.importGarmin((status) => this.#importStatus.set(status));
       } catch (error) {
         console.error('Garmin import failed.', error);
         result = { ok: false, code: 'import-failed' };
       }
 
       if (result.ok) {
-        if (result.importedCount > 0) await this.refreshActivitiesAfterImport();
-        this._appStore.recordCompletedActivityImport();
+        if (result.importedCount > 0) await this.#refreshActivitiesAfterImport();
+        this.#appStore.recordCompletedActivityImport();
         toast.success(result.importedCount === 0 ? 'No new Garmin activities.' : `Saved ${result.importedCount} new Garmin activities.`);
       } else {
-        if (result.code === 'missing-api-key') this._appStore.setGarminKeyStatus('missing');
+        if (result.code === 'missing-api-key') this.#appStore.setGarminKeyStatus('missing');
         toast.error(importErrorMessages[result.code]);
       }
       return result.ok;
     } finally {
-      this._importStatus.set(undefined);
-      this._appStore.setActivityOperation(null);
+      this.#importStatus.set(undefined);
+      this.#appStore.setActivityOperation(null);
     }
   }
 
   async importFit(files: readonly File[]) {
-    if (this._appStore.activityActionsDisabled()) throw new Error('Wait for the current activity operation to finish.');
-    this._appStore.setActivityOperation('fit-import');
+    if (this.#appStore.activityActionsDisabled()) throw new Error('Wait for the current activity operation to finish.');
+    this.#appStore.setActivityOperation('fit-import');
     try {
-      const result = await window.desktopApi.activities.importFit(files, (status) => this._importStatus.set(status));
+      const result = await window.desktopApi.activities.importFit(files, (status) => this.#importStatus.set(status));
       if (result.importedCount > 0) {
-        await this.refreshActivitiesAfterImport();
-        this._appStore.recordCompletedActivityImport();
+        await this.#refreshActivitiesAfterImport();
+        this.#appStore.recordCompletedActivityImport();
       }
       const summary = `Imported ${result.importedCount} · Skipped ${result.skippedCount} · Failed ${result.failures.length}`;
       if (result.failures.length > 0) {
@@ -98,22 +98,22 @@ export class ActivityService {
       }
       return result;
     } finally {
-      this._importStatus.set(undefined);
-      this._appStore.setActivityOperation(null);
+      this.#importStatus.set(undefined);
+      this.#appStore.setActivityOperation(null);
     }
   }
 
   async deleteActivities(target: number | { deleteGarminDownloads: boolean }) {
-    if (this._appStore.activityActionsDisabled()) return false;
-    this._appStore.setActivityOperation(typeof target !== 'number' ? 'delete-all' : 'delete-one');
+    if (this.#appStore.activityActionsDisabled()) return false;
+    this.#appStore.setActivityOperation(typeof target !== 'number' ? 'delete-all' : 'delete-one');
     try {
       if (typeof target !== 'number') {
         await window.desktopApi.activities.deleteAll(target.deleteGarminDownloads);
-        this._appStore.setActivities([]);
+        this.#appStore.setActivities([]);
         toast.success('All activities deleted.');
       } else {
         await window.desktopApi.activities.delete(target);
-        this._appStore.removeActivity(target);
+        this.#appStore.removeActivity(target);
         toast.success('Activity deleted.');
       }
       return true;
@@ -127,28 +127,28 @@ export class ActivityService {
       }
       return false;
     } finally {
-      this._appStore.setActivityOperation(null);
+      this.#appStore.setActivityOperation(null);
     }
   }
 
   async setActivityHidden(id: number, hideActivity: boolean) {
-    if (this._appStore.activityActionsDisabled()) return false;
-    this._appStore.setActivityOperation('set-hidden');
+    if (this.#appStore.activityActionsDisabled()) return false;
+    this.#appStore.setActivityOperation('set-hidden');
     try {
       await window.desktopApi.activities.setHidden(id, hideActivity);
-      this._appStore.setActivityHidden(id, hideActivity);
+      this.#appStore.setActivityHidden(id, hideActivity);
       return true;
     } catch (error) {
       console.error('Could not update activity visibility.', error);
       toast.error('Could not update activity visibility.');
       return false;
     } finally {
-      this._appStore.setActivityOperation(null);
+      this.#appStore.setActivityOperation(null);
     }
   }
 
-  private async refreshActivitiesAfterImport() {
+  async #refreshActivitiesAfterImport() {
     await this.loadActivities();
-    if (this._appStore.activityLoadFailed()) toast.error('Activities were saved, but the list could not be refreshed.');
+    if (this.#appStore.activityLoadFailed()) toast.error('Activities were saved, but the list could not be refreshed.');
   }
 }

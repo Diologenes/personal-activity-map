@@ -1,25 +1,33 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
+import type { MapTheme } from '../../shared/schemas/app-settings.schema';
 import { AppStore } from '../app.store';
 
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
-  private readonly _appStore = inject(AppStore);
+  readonly #appStore = inject(AppStore);
 
-  async loadGarminKeyStatus() {
+  readonly #theme = signal<MapTheme>('default');
+  readonly mapTheme = this.#theme.asReadonly();
+
+  async loadSettings() {
     try {
-      const configured = await window.desktopApi.settings.hasGarminApiKey();
-      if (this._appStore.garminKeyStatus() === 'loading') {
-        this._appStore.setGarminKeyStatus(configured ? 'configured' : 'missing');
-      }
+      const { hasGarminApiKey, mapTheme } = await window.desktopApi.settings.list();
+      this.#theme.set(mapTheme);
+      this.#appStore.setGarminKeyStatus(hasGarminApiKey ? 'configured' : 'missing');
     } catch (error) {
-      if (this._appStore.garminKeyStatus() === 'loading') this._appStore.setGarminKeyStatus('error');
-      console.error('Could not load Garmin API key status.', error);
+      this.#appStore.setGarminKeyStatus('error');
+      console.error('Could not load settings.', error);
     }
+  }
+
+  async saveMapTheme(theme: MapTheme) {
+    await window.desktopApi.settings.saveMapTheme(theme);
+    this.#theme.set(theme);
   }
 
   async saveGarminApiKey(apiKey: string) {
     const result = await window.desktopApi.settings.saveGarminApiKey(apiKey);
-    if (result.ok) this._appStore.setGarminKeyStatus('configured');
+    if (result.ok) this.#appStore.setGarminKeyStatus('configured');
     return result;
   }
 
