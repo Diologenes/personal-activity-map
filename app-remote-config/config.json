@@ -1,5 +1,5 @@
 {
-  "enabled": true,
+  "enabled": false,
   "valhallaEnabled": true,
   "updateUrl": "https://github.com/Diologenes/personal-activity-map/releases"
 }
