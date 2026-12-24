@@ -1,4 +1,6 @@
 import { Component, computed, input } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucidePersonEllipse, lucideRouteArrowRight, lucideRotateCwClock } from '@ng-icons/lucide';
 import type { ActivitySummary } from '../../../../shared/types/activity-list-item';
 import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
 import { ActivityDurationPipe } from '../../../pipes/activity-duration.pipe';
@@ -6,7 +8,8 @@ import { activityTotal } from '../../../utils/activity-total';
 
 @Component({
   selector: 'app-activities-summary',
-  imports: [ActivityDistancePipe, ActivityDurationPipe],
+  providers: [provideIcons({ lucidePersonEllipse, lucideRouteArrowRight, lucideRotateCwClock })],
+  imports: [NgIcon, ActivityDistancePipe, ActivityDurationPipe],
   host: { class: 'grid min-w-0 grid-cols-1 content-center' },
   templateUrl: './activities-summary.component.html',
 })

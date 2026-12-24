@@ -2,17 +2,17 @@
 
 <section>
   <h2 class="truncate text-sm font-semibold">Activity summary</h2>
-  <dl class="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-1.5 text-sm">
-    <div>
-      <dt class="text-xs text-subtle-foreground">Activities</dt>
+  <dl class="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1.5 text-sm">
+    <div class="flex min-w-0 items-center gap-1.5" title="Activities">
+      <dt class="flex shrink-0 text-primary"><ng-icon name="lucidePersonEllipse" /><span class="sr-only">Activities</span></dt>
       <dd class="font-semibold tabular-nums">{{ activities().length }}</dd>
     </div>
-    <div>
-      <dt class="text-xs text-subtle-foreground">Total distance</dt>
+    <div class="flex min-w-0 items-center gap-1.5" title="Total distance">
+      <dt class="flex shrink-0 text-primary"><ng-icon name="lucideRouteArrowRight" /><span class="sr-only">Total distance</span></dt>
       <dd class="font-semibold tabular-nums">{{ totals.distance | activityDistance }}</dd>
     </div>
-    <div>
-      <dt class="text-xs text-subtle-foreground">Total duration</dt>
+    <div class="flex min-w-0 items-center gap-1.5" title="Total duration">
+      <dt class="flex shrink-0 text-primary"><ng-icon name="lucideRotateCwClock" /><span class="sr-only">Total duration</span></dt>
       <dd class="font-semibold tabular-nums">{{ totals.duration | activityDuration }}</dd>
     </div>
   </dl>
