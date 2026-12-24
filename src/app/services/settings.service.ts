@@ -1,5 +1,5 @@
-import { inject, Injectable, signal } from '@angular/core';
-import type { MapTheme } from '../../shared/schemas/app-settings.schema';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { defaultRemoteConfig, type MapTheme } from '../../shared/schemas/app-settings.schema';
 import { AppStore } from '../app.store';
 
 @Injectable({ providedIn: 'root' })
@@ -9,10 +9,15 @@ export class SettingsService {
   readonly #theme = signal<MapTheme>('default');
   readonly mapTheme = this.#theme.asReadonly();
 
+  readonly #remoteConfig = signal(defaultRemoteConfig);
+  readonly remoteConfig = this.#remoteConfig.asReadonly();
+  readonly valhallaEnabled = computed(() => this.remoteConfig().enabled && this.remoteConfig().valhallaEnabled);
+
   async loadSettings() {
     try {
-      const { hasGarminApiKey, mapTheme } = await window.desktopApi.settings.list();
+      const { hasGarminApiKey, mapTheme, remoteConfig } = await window.desktopApi.settings.list();
       this.#theme.set(mapTheme);
+      this.#remoteConfig.set(remoteConfig);
       this.#appStore.setGarminKeyStatus(hasGarminApiKey ? 'configured' : 'missing');
     } catch (error) {
       this.#appStore.setGarminKeyStatus('error');

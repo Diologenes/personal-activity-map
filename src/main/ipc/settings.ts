@@ -1,14 +1,14 @@
 import { ipcMain, shell } from 'electron';
 import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
-import { MapThemeSchema } from '../../shared/schemas/app-settings.schema';
+import { MapThemeSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
 import { getSettings, updateSettings } from '../settings/settings.repository';
 import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
-export const registerSettingsIpc = () => {
+export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
   ipcMain.handle('settings:list', async () => {
     const { garminApiKey, mapTheme } = await getSettings();
-    return { hasGarminApiKey: Boolean(garminApiKey.trim()), mapTheme };
+    return { hasGarminApiKey: Boolean(garminApiKey.trim()), mapTheme, remoteConfig };
   });
 
   ipcMain.handle('settings:save-map-theme', (_event, theme: unknown) => updateSettings({ mapTheme: MapThemeSchema.parse(theme) }));

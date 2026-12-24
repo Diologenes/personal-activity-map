@@ -9,3 +9,16 @@ export const AppSettingsSchema = z.looseObject({
 });
 
 export type AppSettings = z.infer<typeof AppSettingsSchema>;
+
+export const RemoteConfigSchema = z.object({
+  enabled: z.boolean(),
+  // Invalid optional settings must not override an explicit enabled: false.
+  valhallaEnabled: z.boolean().catch(false),
+  updateUrl: z
+    .url({ protocol: /^https$/ })
+    .optional()
+    .catch(undefined),
+});
+
+export type RemoteConfig = z.infer<typeof RemoteConfigSchema>;
+export const defaultRemoteConfig: RemoteConfig = { enabled: true, valhallaEnabled: false };

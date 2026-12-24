@@ -1,6 +1,6 @@
 import { setTimeout } from 'node:timers/promises';
 import { logger } from '../../utils/logger';
-import { fetchRequest } from './fetch-request';
+import { fetchGarmin } from './fetch-request';
 import { GarminActivitySchema, type GarminActivity } from './garmin-activity.schema';
 
 const GARMIN_API_BASE_URL = 'https://personal.connectapi.garmin.com';
@@ -25,7 +25,7 @@ const waitForDownloadSlot = async ({ signal }: Request): Promise<void> => {
 
 export const getAccessToken = async (apiKey: string): Promise<string | null> => {
   logger.info('Fetching access token...');
-  const response = await fetchRequest(TOKEN_ENDPOINT, {
+  const response = await fetchGarmin(TOKEN_ENDPOINT, {
     method: 'POST',
     headers: {
       Accept: '*/*',
@@ -61,7 +61,7 @@ export const fetchAllActivities = async (accessToken: string): Promise<GarminAct
     url.searchParams.set('start', String(start));
     url.searchParams.set('limit', String(ACTIVITIES_PAGE_SIZE));
 
-    const response = await fetchRequest(url, {
+    const response = await fetchGarmin(url, {
       headers: {
         Accept: 'application/json',
         Authorization: `Bearer ${accessToken}`,
@@ -86,7 +86,7 @@ export const fetchAllActivities = async (accessToken: string): Promise<GarminAct
 
 export const downloadActivityArchive = async (accessToken: string, activityId: number): Promise<Buffer> => {
   logger.info(`Downloading activity data ${activityId}...`);
-  const response = await fetchRequest(`${ACTIVITY_DOWNLOAD_ENDPOINT}/${activityId}`, {
+  const response = await fetchGarmin(`${ACTIVITY_DOWNLOAD_ENDPOINT}/${activityId}`, {
     onRequest: waitForDownloadSlot,
     headers: {
       Accept: 'application/zip, application/x-zip-compressed, application/octet-stream',

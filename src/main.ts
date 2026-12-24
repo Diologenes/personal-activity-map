@@ -1,8 +1,9 @@
-import { app, BrowserWindow, shell } from 'electron';
+import { app, BrowserWindow, dialog, shell } from 'electron';
 import squirrelStartup from 'electron-squirrel-startup';
 import path from 'node:path';
 import { registerActivitiesIpc } from './main/ipc/activities';
 import { registerSettingsIpc } from './main/ipc/settings';
+import { loadRemoteConfig } from './main/settings/remote-config';
 import { logger } from './main/utils/logger';
 import { getAppIconPath } from './main/utils/paths';
 
@@ -15,6 +16,22 @@ const EXTERNAL_URLS = new Set([
 ]);
 
 const appIconPath = getAppIconPath();
+
+const showUpdateNotice = async (updateUrl?: string) => {
+  const { response } = await dialog.showMessageBox({
+    type: 'warning',
+    title: 'Personal Activity Map',
+    message: 'This version of Personal Activity Map is no longer supported.',
+    detail: updateUrl ? `Install the latest version to continue.\n\n${updateUrl}` : 'Install the latest version to continue.',
+    buttons: updateUrl ? ['Open update page', 'Quit'] : ['Quit'],
+    cancelId: updateUrl ? 1 : 0,
+    noLink: true,
+  });
+
+  if (updateUrl && response === 0) {
+    await shell.openExternal(updateUrl);
+  }
+};
 
 const createWindow = () => {
   const mainWindow = new BrowserWindow({
@@ -59,14 +76,26 @@ if (!squirrelStartup) {
     app.setAppUserModelId(`com.squirrel.personal_activity_map.${path.basename(process.execPath, '.exe')}`);
   }
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     logger.info('Application started.');
 
     if (!app.isPackaged) {
       app.dock?.setIcon(appIconPath);
     }
 
-    registerSettingsIpc();
+    const remoteConfig = await loadRemoteConfig();
+    if (!remoteConfig.enabled) {
+      try {
+        await showUpdateNotice(remoteConfig.updateUrl);
+      } catch (error) {
+        logger.error('Could not display the update notice or open the update page.', { error: String(error) });
+      } finally {
+        app.quit();
+      }
+      return;
+    }
+
+    registerSettingsIpc(remoteConfig);
     registerActivitiesIpc();
     createWindow();
 
