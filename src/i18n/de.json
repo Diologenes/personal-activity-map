@@ -1,6 +1,7 @@
 {
   "languages.en": "English",
   "languages.de": "Deutsch",
+  "languages.fr": "Français",
   "units.meters": "{{value}} m",
   "units.km": "{{value}} km",
   "units.minutes": "{{minutes}} min",
@@ -111,7 +112,7 @@
   "settings.dark": "Dunkel",
   "settings.themeSaveFailed": "Das Kartendesign konnte nicht gespeichert werden.",
   "settings.languageSaveFailed": "Die Spracheinstellung konnte nicht gespeichert werden.",
-  "settings.appTheme": "App-Darstellung",
+  "settings.appTheme": "Erscheinungsbild",
   "settings.light": "Hell",
   "settings.appThemeSaveFailed": "Die App-Darstellung konnte nicht gespeichert werden.",
   "settings.appLanguage": "App-Sprache",
