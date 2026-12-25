@@ -27,10 +27,18 @@ export const getSettings = async (): Promise<AppSettings> => {
   return AppSettingsSchema.parse(settings);
 };
 
-export const updateSettings = async (changes: Partial<AppSettings>): Promise<void> => {
+const writeSettings = async (changes: Partial<AppSettings>): Promise<void> => {
   const settings = { ...(await getSettings()), ...changes };
   const settingsFilePath = getSettingsFilePath();
 
   await mkdir(path.dirname(settingsFilePath), { recursive: true });
   await writeFileAtomic(settingsFilePath, `${JSON.stringify(settings, null, 2)}\n`, 'utf8');
 };
+
+// Serialize the entire read-modify-write cycle so rapid toggles cannot overwrite newer settings.
+let pending = Promise.resolve();
+export function updateSettings(changes: Partial<AppSettings>): Promise<void> {
+  const write = pending.then(() => writeSettings(changes));
+  pending = write.catch(() => undefined);
+  return write;
+}

@@ -101,6 +101,8 @@
   background: var(--background);
   color: var(--foreground);
 
+  --map-route-unique-default: var(--color-orchid-500);
+  --map-route-unique-dark: var(--color-orchid-500);
   --map-route-default: var(--color-orchid-800);
   --map-route-dark: var(--color-amber-200);
   --map-route-hover-default: var(--color-orchid-400);

@@ -16,7 +16,7 @@ import type { ActivityListItem } from '../../../shared/types/activity-list-item'
 import { ActivityDistancePipe } from '../../pipes/activity-distance.pipe';
 import type { ElevationPoint } from './elevation-profile/elevation-profile';
 import { addRouteEndpointLabels } from './route-endpoint-labels';
-import { baseMapStyle, defaultMapDesign, mapThemes, type MapDesign, type MapThemeConfig } from './themes/map-themes';
+import { baseMapStyle, defaultMapDesign, dialogUniqueRouteWeight, mapThemes, type MapDesign, type MapThemeConfig } from './themes/map-themes';
 
 setWorkerUrl(workerUrl);
 
@@ -43,7 +43,7 @@ abstract class RouteMap {
   protected readonly map: MapLibreMap;
   protected routes = emptyRoutes;
   protected routeFilter: FilterSpecification = true;
-  #activeTheme: MapThemeConfig = mapThemes[defaultMapDesign.theme];
+  protected activeTheme: MapThemeConfig = mapThemes[defaultMapDesign.theme];
   #lineWidth = defaultMapDesign.routeWeight;
 
   protected constructor(container: HTMLElement, zoomPosition: 'top-left' | 'top-right') {
@@ -71,8 +71,8 @@ abstract class RouteMap {
   setDesign(design: MapDesign): void {
     const theme = mapThemes[design.theme];
     this.#lineWidth = design.routeWeight;
-    if (this.#activeTheme !== theme) {
-      this.#activeTheme = theme;
+    if (this.activeTheme !== theme) {
+      this.activeTheme = theme;
       if (this.map.getSource('routes')) this.#applyTheme();
     } else if (this.map.getLayer('routes')) {
       this.map.setPaintProperty('routes', 'line-width', this.#routeWidth());
@@ -86,7 +86,7 @@ abstract class RouteMap {
   #applyTheme(): void {
     // Replacing the whole style would send every GPS point back to the worker.
     for (const id of this.map.getLayersOrder()) this.map.removeLayer(id);
-    const theme = this.#activeTheme;
+    const theme = this.activeTheme;
     for (const layer of theme.layers) this.map.addLayer(layer);
 
     const styles = getComputedStyle(this.map.getContainer());
@@ -104,7 +104,10 @@ abstract class RouteMap {
         'line-width': this.#routeWidth(),
       },
     });
+    this.addOverlays();
   }
+
+  protected addOverlays(): void {}
 
   #routeWidth(): ExpressionSpecification {
     return ['case', isHovered, this.#lineWidth + 2, this.#lineWidth];
@@ -213,6 +216,29 @@ export class ActivityDetailMap extends RouteMap {
     const tooltip = document.createElement('div');
     tooltip.className = 'route-profile-tooltip';
     this.#profileMarker = new Marker({ element: tooltip, anchor: 'bottom', offset: [0, -12] });
+  }
+
+  #uniqueSections: MultiLineString | null = null;
+
+  setUniqueSections(geometry: MultiLineString | null) {
+    this.#uniqueSections = geometry?.coordinates.length ? geometry : null;
+    if (!this.map.getLayer('routes')) return;
+    if (this.map.getLayer('unique-sections')) this.map.removeLayer('unique-sections');
+    this.addOverlays();
+  }
+
+  protected override addOverlays() {
+    if (!this.#uniqueSections) return;
+    const source = this.map.getSource<GeoJSONSource>('unique-sections');
+    if (source) void source.setData(this.#uniqueSections);
+    else this.map.addSource('unique-sections', { type: 'geojson', data: this.#uniqueSections });
+    this.map.addLayer({
+      id: 'unique-sections',
+      type: 'line',
+      source: 'unique-sections',
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': getComputedStyle(this.map.getContainer()).getPropertyValue(this.activeTheme.routeUniqueColorVariable).trim(), 'line-width': dialogUniqueRouteWeight },
+    });
   }
 
   setProfilePoint(point: ElevationPoint | null): void {

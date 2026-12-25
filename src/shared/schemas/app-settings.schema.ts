@@ -4,6 +4,7 @@ export const MapThemeSchema = z.enum(['default', 'dark']);
 export type MapTheme = z.infer<typeof MapThemeSchema>;
 
 export const AppSettingsSchema = z.looseObject({
+  showUniqueSections: z.boolean().default(false),
   mapTheme: MapThemeSchema.default('default'),
   garminApiKey: z.string().default(''),
 });

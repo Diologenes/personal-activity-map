@@ -1,10 +1,14 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { defaultRemoteConfig, type MapTheme } from '../../shared/schemas/app-settings.schema';
+import { toast } from '@spartan-ng/brain/sonner';
 import { AppStore } from '../app.store';
 
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
   readonly #appStore = inject(AppStore);
+
+  readonly #showUniqueSections = signal(false);
+  readonly showUniqueSections = this.#showUniqueSections.asReadonly();
 
   readonly #theme = signal<MapTheme>('default');
   readonly mapTheme = this.#theme.asReadonly();
@@ -15,13 +19,24 @@ export class SettingsService {
 
   async loadSettings() {
     try {
-      const { hasGarminApiKey, mapTheme, remoteConfig } = await window.desktopApi.settings.list();
+      const { hasGarminApiKey, mapTheme, showUniqueSections, remoteConfig } = await window.desktopApi.settings.list();
       this.#theme.set(mapTheme);
+      this.#showUniqueSections.set(showUniqueSections);
       this.#remoteConfig.set(remoteConfig);
       this.#appStore.setGarminKeyStatus(hasGarminApiKey ? 'configured' : 'missing');
     } catch (error) {
       this.#appStore.setGarminKeyStatus('error');
       console.error('Could not load settings.', error);
+    }
+  }
+
+  async saveUniqueSections(enabled: boolean) {
+    this.#showUniqueSections.set(enabled);
+    try {
+      await window.desktopApi.settings.saveUniqueSections(enabled);
+    } catch (error) {
+      console.error('Could not save unique sections preference.', error);
+      toast.error('Could not save the Unique sections setting.');
     }
   }
 

@@ -11,7 +11,8 @@ export type ManualImportResult = {
 
 export type DesktopApi = {
   settings: {
-    list: () => Promise<{ hasGarminApiKey: boolean; mapTheme: MapTheme; remoteConfig: RemoteConfig }>;
+    list: () => Promise<{ hasGarminApiKey: boolean; mapTheme: MapTheme; showUniqueSections: boolean; remoteConfig: RemoteConfig }>;
+    saveUniqueSections: (enabled: boolean) => Promise<void>;
     saveMapTheme: (theme: MapTheme) => Promise<void>;
     saveGarminApiKey: (apiKey: string) => Promise<{ ok: true } | { ok: false; message: string }>;
     openLicenses: () => Promise<void>;

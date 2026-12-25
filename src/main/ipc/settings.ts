@@ -7,9 +7,11 @@ import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
   ipcMain.handle('settings:list', async () => {
-    const { garminApiKey, mapTheme } = await getSettings();
-    return { hasGarminApiKey: Boolean(garminApiKey.trim()), mapTheme, remoteConfig };
+    const { garminApiKey, mapTheme, showUniqueSections } = await getSettings();
+    return { hasGarminApiKey: Boolean(garminApiKey.trim()), mapTheme, showUniqueSections, remoteConfig };
   });
+
+  ipcMain.handle('settings:save-unique-sections', (_event, enabled: unknown) => updateSettings({ showUniqueSections: z.boolean().parse(enabled) }));
 
   ipcMain.handle('settings:save-map-theme', (_event, theme: unknown) => updateSettings({ mapTheme: MapThemeSchema.parse(theme) }));
 

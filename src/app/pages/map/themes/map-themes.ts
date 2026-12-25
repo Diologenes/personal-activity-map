@@ -14,11 +14,13 @@ export const mapThemes = {
     layers: defaultStyle.layers,
     routeColorVariable: '--map-route-default',
     routeHoverColorVariable: '--map-route-hover-default',
+    routeUniqueColorVariable: '--map-route-unique-default',
   },
   dark: {
     layers: darkStyle.layers,
     routeColorVariable: '--map-route-dark',
     routeHoverColorVariable: '--map-route-hover-dark',
+    routeUniqueColorVariable: '--map-route-unique-dark',
   },
 } as const satisfies Record<MapTheme, unknown>;
 
@@ -29,3 +31,4 @@ export type MapDesign = { theme: MapTheme; routeWeight: number };
 
 export const defaultMapDesign: MapDesign = { theme: 'default', routeWeight: 2 };
 export const dialogRouteWeight = 3;
+export const dialogUniqueRouteWeight = 3;

@@ -30,6 +30,8 @@ The overview uses routes simplified with a 10-meter tolerance. Select an activit
 
 ### Activities and yearly statistics
 
+In the detail map, turn on **Unique sections** to highlight stretches in green that appear only in the selected activity. The comparison runs on demand and includes earlier, later and hidden activities. It compares both directions with a 25-meter GPS tolerance, so nearby parallel paths can count as the same route.
+
 Browse your activity list and see how many activities you recorded each year, how far you went, and how much time you spent. The yearly overview includes averages, your longest activities by distance and duration, and a chart of distance by month.
 
 Use **Hide activity** to leave an activity in your list while excluding it from the map and statistics. You can show it again or delete its local copy. Activities without a GPS track still appear in the list.
