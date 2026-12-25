@@ -14,9 +14,8 @@
         autocomplete="off"
         spellcheck="false"
         [formField]="settingsForm.garminApiKey"
-        [placeholder]="garminKeyStatus() === 'configured' ? ('settings.pasteANewApiKey' | transloco) : ('settings.pasteYourApiKey' | transloco)"
-        class="h-9 min-w-0 flex-1 rounded-xl border-border bg-card/50 backdrop-blur-sm px-3 shadow-none" />
-      <button hlmBtn type="submit" class="rounded-xl" [disabled]="settingsForm().submitting() || !settingsForm().valid()">
+        [placeholder]="garminKeyStatus() === 'configured' ? ('settings.pasteANewApiKey' | transloco) : ('settings.pasteYourApiKey' | transloco)" />
+      <button hlmBtn type="submit" [disabled]="settingsForm().submitting() || !settingsForm().valid()">
         {{ settingsForm().submitting() ? ('settings.saving' | transloco) : ('settings.save' | transloco) }}
       </button>
     </form>

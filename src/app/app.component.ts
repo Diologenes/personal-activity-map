@@ -1,11 +1,12 @@
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { isActive, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideMap, lucidePersonEllipse, lucideSettings } from '@ng-icons/lucide';
 import { HlmToaster } from '@spartan-ng/helm/sonner';
 import { AppStore } from './app.store';
 import { ImportScannerComponent } from './components/import-scanner/import-scanner.component';
+import { SettingsService } from './services/settings.service';
 
 @Component({
   selector: 'app-root',
@@ -46,12 +47,15 @@ import { ImportScannerComponent } from './components/import-scanner/import-scann
         <router-outlet />
       </main>
     </div>
-    <hlm-toaster theme="dark" />
+    <hlm-toaster [theme]="toasterTheme()" />
   `,
 })
 export class AppComponent {
   readonly #router = inject(Router);
+  readonly #settings = inject(SettingsService);
   protected readonly isImporting = inject(AppStore).isImporting;
+
+  protected readonly toasterTheme = computed(() => this.#settings.appTheme() === 'dark' ? 'dark' : 'light');
 
   protected readonly navigationLinks = [
     { path: '/', label: 'common.map', exact: true, icon: 'lucideMap' },

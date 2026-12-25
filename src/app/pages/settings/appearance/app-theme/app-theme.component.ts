@@ -13,8 +13,8 @@ import type { AppTheme } from '../../../../../shared/schemas/app-settings.schema
 export class AppThemeComponent {
   readonly #settingsService = inject(SettingsService);
   protected readonly appTheme = this.#settingsService.appTheme;
-  protected readonly lightLabel = translateSignal('settings.light');
-  protected readonly darkLabel = translateSignal('settings.dark');
+  protected readonly lightLabel = translateSignal('settings.appThemeLight');
+  protected readonly darkLabel = translateSignal('settings.appThemeDark');
   protected readonly themeLabel = computed(() => {
     const labels: Record<AppTheme, string> = { light: this.lightLabel(), dark: this.darkLabel() };
     return (theme: AppTheme) => labels[theme];

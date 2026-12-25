@@ -4,7 +4,7 @@ import { Component } from '@angular/core';
 @Component({
   selector: 'app-import-scanner',
   host: {
-    class: 'pointer-events-none absolute inset-x-0 top-0 h-[2px] overflow-hidden drop-shadow-[0_0_4px_var(--primary)] z-10',
+    class: 'pointer-events-none absolute inset-x-0 top-0 h-[4px] overflow-hidden drop-shadow-[0_0_4px_var(--primary)] z-10',
     role: 'progressbar',
     '[attr.aria-label]': 'label()',
   },

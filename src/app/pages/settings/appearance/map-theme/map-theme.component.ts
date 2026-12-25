@@ -13,8 +13,8 @@ import type { MapTheme } from '../../../../../shared/schemas/app-settings.schema
 export class MapThemeComponent {
   readonly #settingsService = inject(SettingsService);
   protected readonly mapTheme = this.#settingsService.mapTheme;
-  protected readonly defaultLabel = translateSignal('settings.defaultLight');
-  protected readonly darkLabel = translateSignal('settings.dark');
+  protected readonly defaultLabel = translateSignal('settings.mapThemeLight');
+  protected readonly darkLabel = translateSignal('settings.mapThemeDark');
   protected readonly themeLabel = computed(() => {
     const labels: Record<MapTheme, string> = { default: this.defaultLabel(), dark: this.darkLabel() };
     return (theme: MapTheme) => labels[theme];
