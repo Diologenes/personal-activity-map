@@ -4,7 +4,7 @@
     <h3 class="font-medium">{{ 'settings.storedUserData' | transloco }}</h3>
     <p class="mt-1 leading-relaxed text-muted-foreground">{{ 'settings.dataFolderDescription' | transloco }}</p>
   </div>
-  <button hlmBtn type="button" variant="ghost" class="shrink-0 rounded-xl bg-white/10 hover:bg-white/15" (click)="openLocalDataDirectory()">
+  <button hlmBtn type="button" variant="ghost" class="shrink-0 rounded-xl bg-muted/50 hover:bg-muted" (click)="openLocalDataDirectory()">
     <ng-icon name="lucideFolderOpen" />
     {{ 'settings.openDataFolder' | transloco }}
   </button>

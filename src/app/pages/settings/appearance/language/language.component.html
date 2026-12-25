@@ -1,9 +1,10 @@
 <label class="font-medium" for="app-language">{{ 'settings.appLanguage' | transloco }}</label>
 
 <hlm-select [value]="language()" [disabled]="saving()" (valueChange)="selectLanguage($event)" [itemToString]="languageLabel">
-  <hlm-select-trigger buttonId="app-language" class="w-full rounded-xl border-transparent bg-white/10 hover:bg-white/15 sm:w-48" size="sm"><hlm-select-value /></hlm-select-trigger>
+  <hlm-select-trigger buttonId="app-language" class="w-full sm:w-48" size="sm"><hlm-select-value /></hlm-select-trigger>
   <hlm-select-content *hlmSelectPortal>
     <hlm-select-item value="en">{{ 'languages.en' | transloco }}</hlm-select-item>
     <hlm-select-item value="de">{{ 'languages.de' | transloco }}</hlm-select-item>
+    <hlm-select-item value="fr">{{ 'languages.fr' | transloco }}</hlm-select-item>
   </hlm-select-content>
 </hlm-select>
