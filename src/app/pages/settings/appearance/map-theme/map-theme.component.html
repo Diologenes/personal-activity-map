@@ -1,0 +1,9 @@
+<label class="font-medium" for="map-theme">{{ 'settings.mapTheme' | transloco }}</label>
+
+<hlm-select [value]="mapTheme()" (valueChange)="saveTheme($event)" [itemToString]="themeLabel()">
+  <hlm-select-trigger buttonId="map-theme" class="w-full rounded-xl border-transparent bg-white/10 hover:bg-white/15 sm:w-48" size="sm"><hlm-select-value /></hlm-select-trigger>
+  <hlm-select-content *hlmSelectPortal>
+    <hlm-select-item value="default">{{ defaultLabel() }}</hlm-select-item>
+    <hlm-select-item value="dark">{{ darkLabel() }}</hlm-select-item>
+  </hlm-select-content>
+</hlm-select>

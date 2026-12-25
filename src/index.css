@@ -70,6 +70,7 @@
 }
 
 :root {
+  --page-max-width: 64rem;
   color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;

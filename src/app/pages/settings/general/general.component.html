@@ -1,44 +1,41 @@
 <app-component-section-header [title]="'settings.general' | transloco" />
 
-<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-10">
+  <section>
+    <label class="font-medium" for="garmin-api-key">{{ 'settings.garminConnectPersonalApiKey' | transloco }}</label>
+    <p
+      class="mt-2 leading-relaxed text-muted-foreground [&_a]:text-primary [&_a]:underline-offset-4 [&_a:hover]:underline"
+      [innerHTML]="'settings.createKey' | transloco"></p>
+    <form [formRoot]="settingsForm" class="mt-5 flex flex-col gap-3 sm:flex-row">
+      <input
+        hlmInput
+        id="garmin-api-key"
+        type="password"
+        autocomplete="off"
+        spellcheck="false"
+        [formField]="settingsForm.garminApiKey"
+        [placeholder]="garminKeyStatus() === 'configured' ? ('settings.pasteANewApiKey' | transloco) : ('settings.pasteYourApiKey' | transloco)"
+        class="h-9 min-w-0 flex-1 rounded-xl border-white/15 bg-white/5 px-3 shadow-none" />
+      <button hlmBtn type="submit" class="rounded-xl" [disabled]="settingsForm().submitting() || !settingsForm().valid()">
+        {{ settingsForm().submitting() ? ('settings.saving' | transloco) : ('settings.save' | transloco) }}
+      </button>
+    </form>
+  </section>
+
   @if (garminKeyStatus() === 'configured') {
-    <hlm-alert variant="success">
+    <hlm-alert variant="success" class="mb-5">
       <ng-icon name="lucideCircleCheck" />
-      <h4 hlmAlertTitle>{{ 'settings.apiKeySaved' | transloco }}</h4>
+      <h3 hlmAlertTitle>{{ 'settings.apiKeySaved' | transloco }}</h3>
       <div hlmAlertDescription>{{ 'settings.importReady' | transloco }}</div>
     </hlm-alert>
   } @else if (garminKeyStatus() === 'missing') {
-    <hlm-alert variant="destructive">
-      <ng-icon name="lucideCircleCheck" />
-      <h4 hlmAlertTitle>{{ 'settings.apiKeyMissing' | transloco }}</h4>
+    <hlm-alert variant="destructive" class="mb-5">
+      <ng-icon name="lucideCircleAlert" />
+      <h3 hlmAlertTitle>{{ 'settings.apiKeyMissing' | transloco }}</h3>
       <div hlmAlertDescription>
         <p [innerHTML]="'settings.keyInfo' | transloco"></p>
         <p [innerHTML]="'settings.keyInstructions' | transloco"></p>
       </div>
     </hlm-alert>
   }
-
-  <form hlmCard [formRoot]="settingsForm">
-    <div hlmCardHeader>
-      <label hlmCardTitle for="garmin-api-key">{{ 'settings.garminConnectPersonalApiKey' | transloco }}</label>
-      <p hlmCardDescription [innerHTML]="'settings.createKey' | transloco"></p>
-    </div>
-    <div hlmCardContent>
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <input
-          hlmInput
-          id="garmin-api-key"
-          type="password"
-          autocomplete="off"
-          spellcheck="false"
-          [formField]="settingsForm.garminApiKey"
-          [placeholder]="garminKeyStatus() === 'configured' ? ('settings.pasteANewApiKey' | transloco) : ('settings.pasteYourApiKey' | transloco)"
-          class="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 py-3 text-[13px] text-foreground shadow-inner transition-colors outline-none placeholder:text-subtle-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30" />
-        <button hlmBtn type="submit" size="lg" [disabled]="settingsForm().submitting() || !settingsForm().valid()">
-          <ng-icon name="lucideSave" />
-          {{ settingsForm().submitting() ? ('settings.saving' | transloco) : ('settings.save' | transloco) }}
-        </button>
-      </div>
-    </div>
-  </form>
 </div>

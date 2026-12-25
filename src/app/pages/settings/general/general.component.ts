@@ -1,17 +1,16 @@
 import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, validateStandardSchema } from '@angular/forms/signals';
+import { HlmAlert, HlmAlertTitle, HlmAlertDescription } from '@spartan-ng/helm/alert';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCard, HlmCardContent, HlmCardDescription, HlmCardHeader, HlmCardTitle } from '@spartan-ng/helm/card';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCircleCheck, lucideSave } from '@ng-icons/lucide';
+import { lucideCircleCheck, lucideCircleAlert } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { AppStore } from '../../../app.store';
 import { SectionHeaderComponent } from '../../../components/section-header/section-header.component';
 import { SettingsService } from '../../../services/settings.service';
 import { z } from 'zod';
-import { HlmAlert, HlmAlertDescription, HlmAlertTitle } from '@spartan-ng/helm/alert';
 
 const settingsFormSchema = z.object({
   garminApiKey: z.string().min(20),
@@ -19,24 +18,8 @@ const settingsFormSchema = z.object({
 
 @Component({
   selector: 'app-general',
-  imports: [
-    TranslocoPipe,
-    SectionHeaderComponent,
-    FormField,
-    FormRoot,
-    HlmButton,
-    HlmCard,
-    HlmCardContent,
-    HlmCardDescription,
-    HlmCardHeader,
-    HlmCardTitle,
-    HlmInput,
-    NgIcon,
-    HlmAlert,
-    HlmAlertTitle,
-    HlmAlertDescription,
-  ],
-  providers: [provideIcons({ lucideSave, lucideCircleCheck })],
+  imports: [TranslocoPipe, SectionHeaderComponent, FormField, FormRoot, HlmButton, HlmInput, NgIcon, HlmAlert, HlmAlertTitle, HlmAlertDescription],
+  providers: [provideIcons({ lucideCircleAlert, lucideCircleCheck })],
   templateUrl: './general.component.html',
 })
 export class GeneralComponent {

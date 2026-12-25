@@ -1,14 +1,13 @@
-import { SettingsService } from '../../../services/settings.service';
-import type { Language } from '../../../../shared/schemas/app-settings.schema';
+import { SettingsService } from '../../../../services/settings.service';
+import type { Language } from '../../../../../shared/schemas/app-settings.schema';
 import { toast } from '@spartan-ng/brain/sonner';
 import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { Component, inject, signal } from '@angular/core';
-import { HlmCardTitle } from '@spartan-ng/helm/card';
 import { HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue } from '@spartan-ng/helm/select';
 
 @Component({
   selector: 'app-language',
-  imports: [TranslocoPipe, HlmCardTitle, HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue],
+  imports: [TranslocoPipe, HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue],
   templateUrl: './language.component.html',
 })
 export class LanguageComponent {

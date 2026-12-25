@@ -1,18 +1,6 @@
 <app-component-section-header [title]="'settings.appearance' | transloco" />
 
-<section hlmCard>
-  <div hlmCardContent class="grid gap-6">
-    <div class="grid min-w-0 gap-3">
-      <label hlmCardTitle for="map-theme">{{ 'settings.mapTheme' | transloco }}</label>
-
-      <hlm-select [value]="mapTheme()" (valueChange)="saveTheme($event)" [itemToString]="themeLabel()">
-        <hlm-select-trigger buttonId="map-theme" class="w-full"><hlm-select-value /></hlm-select-trigger>
-        <hlm-select-content *hlmSelectPortal>
-          <hlm-select-item value="default">{{ defaultLabel() }}</hlm-select-item>
-          <hlm-select-item value="dark">{{ darkLabel() }}</hlm-select-item>
-        </hlm-select-content>
-      </hlm-select>
-    </div>
-    <app-language class="grid min-w-0 gap-3" />
-  </div>
+<section>
+  <app-language class="flex flex-col gap-2 pb-5 sm:flex-row sm:items-center sm:justify-between" />
+  <app-map-theme class="flex flex-col gap-2 pt-5 sm:flex-row sm:items-center sm:justify-between" />
 </section>

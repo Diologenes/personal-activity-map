@@ -1,14 +1,11 @@
 <app-component-section-header [title]="'settings.localFiles' | transloco" />
-
-<section hlmCard>
-  <div hlmCardHeader>
-    <h3 hlmCardTitle>{{ 'settings.storedUserData' | transloco }}</h3>
-    <p hlmCardDescription>{{ 'settings.dataFolderDescription' | transloco }}</p>
+<section class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
+  <div>
+    <h3 class="font-medium">{{ 'settings.storedUserData' | transloco }}</h3>
+    <p class="mt-1 leading-relaxed text-muted-foreground">{{ 'settings.dataFolderDescription' | transloco }}</p>
   </div>
-  <div hlmCardContent>
-    <button hlmBtn type="button" variant="outline" (click)="openLocalDataDirectory()">
-      <ng-icon name="lucideFolderOpen" />
-      {{ 'settings.openDataFolder' | transloco }}
-    </button>
-  </div>
+  <button hlmBtn type="button" variant="ghost" class="shrink-0 rounded-xl bg-white/10 hover:bg-white/15" (click)="openLocalDataDirectory()">
+    <ng-icon name="lucideFolderOpen" />
+    {{ 'settings.openDataFolder' | transloco }}
+  </button>
 </section>

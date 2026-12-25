@@ -88,6 +88,7 @@
   "common.importingActivities": "Importing activities",
   "settings.uniqueSectionsSaveFailed": "Could not save the Unique sections setting.",
   "settings.openSourceLicenses": "Open-source licenses",
+  "settings.description": "Manage your Garmin connection, appearance and local files.",
   "settings.general": "General",
   "settings.appearance": "Appearance",
   "settings.localFiles": "Local files",

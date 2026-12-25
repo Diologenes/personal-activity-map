@@ -88,6 +88,7 @@
   "common.importingActivities": "Aktivitäten werden importiert",
   "settings.uniqueSectionsSaveFailed": "Die Einstellung für „Einzigartige Abschnitte“ konnte nicht gespeichert werden.",
   "settings.openSourceLicenses": "Open-Source-Lizenzen",
+  "settings.description": "Verwalte deine Garmin-Verbindung, die Darstellung und lokale Dateien.",
   "settings.general": "Allgemein",
   "settings.appearance": "Darstellung",
   "settings.localFiles": "Lokale Dateien",

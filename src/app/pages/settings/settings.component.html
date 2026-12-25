@@ -1,27 +1,29 @@
-<section class="mx-auto flex flex-col gap-10">
-  <div>
-    <app-component-page-title [title]="'common.settings' | transloco" />
-    <div class="mt-6 grid gap-6 md:grid-cols-[16rem_minmax(0,1fr)] md:gap-8">
-      <nav [attr.aria-label]="'common.settings' | transloco" class="flex flex-col gap-1 md:border-r md:border-border md:pr-8">
-        @for (page of pages; track page.path) {
-          <a
-            [routerLink]="page.path"
-            routerLinkActive
-            ariaCurrentWhenActive="page"
-            class="rounded-lg px-4 py-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase no-underline transition-colors hover:bg-muted hover:text-foreground aria-[current=page]:bg-primary/15 aria-[current=page]:text-primary">
-            {{ page.label | transloco }}
-          </a>
-        }
-      </nav>
-      <div class="min-w-0">
-        <router-outlet />
-      </div>
+<section class="mx-auto w-full max-w-(--page-max-width) text-sm text-foreground">
+  <app-component-page-header>
+    <app-component-page-title [title]="'common.settings' | transloco" [description]="'settings.description' | transloco" />
+  </app-component-page-header>
+
+  <div class="flex flex-col gap-8 md:flex-row md:items-start">
+    <nav [attr.aria-label]="'common.settings' | transloco" class="flex flex-col gap-1 md:w-52 md:shrink-0 md:border-r md:border-white/10 md:pr-8">
+      @for (page of pages; track page.path) {
+        <a
+          [routerLink]="page.path"
+          routerLinkActive
+          ariaCurrentWhenActive="page"
+          class="rounded-xl px-3 py-2 font-medium text-muted-foreground no-underline transition-colors hover:bg-white/5 hover:text-foreground aria-[current=page]:bg-white/10 aria-[current=page]:text-foreground">
+          {{ page.label | transloco }}
+        </a>
+      }
+    </nav>
+
+    <div class="min-w-0 md:flex-1">
+      <router-outlet />
     </div>
   </div>
 
-  <footer class="text-center text-xs text-muted-foreground opacity-50">
-    {{ 'common.personalActivityMap' | transloco }} v{{ version }} ·
-    <button type="button" class="cursor-pointer underline underline-offset-2 hover:text-foreground" (click)="openLicenses()">
+  <footer class="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5 text-xs text-muted-foreground">
+    <span>{{ 'common.personalActivityMap' | transloco }} v{{ version }}</span>
+    <button type="button" class="cursor-pointer underline-offset-4 hover:text-foreground hover:underline" (click)="openLicenses()">
       {{ 'settings.openSourceLicenses' | transloco }}
     </button>
   </footer>
