@@ -20,23 +20,25 @@ Personal Activity Map brings your Garmin Connect activities and local FIT files 
 
 Show all your GPS routes at once, filter them by year, or pick a single activity. The map summarizes the distance and duration of the routes on screen. Choose **Default** or **Dark** under **Settings → Appearance**. Adjust **Line width** on the map to make dense routes easier to read.
 
-![Map showing GPS routes from all years in the default theme](documentation/images/map-1.png)
+![Map showing GPS routes from all years in the default theme](docs/images/map-1.png)
 
-![Dark map showing routes from all years, with a summary of their count, distance, and duration](documentation/images/map-2.png)
+![Dark map showing routes from all years, with a summary of their count, distance, and duration](docs/images/map-2.png)
 
 The overview uses routes simplified with a 10-meter tolerance. Select an activity to load the original GPS track and see its distance, duration, location, and date. When elevation data is available, hover over the elevation profile to see the corresponding position on the route.
 
-![Detail view](documentation/images/map-3.png)
+![Detail view](docs/images/map-3.png)
+
+In the detail map, turn on **Unique sections** to highlight stretches in pink that appear only in the selected activity. The comparison runs on demand and includes earlier, later and hidden activities. It compares both directions with a 25-meter GPS tolerance, so nearby parallel paths can count as the same route.
+
+![Activity detail with unique sections highlighted in pink](docs/images/map-4.png)
 
 ### Activities and yearly statistics
-
-In the detail map, turn on **Unique sections** to highlight stretches in green that appear only in the selected activity. The comparison runs on demand and includes earlier, later and hidden activities. It compares both directions with a 25-meter GPS tolerance, so nearby parallel paths can count as the same route.
 
 Browse your activity list and see how many activities you recorded each year, how far you went, and how much time you spent. The yearly overview includes averages, your longest activities by distance and duration, and a chart of distance by month.
 
 Use **Hide activity** to leave an activity in your list while excluding it from the map and statistics. You can show it again or delete its local copy. Activities without a GPS track still appear in the list.
 
-![Activities page showing yearly totals, averages, longest activities, a monthly distance chart, and the activity list](documentation/images/stats-1.png)
+![Activities page showing yearly totals, averages, longest activities, a monthly distance chart, and the activity list](docs/images/stats-1.png)
 
 ## Run the app
 
