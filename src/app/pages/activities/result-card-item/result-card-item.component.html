@@ -11,7 +11,10 @@
         <span>|</span>
         <span>{{ element.activityType | uppercase }}</span>
       </div>
-      <h2 hlmCardTitle class="flex gap-3 truncate"><span class="text-muted-foreground">#{{ index() }}</span><span>{{ element.activityName }}</span></h2>
+      <h2 hlmCardTitle class="flex gap-3 truncate">
+        <span class="text-muted-foreground">#{{ index() }}</span
+        ><a routerLink="/" [queryParams]="{ activity: element.id }" class="truncate underline-offset-4 hover:underline">{{ element.activityName }}</a>
+      </h2>
     </div>
     <div hlmCardAction class="flex items-center gap-2">
       <button hlmToggle variant="outline" size="sm" [disabled]="actionsDisabled()" [state]="element.hideActivity ? 'on' : 'off'" (stateChange)="setActivityHidden($event)">

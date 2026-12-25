@@ -30,7 +30,7 @@ import { SettingsService } from './services/settings.service';
               <a
                 [routerLink]="link.path"
                 routerLinkActive
-                [routerLinkActiveOptions]="{ exact: link.exact }"
+                [routerLinkActiveOptions]="{ paths: link.exact ? 'exact' : 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }"
                 ariaCurrentWhenActive="page"
                 class="flex min-h-10 items-center gap-2 border-b-3 border-transparent px-4 text-[12px] font-semibold tracking-wider text-muted-foreground uppercase no-underline hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current=page]:border-primary aria-[current=page]:text-primary max-[600px]:px-3">
                 <ng-icon [name]="link.icon" size="14" />
@@ -55,12 +55,12 @@ export class AppComponent {
   readonly #settings = inject(SettingsService);
   protected readonly isImporting = inject(AppStore).isImporting;
 
-  protected readonly toasterTheme = computed(() => this.#settings.appTheme() === 'dark' ? 'dark' : 'light');
+  protected readonly toasterTheme = computed(() => (this.#settings.appTheme() === 'dark' ? 'dark' : 'light'));
 
   protected readonly navigationLinks = [
     { path: '/', label: 'common.map', exact: true, icon: 'lucideMap' },
     { path: '/activities', label: 'common.activities', exact: true, icon: 'lucidePersonEllipse' },
     { path: '/settings', label: 'common.settings', exact: false, icon: 'lucideSettings' },
   ];
-  protected readonly isHomeActive = isActive('/', this.#router, { paths: 'exact' });
+  protected readonly isHomeActive = isActive('/', this.#router, { paths: 'exact', queryParams: 'ignored' });
 }

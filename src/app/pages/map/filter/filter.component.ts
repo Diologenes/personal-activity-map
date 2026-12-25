@@ -1,5 +1,6 @@
 import { TranslocoPipe, translate } from '@jsverse/transloco';
-import { Component, computed, effect, inject, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Router } from '@angular/router';
 import { HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue } from '@spartan-ng/helm/select';
 import { HlmSlider } from '@spartan-ng/helm/slider';
 import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
@@ -17,6 +18,7 @@ export class FilterComponent {
   readonly filteredActivitiesChange = output<readonly ActivityListItem[]>();
   protected readonly routeWeights: readonly number[] = [0.5, 1, 2, 3, 4, 6];
 
+  readonly #router = inject(Router);
   readonly #appStore = inject(AppStore);
   protected readonly loadingState = this.#appStore.activityStatus;
 
@@ -25,7 +27,7 @@ export class FilterComponent {
   readonly routeWeight = computed(() => this.routeWeights[this.routeWeightPosition()[0]]);
 
   protected readonly year = signal('');
-  protected readonly activityId = linkedSignal({ source: () => this.availableVisibleActivities(), computation: () => '' });
+  readonly activityId = input.required<string>();
   readonly #activityStart = new ActivityStartPipe();
 
   readonly #activityOptions = computed(() =>
@@ -55,11 +57,6 @@ export class FilterComponent {
     return year === '' ? activityOptions : activityOptions.filter((activity) => String(activity.year) === year);
   });
 
-  readonly selectedActivity = computed(() => {
-    const id = this.activityId();
-    return id ? this.availableVisibleActivities().find(({ value }) => value === id) : undefined;
-  });
-
   protected readonly activityPlaceholder = computed(() =>
     this.loadingState() === 'ready' && this.availableVisibleActivities().length === 0 ? translate('map.noActivities') : translate('map.selectActivity'),
   );
@@ -70,7 +67,9 @@ export class FilterComponent {
     effect(() => this.filteredActivitiesChange.emit(this.availableVisibleActivities().map(({ activity }) => activity)));
   }
 
-  selectActivity(activityId: number | null): void {
-    this.activityId.set(activityId === null ? '' : String(activityId));
+  protected openActivity(activity: string | null | undefined): void {
+    if (!activity) return;
+
+    void this.#router.navigate(['/'], { queryParams: { activity } });
   }
 }

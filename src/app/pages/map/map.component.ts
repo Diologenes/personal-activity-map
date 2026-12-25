@@ -1,5 +1,6 @@
 import { TranslocoPipe } from '@jsverse/transloco';
-import { afterRenderEffect, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, inject, input, signal, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { HlmDialog, HlmDialogContent, HlmDialogPortal } from '@spartan-ng/helm/dialog';
 import type { ActivityListItem } from '../../../shared/types/activity-list-item';
 import { AppStore } from '../../app.store';
@@ -28,6 +29,8 @@ import { SettingsService } from '../../services/settings.service';
   templateUrl: './map.component.html',
 })
 export class MapComponent {
+  readonly activityId = input<string | undefined>(undefined, { alias: 'activity' });
+  readonly #router = inject(Router);
   readonly #appStore = inject(AppStore);
   private readonly mapContainer = viewChild<ElementRef<HTMLDivElement>>('mapContainer');
   private readonly filter = viewChild.required(FilterComponent);
@@ -35,11 +38,24 @@ export class MapComponent {
   private readonly routeDetails = viewChild<ElementRef<HTMLDivElement>>('routeDetails');
   readonly #activityMap = signal<ActivityMap | null>(null);
 
+  protected readonly selectedActivity = computed(() => {
+    const id = this.activityId();
+    return id ? this.#appStore.activities().find((activity) => String(activity.id) === id) : undefined;
+  });
+
   protected readonly filteredActivities = signal<readonly ActivityListItem[]>([]);
   protected readonly activitiesWithRoutes = computed(() => this.filteredActivities().filter((activity) => activity.simplifiedRoute?.coordinates.length));
   protected readonly loadingState = this.#appStore.activityStatus;
   protected readonly mapReady = signal(false);
   protected readonly mapTheme = inject(SettingsService).mapTheme;
+
+  protected openActivity(activity: number): void {
+    void this.#router.navigate(['/'], { queryParams: { activity } });
+  }
+
+  protected closeActivity(): void {
+    if (this.activityId()) void this.#router.navigate(['/'], { replaceUrl: true });
+  }
 
   constructor() {
     afterRenderEffect((onCleanup) => {
@@ -49,7 +65,7 @@ export class MapComponent {
       const activityMap = new ActivityMap(
         container,
         () => this.mapReady.set(true),
-        (id) => this.filter().selectActivity(id),
+        (id) => this.openActivity(id),
       );
       this.#activityMap.set(activityMap);
 

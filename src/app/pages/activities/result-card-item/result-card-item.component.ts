@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { Component, inject, input } from '@angular/core';
 import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
@@ -16,6 +17,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 @Component({
   selector: 'app-activities-result-card-item',
   imports: [
+    RouterLink,
     TranslocoPipe,
     ActivityDistancePipe,
     ActivityDurationPipe,
