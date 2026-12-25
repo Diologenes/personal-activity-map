@@ -16,11 +16,10 @@
     </div>
 
     <div>
-      @let selection = selectedActivity();
       <label for="activity-id" class="mb-2 block text-sm font-medium text-foreground">{{ 'map.activity' | transloco }}</label>
-      <hlm-select [(value)]="activityId" [disabled]="!availableVisibleActivities().length" [itemToString]="activityLabel">
+      <hlm-select [value]="activityId()" (valueChange)="openActivity($event)" [disabled]="!availableVisibleActivities().length" [itemToString]="activityLabel">
         <hlm-select-trigger buttonId="activity-id" class="w-full">
-          <hlm-select-value class="block! min-w-0 truncate" [placeholder]="activityPlaceholder()" [attr.title]="selection?.label" />
+          <hlm-select-value class="block! min-w-0 truncate" [placeholder]="activityPlaceholder()" [attr.title]="activityLabel(activityId())" />
         </hlm-select-trigger>
         <hlm-select-content *hlmSelectPortal showScroll class="max-w-[calc(100vw-4.5rem)] min-w-[min(24rem,calc(100vw-4.5rem))]">
           @for (activity of availableVisibleActivities(); track activity.value) {
