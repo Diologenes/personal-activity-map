@@ -1,9 +1,13 @@
 import { z } from 'zod';
 
+export const LanguageSchema = z.enum(['en', 'de']);
+export type Language = z.infer<typeof LanguageSchema>;
+
 export const MapThemeSchema = z.enum(['default', 'dark']);
 export type MapTheme = z.infer<typeof MapThemeSchema>;
 
 export const AppSettingsSchema = z.looseObject({
+  language: LanguageSchema.catch('en'),
   showUniqueSections: z.boolean().default(false),
   mapTheme: MapThemeSchema.default('default'),
   garminApiKey: z.string().default(''),

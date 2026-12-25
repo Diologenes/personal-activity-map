@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, inject } from '@angular/core';
 import { HlmCard, HlmCardContent } from '@spartan-ng/helm/card';
 import { HlmCarousel, HlmCarouselContent, HlmCarouselItem, HlmCarouselNext, HlmCarouselPrevious } from '@spartan-ng/helm/carousel';
@@ -15,6 +16,7 @@ import { StatisticTypeTotalDurationComponent } from './statistic-type-total-dura
 @Component({
   selector: 'app-activity-statistics',
   imports: [
+    TranslocoPipe,
     HlmCard,
     HlmCardContent,
     HlmCarousel,

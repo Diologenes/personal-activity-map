@@ -1,3 +1,4 @@
+import { translate } from '@jsverse/transloco';
 import { inject, Injectable, signal } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import type { ActivityListItem, ActivityWithRouteJson } from '../../shared/types/activity-list-item';
@@ -6,9 +7,9 @@ import type { ActivityImportErrorCode, ActivityImportResult } from '../../shared
 import { AppStore } from '../app.store';
 
 const importErrorMessages: Record<ActivityImportErrorCode, string> = {
-  'missing-api-key': 'Add your Garmin API key in Settings before importing activities.',
-  'invalid-api-key': 'Your Garmin API key is invalid. Check or replace it in Settings.',
-  'import-failed': 'Could not import activities from Garmin. Please try again.',
+  'missing-api-key': 'activities.missingApiKey',
+  'invalid-api-key': 'activities.invalidApiKey',
+  'import-failed': 'activities.garminImportFailed',
 };
 
 const parseActivity = ({ simplifiedRoute, ...activity }: ActivityWithRouteJson): ActivityListItem => {
@@ -44,7 +45,7 @@ export class ActivityService {
       return route === null ? null : JSON.parse(route);
     } catch (error) {
       console.error(`Could not load route for activity ${id}.`, error);
-      toast.error('Could not load the original route.');
+      toast.error(translate('activities.originalRouteLoadFailed'));
       return null;
     }
   }
@@ -64,10 +65,10 @@ export class ActivityService {
       if (result.ok) {
         if (result.importedCount > 0) await this.#refreshActivitiesAfterImport();
         this.#appStore.recordCompletedActivityImport();
-        toast.success(result.importedCount === 0 ? 'No new Garmin activities.' : `Saved ${result.importedCount} new Garmin activities.`);
+        toast.success(result.importedCount === 0 ? translate('activities.noNewGarminActivities') : translate('activities.saved', { count: result.importedCount }));
       } else {
         if (result.code === 'missing-api-key') this.#appStore.setGarminKeyStatus('missing');
-        toast.error(importErrorMessages[result.code]);
+        toast.error(translate(importErrorMessages[result.code]));
       }
       return result.ok;
     } finally {
@@ -77,7 +78,7 @@ export class ActivityService {
   }
 
   async importFit(files: readonly File[]) {
-    if (this.#appStore.activityActionsDisabled()) throw new Error('Wait for the current activity operation to finish.');
+    if (this.#appStore.activityActionsDisabled()) throw new Error(translate('activities.operationInProgress'));
     this.#appStore.setActivityOperation('fit-import');
     try {
       const result = await window.desktopApi.activities.importFit(files, (status) => this.#importStatus.set(status));
@@ -85,7 +86,7 @@ export class ActivityService {
         await this.#refreshActivitiesAfterImport();
         this.#appStore.recordCompletedActivityImport();
       }
-      const summary = `Imported ${result.importedCount} · Skipped ${result.skippedCount} · Failed ${result.failures.length}`;
+      const summary = translate('activities.summary', { imported: result.importedCount, skipped: result.skippedCount, failed: result.failures.length });
       if (result.failures.length > 0) {
         toast.warning(summary, {
           description: result.failures.map(({ name, message }) => `${name} — ${message}`).join('\n'),
@@ -110,20 +111,20 @@ export class ActivityService {
       if (typeof target !== 'number') {
         await window.desktopApi.activities.deleteAll(target.deleteGarminDownloads);
         this.#appStore.setActivities([]);
-        toast.success('All activities deleted.');
+        toast.success(translate('activities.allActivitiesDeleted'));
       } else {
         await window.desktopApi.activities.delete(target);
         this.#appStore.removeActivity(target);
-        toast.success('Activity deleted.');
+        toast.success(translate('activities.activityDeleted'));
       }
       return true;
     } catch (error) {
       if (typeof target !== 'number') {
         await this.loadActivities();
-        toast.error('Could not complete deletion.');
+        toast.error(translate('activities.couldNotCompleteDeletion'));
         console.error(error);
       } else {
-        toast.error(error instanceof Error ? error.message : 'Could not delete activity.');
+        toast.error(error instanceof Error ? error.message : translate('activities.couldNotDeleteActivity'));
       }
       return false;
     } finally {
@@ -140,7 +141,7 @@ export class ActivityService {
       return true;
     } catch (error) {
       console.error('Could not update activity visibility.', error);
-      toast.error('Could not update activity visibility.');
+      toast.error(translate('activities.couldNotUpdateActivityVisibility'));
       return false;
     } finally {
       this.#appStore.setActivityOperation(null);
@@ -149,6 +150,6 @@ export class ActivityService {
 
   async #refreshActivitiesAfterImport() {
     await this.loadActivities();
-    if (this.#appStore.activityLoadFailed()) toast.error('Activities were saved, but the list could not be refreshed.');
+    if (this.#appStore.activityLoadFailed()) toast.error(translate('activities.refreshFailed'));
   }
 }

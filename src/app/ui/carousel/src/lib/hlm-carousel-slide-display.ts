@@ -1,3 +1,4 @@
+import { translate } from '@jsverse/transloco';
 import { Component, computed, inject, input } from '@angular/core';
 import type { ClassValue } from 'cn';
 import { HlmCarousel } from './hlm-carousel';
@@ -21,11 +22,11 @@ export class HlmCarouselSlideDisplay {
   public readonly slideClass = input<ClassValue>('text-muted-foreground text-sm');
 
   /** Screen reader only text for the slide display */
-  public readonly label = input<string>('Slide');
+  public readonly label = input<string>(translate('ui.slide'));
 
   protected readonly _labelContent = computed(() => {
     const currentSlide = this._currentSlide();
     const slideCount = this._carousel.slideCount();
-    return `${this.label()} ${currentSlide} of ${slideCount} is displayed`;
+    return translate('ui.slideDisplayed', { label: this.label(), currentSlide, slideCount });
   });
 }

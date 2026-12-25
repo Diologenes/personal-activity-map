@@ -1,11 +1,11 @@
 <hlm-dialog-header>
-  <h2 hlmDialogTitle>Import FIT activities</h2>
-  <p hlmDialogDescription>Files with the same content will be not be imported again and skipped.</p>
+  <h2 hlmDialogTitle>{{ 'activities.importFitActivities' | transloco }}</h2>
+  <p hlmDialogDescription>{{ 'activities.duplicateFiles' | transloco }}</p>
 </hlm-dialog-header>
 <form class="grid gap-5" [formRoot]="importForm">
   <div class="grid gap-2">
     <hlm-field>
-      <label for="manual-import-files" class="text-sm font-medium">Select .fit or .fit.gz files</label>
+      <label for="manual-import-files" class="text-sm font-medium">{{ 'activities.selectFitOrFitGz' | transloco }}</label>
       <input
         #fileInput
         id="manual-import-files"
@@ -19,10 +19,10 @@
   </div>
 
   <hlm-dialog-footer>
-    <button hlmBtn hlmDialogClose type="button" variant="outline" [disabled]="importForm().submitting()">Cancel</button>
+    <button hlmBtn hlmDialogClose type="button" variant="outline" [disabled]="importForm().submitting()">{{ 'common.cancel' | transloco }}</button>
     <button hlmBtn type="submit" [disabled]="importForm().invalid() || importForm().submitting()">
       <ng-icon name="lucideDownload" />
-      {{ importForm().submitting() ? 'Importing…' : 'Import' }}
+      {{ importForm().submitting() ? ('activities.importing' | transloco) : ('activities.import' | transloco) }}
     </button>
   </hlm-dialog-footer>
 </form>

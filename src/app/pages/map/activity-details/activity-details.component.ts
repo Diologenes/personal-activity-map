@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { afterRenderEffect, Component, computed, ElementRef, inject, input, resource, signal, viewChild } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleQuestionMark, lucideRoad } from '@ng-icons/lucide';
@@ -19,7 +20,7 @@ import { dialogRouteWeight, mapThemes, type MapTheme } from '../themes/map-theme
 @Component({
   selector: 'app-activity-details',
   providers: [provideIcons({ lucideCircleQuestionMark, lucideRoad })],
-  imports: [NgIcon, ActivitySummaryComponent, ElevationProfileComponent, StatusBoxComponent, HlmToggle, HlmTooltip, HlmDialogTitle],
+  imports: [TranslocoPipe, NgIcon, ActivitySummaryComponent, ElevationProfileComponent, StatusBoxComponent, HlmToggle, HlmTooltip, HlmDialogTitle],
   host: { class: 'relative isolate flex min-h-0 min-w-0 flex-col overflow-hidden' },
   templateUrl: './activity-details.component.html',
 })

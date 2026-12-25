@@ -15,6 +15,7 @@ export const desktopApi: DesktopApi = {
   settings: {
     list: () => ipcRenderer.invoke('settings:list'),
     saveUniqueSections: (enabled) => ipcRenderer.invoke('settings:save-unique-sections', enabled),
+    saveLanguage: (language) => ipcRenderer.invoke('settings:save-language', language),
     saveMapTheme: (theme) => ipcRenderer.invoke('settings:save-map-theme', theme),
     saveGarminApiKey: (apiKey: string) => ipcRenderer.invoke('settings:save-garmin-api-key', apiKey),
     openLicenses: () => ipcRenderer.invoke('settings:open-licenses'),

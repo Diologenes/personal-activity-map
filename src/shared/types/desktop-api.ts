@@ -1,4 +1,4 @@
-import type { MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
+import type { Language, MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
 import type { ActivityWithRouteJson } from './activity-list-item';
 
 export type ActivityImportErrorCode = 'missing-api-key' | 'invalid-api-key' | 'import-failed';
@@ -11,8 +11,9 @@ export type ManualImportResult = {
 
 export type DesktopApi = {
   settings: {
-    list: () => Promise<{ hasGarminApiKey: boolean; mapTheme: MapTheme; showUniqueSections: boolean; remoteConfig: RemoteConfig }>;
+    list: () => Promise<{ hasGarminApiKey: boolean; language: Language; mapTheme: MapTheme; showUniqueSections: boolean; remoteConfig: RemoteConfig }>;
     saveUniqueSections: (enabled: boolean) => Promise<void>;
+    saveLanguage: (language: Language) => Promise<void>;
     saveMapTheme: (theme: MapTheme) => Promise<void>;
     saveGarminApiKey: (apiKey: string) => Promise<{ ok: true } | { ok: false; message: string }>;
     openLicenses: () => Promise<void>;

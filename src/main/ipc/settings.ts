@@ -1,17 +1,19 @@
 import { ipcMain, shell } from 'electron';
 import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
-import { MapThemeSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
+import { LanguageSchema, MapThemeSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
 import { getSettings, updateSettings } from '../settings/settings.repository';
 import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
   ipcMain.handle('settings:list', async () => {
-    const { garminApiKey, mapTheme, showUniqueSections } = await getSettings();
-    return { hasGarminApiKey: Boolean(garminApiKey.trim()), mapTheme, showUniqueSections, remoteConfig };
+    const { garminApiKey, language, mapTheme, showUniqueSections } = await getSettings();
+    return { hasGarminApiKey: Boolean(garminApiKey.trim()), language, mapTheme, showUniqueSections, remoteConfig };
   });
 
   ipcMain.handle('settings:save-unique-sections', (_event, enabled: unknown) => updateSettings({ showUniqueSections: z.boolean().parse(enabled) }));
+
+  ipcMain.handle('settings:save-language', (_event, language: unknown) => updateSettings({ language: LanguageSchema.parse(language) }));
 
   ipcMain.handle('settings:save-map-theme', (_event, theme: unknown) => updateSettings({ mapTheme: MapThemeSchema.parse(theme) }));
 

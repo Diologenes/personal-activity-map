@@ -1,3 +1,4 @@
+import { translateSignal } from '@jsverse/transloco';
 import { Directive, inject } from '@angular/core';
 import { classes } from '@spartan-ng/helm/utils';
 import { HlmCarousel } from './hlm-carousel';
@@ -8,10 +9,11 @@ import { HlmCarousel } from './hlm-carousel';
   host: {
     'data-slot': 'carousel-item',
     role: 'group',
-    'aria-roledescription': 'slide',
+    '[attr.aria-roledescription]': 'roleDescription()',
   },
 })
 export class HlmCarouselItem {
+  protected readonly roleDescription = translateSignal('ui.slideRole');
   private readonly _orientation = inject(HlmCarousel).orientation;
 
   constructor() {

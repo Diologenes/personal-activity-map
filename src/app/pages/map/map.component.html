@@ -7,7 +7,7 @@
   [class.invisible]="loading"
   class="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(18rem,1fr)_auto] sm:min-h-96 sm:grid-rows-[minmax(0,1fr)_auto] sm:[--map-sidebar-width:16rem] lg:[--map-sidebar-width:calc(18rem+20px)]">
   @if (loading) {
-    <app-component-status-box class="visible absolute inset-0 content-center" icon="spinner" title="Loading map" />
+    <app-component-status-box class="visible absolute inset-0 content-center" icon="spinner" [title]="'map.loadingMap' | transloco" />
   }
 
   <div
@@ -21,9 +21,9 @@
     @if (hasActivities) {
       <div #mapContainer class="activity-map absolute inset-0 z-0"></div>
     } @else if (state === 'error') {
-      <app-component-status-box icon="lucidePersonEllipse" title="Could not load activities" />
+      <app-component-status-box icon="lucidePersonEllipse" [title]="'map.couldNotLoadActivities' | transloco" />
     } @else if (state === 'ready') {
-      <app-component-status-box icon="lucidePersonEllipse" title="No activities found" description="Import your activities first" />
+      <app-component-status-box icon="lucidePersonEllipse" [title]="'common.noActivitiesFound' | transloco" [description]="'common.importYourActivitiesFirst' | transloco" />
     }
   </div>
 
@@ -45,7 +45,7 @@
   <hlm-dialog-content
     *hlmDialogPortal
     class="h-[90dvh] w-[95vw] max-w-[2000px] overflow-hidden p-0 shadow-[0_0px_50px_rgba(0,0,0,0.3)] sm:max-w-[2000px]"
-    closeLabel="Close activity details">
+    [closeLabel]="'map.closeActivityDetails' | transloco">
     @if (selection) {
       <app-activity-details [activity]="selection.activity" [theme]="mapTheme()" />
     }

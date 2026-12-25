@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, input } from '@angular/core';
 import { mean } from 'd3-array';
 import type { ActivitySummary } from '../../../../../shared/types/activity-list-item';
@@ -6,9 +7,9 @@ import { StatisticCardComponent } from '../statistic-card/statistic-card.compone
 
 @Component({
   selector: 'app-statistic-type-average-distance',
-  imports: [ActivityDistancePipe, StatisticCardComponent],
+  imports: [TranslocoPipe, ActivityDistancePipe, StatisticCardComponent],
   host: { class: 'block min-w-0' },
-  template: '<app-statistic-card label="Avg. distance" [value]="averageDistance() | activityDistance" />',
+  template: `<app-statistic-card [label]="'activities.avgDistance' | transloco" [value]="averageDistance() | activityDistance" />`,
 })
 export class StatisticTypeAverageDistanceComponent {
   readonly activities = input.required<readonly ActivitySummary[]>();

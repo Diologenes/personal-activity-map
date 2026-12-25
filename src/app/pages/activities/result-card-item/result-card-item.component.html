@@ -11,15 +11,12 @@
         <span>|</span>
         <span>{{ element.activityType | uppercase }}</span>
       </div>
-      <h2 hlmCardTitle class="flex gap-3 truncate">
-        <span class="text-muted-foreground">#{{ index() }}</span
-        ><span>{{ element.activityName }}</span>
-      </h2>
+      <h2 hlmCardTitle class="flex gap-3 truncate"><span class="text-muted-foreground">#{{ index() }}</span><span>{{ element.activityName }}</span></h2>
     </div>
     <div hlmCardAction class="flex items-center gap-2">
       <button hlmToggle variant="outline" size="sm" [disabled]="actionsDisabled()" [state]="element.hideActivity ? 'on' : 'off'" (stateChange)="setActivityHidden($event)">
         <ng-icon [name]="!element.hideActivity ? 'lucideEye' : 'lucideEyeOff'" />
-        {{ !element.hideActivity ? 'Hide activity' : 'Activity is hidden' }}
+        {{ !element.hideActivity ? ('activities.hideActivity' | transloco) : ('activities.activityIsHidden' | transloco) }}
       </button>
       <button hlmBtn size="icon-sm" variant="outline" [disabled]="actionsDisabled()" (click)="deleteActivity()">
         <ng-icon name="lucideTrash" />
@@ -41,13 +38,13 @@
       <dd class="font-semibold text-foreground">
         @switch (element.importSource) {
           @case ('garmin') {
-            Garmin
+            {{ 'activities.garmin' | transloco }}
           }
           @case ('fit-import') {
-            FIT
+            {{ 'activities.fit' | transloco }}
           }
           @default {
-            Unknown
+            {{ 'activities.unknown' | transloco }}
           }
         }
       </dd>

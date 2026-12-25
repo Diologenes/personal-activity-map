@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, inject } from '@angular/core';
 import { AppStore } from '../../app.store';
 import { PageTitleComponent } from '../../components/page-title/page-title.component';
@@ -9,7 +10,7 @@ import { StatusBoxComponent } from '../../components/status-box/status-box.compo
 
 @Component({
   selector: 'app-activities',
-  imports: [ActivityActionsComponent, ActivityStatisticsComponent, LoadingStatusComponent, PageTitleComponent, ResultCardListComponent, StatusBoxComponent],
+  imports: [TranslocoPipe, ActivityActionsComponent, ActivityStatisticsComponent, LoadingStatusComponent, PageTitleComponent, ResultCardListComponent, StatusBoxComponent],
   templateUrl: './activities.component.html',
 })
 export class ActivitiesComponent {

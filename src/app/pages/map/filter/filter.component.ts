@@ -1,3 +1,4 @@
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { Component, computed, effect, inject, linkedSignal, output, signal } from '@angular/core';
 import { HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue } from '@spartan-ng/helm/select';
 import { HlmSlider } from '@spartan-ng/helm/slider';
@@ -8,7 +9,7 @@ import { defaultMapDesign } from '../themes/map-themes';
 
 @Component({
   selector: 'app-filter',
-  imports: [HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue, HlmSlider],
+  imports: [TranslocoPipe, HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue, HlmSlider],
   host: { class: 'border-border bg-background/95 flex shrink-0 flex-col rounded-3xl border p-5 shadow-lg backdrop-blur-md' },
   templateUrl: './filter.component.html',
 })
@@ -60,9 +61,9 @@ export class FilterComponent {
   });
 
   protected readonly activityPlaceholder = computed(() =>
-    this.loadingState() === 'ready' && this.availableVisibleActivities().length === 0 ? 'No activities' : 'Select activity',
+    this.loadingState() === 'ready' && this.availableVisibleActivities().length === 0 ? translate('map.noActivities') : translate('map.selectActivity'),
   );
-  protected readonly yearLabel = (year: string) => year || 'All';
+  protected readonly yearLabel = (year: string) => year || translate('map.all');
   protected readonly activityLabel = (activityId: string) => this.availableVisibleActivities().find(({ value }) => value === activityId)?.label ?? this.activityPlaceholder();
 
   constructor() {

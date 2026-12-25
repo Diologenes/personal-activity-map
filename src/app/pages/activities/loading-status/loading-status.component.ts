@@ -1,3 +1,4 @@
+import { translate } from '@jsverse/transloco';
 import { Component, computed, inject, input } from '@angular/core';
 import { StatusBoxComponent } from '../../../components/status-box/status-box.component';
 import { ActivityService } from '../../../services/activity.service';
@@ -16,13 +17,13 @@ export class LoadingStatusComponent {
   readonly title = computed(() => {
     switch (this.state()) {
       case 'loading':
-        return 'Loading activities';
+        return translate('activities.loadingActivities');
       case 'importing':
-        return 'Importing activities';
+        return translate('common.importingActivities');
       case 'deleting':
-        return 'Deleting activity';
+        return translate('activities.deletingActivity');
     }
   });
 
-  readonly description = computed(() => (this.state() === 'importing' ? 'This may take a few minutes if you have a lot of activities.' : undefined));
+  readonly description = computed(() => (this.state() === 'importing' ? translate('activities.importDurationHint') : undefined));
 }

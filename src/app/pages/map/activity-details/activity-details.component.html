@@ -1,8 +1,8 @@
-<h2 hlmDialogTitle class="sr-only">{{ activity().activityName || 'Activity details' }}</h2>
+<h2 hlmDialogTitle class="sr-only">{{ activity().activityName || ('map.activityDetails' | transloco) }}</h2>
 
 <div class="relative min-h-0 flex-1">
   @if (route.isLoading()) {
-    <app-component-status-box class="absolute inset-0 content-center" icon="spinner" title="Loading route" />
+    <app-component-status-box class="absolute inset-0 content-center" icon="spinner" [title]="'map.loadingRoute' | transloco" />
   } @else if (geometry()) {
     <div #mapContainer class="activity-map absolute inset-0"></div>
 
@@ -15,22 +15,19 @@
       [state]="settings.showUniqueSections() ? 'on' : 'off'"
       (stateChange)="settings.saveUniqueSections($event === 'on')">
       <ng-icon name="lucideRoad" [style.color]="settings.showUniqueSections() ? uniqueColor() : 'var(--muted-foreground)'" />
-        @if (sections.hasValue() && sections.value().percentage !== null) {
-            <span class="font-semibold tabular-nums">{{ sections.value().percentage }}%</span>
-        }
-        Unique sections
-      <span
-        class="inline-flex cursor-help text-muted-foreground hover:text-foreground"
-        hlmTooltip="Shows parts of this route that don’t appear in any other activity."
-        position="top">
+      @if (sections.hasValue() && sections.value().percentage !== null) {
+        <span class="font-semibold tabular-nums">{{ sections.value().percentage }}%</span>
+      }
+      {{ 'map.uniqueSections' | transloco }}
+      <span class="inline-flex cursor-help text-muted-foreground hover:text-foreground" [hlmTooltip]="'map.uniqueSectionsTooltip' | transloco" position="top">
         <ng-icon name="lucideCircleQuestionMark" />
       </span>
     </button>
     @if (sections.error()) {
-      <p role="alert" class="absolute bottom-16 left-3 rounded-lg bg-background px-3 py-2 text-sm shadow-md">Comparison failed</p>
+      <p role="alert" class="absolute bottom-16 left-3 rounded-lg bg-background px-3 py-2 text-sm shadow-md">{{ 'map.comparisonFailed' | transloco }}</p>
     }
   } @else {
-    <app-component-status-box class="absolute inset-0 content-center" icon="lucidePersonEllipse" title="No route available" />
+    <app-component-status-box class="absolute inset-0 content-center" icon="lucidePersonEllipse" [title]="'map.noRouteAvailable' | transloco" />
   }
 </div>
 

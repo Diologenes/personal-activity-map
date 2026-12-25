@@ -1,14 +1,14 @@
-<app-component-section-header title="Local files" />
+<app-component-section-header [title]="'settings.localFiles' | transloco" />
 
 <section hlmCard>
   <div hlmCardHeader>
-    <h3 hlmCardTitle>Stored user data</h3>
-    <p hlmCardDescription>This folder contains your imported activities, Garmin downloads, and app settings.</p>
+    <h3 hlmCardTitle>{{ 'settings.storedUserData' | transloco }}</h3>
+    <p hlmCardDescription>{{ 'settings.dataFolderDescription' | transloco }}</p>
   </div>
   <div hlmCardContent>
     <button hlmBtn type="button" variant="outline" (click)="openLocalDataDirectory()">
       <ng-icon name="lucideFolderOpen" />
-      Open data folder
+      {{ 'settings.openDataFolder' | transloco }}
     </button>
   </div>
 </section>

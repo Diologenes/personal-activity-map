@@ -1,0 +1,9 @@
+<label hlmCardTitle for="app-language">{{ 'settings.appLanguage' | transloco }}</label>
+
+<hlm-select [value]="language()" [disabled]="saving()" (valueChange)="selectLanguage($event)" [itemToString]="languageLabel">
+  <hlm-select-trigger buttonId="app-language" class="w-full"><hlm-select-value /></hlm-select-trigger>
+  <hlm-select-content *hlmSelectPortal>
+    <hlm-select-item value="en">{{ 'languages.en' | transloco }}</hlm-select-item>
+    <hlm-select-item value="de">{{ 'languages.de' | transloco }}</hlm-select-item>
+  </hlm-select-content>
+</hlm-select>

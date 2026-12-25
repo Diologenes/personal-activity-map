@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { afterRenderEffect, Component, computed, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { HlmDialog, HlmDialogContent, HlmDialogPortal } from '@spartan-ng/helm/dialog';
 import type { ActivityListItem } from '../../../shared/types/activity-list-item';
@@ -12,7 +13,17 @@ import { SettingsService } from '../../services/settings.service';
 
 @Component({
   selector: 'app-map',
-  imports: [FilterComponent, ActivitiesSummaryComponent, ActivitySummaryComponent, StatusBoxComponent, HlmDialog, HlmDialogContent, HlmDialogPortal, ActivityDetailsComponent],
+  imports: [
+    TranslocoPipe,
+    FilterComponent,
+    ActivitiesSummaryComponent,
+    ActivitySummaryComponent,
+    StatusBoxComponent,
+    HlmDialog,
+    HlmDialogContent,
+    HlmDialogPortal,
+    ActivityDetailsComponent,
+  ],
   host: { class: 'isolate flex flex-1 flex-col' },
   templateUrl: './map.component.html',
 })

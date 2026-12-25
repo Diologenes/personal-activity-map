@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { HlmNumberedPagination } from '@spartan-ng/helm/pagination';
 import { AppStore } from '../../../app.store';
@@ -5,7 +6,7 @@ import { ResultCardItemComponent } from '../result-card-item/result-card-item.co
 
 @Component({
   selector: 'app-activities-result-card-list',
-  imports: [HlmNumberedPagination, ResultCardItemComponent],
+  imports: [TranslocoPipe, HlmNumberedPagination, ResultCardItemComponent],
   templateUrl: './result-card-list.component.html',
 })
 export class ResultCardListComponent {

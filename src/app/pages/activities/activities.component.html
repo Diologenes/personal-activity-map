@@ -1,18 +1,18 @@
 @let activityCount = activities().length;
 @let hasActivities = activityCount > 0;
 @let visibleActivityCount = visibleActivities().length;
-@let activityCountLabel = `${activityCount} ${activityCount === 1 ? 'imported activity' : 'imported activities'}`;
+@let activityCountLabel = (activityCount === 1 ? 'activities.importedOne' : 'activities.importedMany') | transloco: { count: activityCount };
 
 <section class="flex flex-col gap-12">
   <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
-    <app-component-page-title title="Activities" [description]="loadingState() ? 'Waiting ...' : activityCountLabel" />
+    <app-component-page-title [title]="'common.activities' | transloco" [description]="loadingState() ? ('activities.waiting' | transloco) : activityCountLabel" />
     <app-activity-actions />
   </div>
 
   @if (loadingState(); as state) {
     <app-activity-loading-status [state]="state" />
   } @else if (activityStatus() === 'ready' && !hasActivities) {
-    <app-component-status-box icon="lucidePersonEllipse" title="No activities found" description="Import your activities first" />
+    <app-component-status-box icon="lucidePersonEllipse" [title]="'common.noActivitiesFound' | transloco" [description]="'common.importYourActivitiesFirst' | transloco" />
   }
 
   <section class="flex flex-col gap-12" [hidden]="!!loadingState() || !hasActivities">

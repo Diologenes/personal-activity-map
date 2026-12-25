@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideArrowLeft } from '@ng-icons/lucide';
@@ -8,7 +9,7 @@ import { HlmCarousel } from './hlm-carousel';
 @Component({
   selector: 'button[hlm-carousel-previous], button[hlmCarouselPrevious]',
   exportAs: 'hlmCarouselPrevious',
-  imports: [NgIcon],
+  imports: [TranslocoPipe, NgIcon],
   providers: [provideIcons({ lucideArrowLeft }), provideBrnButtonConfig({ variant: 'outline', size: 'icon-sm' })],
   hostDirectives: [{ directive: HlmButton, inputs: ['variant', 'size'] }],
   host: {
@@ -18,7 +19,7 @@ import { HlmCarousel } from './hlm-carousel';
   },
   template: `
     <ng-icon name="lucideArrowLeft" class="rtl:rotate-180" />
-    <span class="sr-only">Previous slide</span>
+    <span class="sr-only">{{ 'ui.previousSlide' | transloco }}</span>
   `,
 })
 export class HlmCarouselPrevious {

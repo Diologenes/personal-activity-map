@@ -1,10 +1,10 @@
 @if (profile(); as chart) {
-  <section aria-label="Elevation profile" class="grid grid-cols-1">
+  <section [attr.aria-label]="'map.elevationProfile' | transloco" class="grid grid-cols-1">
     <figure class="grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] gap-x-3 gap-y-1 pt-1.5">
       <div aria-hidden="true" class="-my-1.5 flex flex-col justify-between text-right text-xs leading-3 text-subtle-foreground tabular-nums">
-        <span>{{ chart.top | number }} m</span>
-        <span>{{ (chart.top + chart.bottom) / 2 | number }} m</span>
-        <span>{{ chart.bottom | number }} m</span>
+        <span>{{ 'units.meters' | transloco: { value: (chart.top | number) } }}</span>
+        <span>{{ 'units.meters' | transloco: { value: ((chart.top + chart.bottom) / 2 | number) } }}</span>
+        <span>{{ 'units.meters' | transloco: { value: (chart.bottom | number) } }}</span>
       </div>
       <div class="relative min-w-0">
         <div aria-hidden="true" class="absolute inset-0 flex flex-col justify-between">
@@ -17,7 +17,7 @@
           class="absolute inset-0 block h-full w-full cursor-crosshair text-primary"
           role="img"
           [attr.aria-label]="
-            'Elevation from ' + (chart.min | number: '1.0-0') + ' to ' + (chart.max | number: '1.0-0') + ' meters over ' + (chart.distance / 1000 | number: '1.0-2') + ' kilometers'
+            'map.profileDescription' | transloco: { min: (chart.min | number: '1.0-0'), max: (chart.max | number: '1.0-0'), distance: (chart.distance / 1000 | number: '1.0-2') }
           "
           (pointermove)="trackPointer($event, chartCanvas)"
           (pointerleave)="hoveredPoint.set(null)"
@@ -31,9 +31,9 @@
         }
       </div>
       <div aria-hidden="true" class="col-start-2 grid grid-cols-3 text-xs text-subtle-foreground tabular-nums">
-        <span>0 km</span>
-        <span class="hidden text-center sm:block">{{ chart.distance / 2000 | number: '1.0-2' }} km</span>
-        <span class="col-start-3 text-right">{{ chart.distance / 1000 | number: '1.0-2' }} km</span>
+        <span>{{ 'units.km' | transloco: { value: 0 } }}</span>
+        <span class="hidden text-center sm:block">{{ 'units.km' | transloco: { value: (chart.distance / 2000 | number: '1.0-2') } }}</span>
+        <span class="col-start-3 text-right">{{ 'units.km' | transloco: { value: (chart.distance / 1000 | number: '1.0-2') } }}</span>
       </div>
     </figure>
   </section>

@@ -1,3 +1,4 @@
+import { translate } from '@jsverse/transloco';
 import type { FeatureCollection, MultiLineString } from 'geojson';
 import {
   LngLatBounds,
@@ -249,7 +250,7 @@ export class ActivityDetailMap extends RouteMap {
 
     const { position, elapsedTime, elevation, distance } = point;
     const tooltip = this.#profileMarker.getElement();
-    tooltip.textContent = `${formatElapsedTime(elapsedTime)} · ${Math.round(elevation)} m · ${activityDistance.transform(distance)}`;
+    tooltip.textContent = `${formatElapsedTime(elapsedTime)} · ${translate('units.meters', { value: Math.round(elevation) })} · ${activityDistance.transform(distance)}`;
     this.#profileMarker.setLngLat(position);
     if (!tooltip.isConnected) this.#profileMarker.addTo(this.map);
   }

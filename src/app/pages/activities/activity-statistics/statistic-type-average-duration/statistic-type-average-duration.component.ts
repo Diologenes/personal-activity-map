@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, input } from '@angular/core';
 import { mean } from 'd3-array';
 import type { ActivitySummary } from '../../../../../shared/types/activity-list-item';
@@ -6,9 +7,9 @@ import { StatisticCardComponent } from '../statistic-card/statistic-card.compone
 
 @Component({
   selector: 'app-statistic-type-average-duration',
-  imports: [ActivityDurationPipe, StatisticCardComponent],
+  imports: [TranslocoPipe, ActivityDurationPipe, StatisticCardComponent],
   host: { class: 'block min-w-0' },
-  template: '<app-statistic-card label="Avg. duration" [value]="averageDuration() | activityDuration" />',
+  template: `<app-statistic-card [label]="'activities.avgDuration' | transloco" [value]="averageDuration() | activityDuration" />`,
 })
 export class StatisticTypeAverageDurationComponent {
   readonly activities = input.required<readonly ActivitySummary[]>();

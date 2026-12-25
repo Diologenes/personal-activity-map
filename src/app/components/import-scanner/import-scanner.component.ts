@@ -1,3 +1,4 @@
+import { translateSignal } from '@jsverse/transloco';
 import { Component } from '@angular/core';
 
 @Component({
@@ -5,7 +6,7 @@ import { Component } from '@angular/core';
   host: {
     class: 'pointer-events-none absolute inset-x-0 top-0 h-[2px] overflow-hidden drop-shadow-[0_0_4px_var(--primary)] z-10',
     role: 'progressbar',
-    'aria-label': 'Importing activities',
+    '[attr.aria-label]': 'label()',
   },
   template: `
     <div class="relative h-full">
@@ -18,4 +19,6 @@ import { Component } from '@angular/core';
   `,
   styleUrl: './import-scanner.component.css',
 })
-export class ImportScannerComponent {}
+export class ImportScannerComponent {
+  protected readonly label = translateSignal('common.importingActivities');
+}

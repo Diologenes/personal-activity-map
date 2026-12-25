@@ -1,3 +1,4 @@
+import { translate } from '@jsverse/transloco';
 import { Pipe, type PipeTransform } from '@angular/core';
 
 @Pipe({ name: 'activityDuration' })
@@ -9,6 +10,6 @@ export class ActivityDurationPipe implements PipeTransform {
     const hours = Math.floor(totalMinutes / 60);
     const minutes = totalMinutes % 60;
 
-    return hours > 0 ? `${hours} h ${minutes} min` : `${minutes} min`;
+    return hours > 0 ? translate('units.duration', { hours, minutes }) : translate('units.minutes', { minutes });
   }
 }

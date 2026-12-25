@@ -1,3 +1,4 @@
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { Component, inject, signal } from '@angular/core';
 import { form, FormField, FormRoot, validateStandardSchema } from '@angular/forms/signals';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -19,6 +20,7 @@ const settingsFormSchema = z.object({
 @Component({
   selector: 'app-general',
   imports: [
+    TranslocoPipe,
     SectionHeaderComponent,
     FormField,
     FormRoot,
@@ -58,9 +60,9 @@ export class GeneralComponent {
               return;
             }
             this.settingsForm().reset({ garminApiKey: '' });
-            toast.success('Settings saved. You can now go to activities to import/update your Garmin activities.');
+            toast.success(translate('settings.settingsSaved'));
           } catch (error) {
-            toast.error('Could not save settings.');
+            toast.error(translate('settings.couldNotSaveSettings'));
             console.error(error);
           }
         },

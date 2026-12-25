@@ -1,3 +1,4 @@
+import { translate } from '@jsverse/transloco';
 import { Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideLoader2 } from '@ng-icons/lucide';
@@ -13,9 +14,7 @@ import { classes } from '@spartan-ng/helm/utils';
     role: 'status',
     '[attr.aria-label]': 'ariaLabel()',
   },
-  template: `
-    <ng-icon [name]="icon()" />
-  `,
+  template: ` <ng-icon [name]="icon()" /> `,
 })
 export class HlmSpinner {
   /**
@@ -25,7 +24,7 @@ export class HlmSpinner {
   public readonly icon = input<string>('lucideLoader2');
 
   /** Aria label for the spinner for accessibility. */
-  public readonly ariaLabel = input<string>('Loading', { alias: 'aria-label' });
+  public readonly ariaLabel = input<string>(translate('ui.loading'), { alias: 'aria-label' });
 
   constructor() {
     classes(() => 'inline-flex text-[length:--spacing(4)] motion-safe:animate-spin');

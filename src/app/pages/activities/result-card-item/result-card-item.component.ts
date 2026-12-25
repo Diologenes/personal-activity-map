@@ -1,3 +1,4 @@
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { Component, inject, input } from '@angular/core';
 import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
 import { ActivityDurationPipe } from '../../../pipes/activity-duration.pipe';
@@ -15,6 +16,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 @Component({
   selector: 'app-activities-result-card-item',
   imports: [
+    TranslocoPipe,
     ActivityDistancePipe,
     ActivityDurationPipe,
     ActivityStartPipe,
@@ -49,6 +51,6 @@ export class ResultCardItemComponent {
     if (hidden === hideActivity) return;
 
     await this.#activityService.setActivityHidden(id, hidden);
-    toast.success(hidden ? 'Activity is now hidden for statistics and map' : 'Activity is now visible');
+    toast.success(hidden ? translate('activities.hiddenFromStatisticsAndMap') : translate('activities.activityIsNowVisible'));
   }
 }

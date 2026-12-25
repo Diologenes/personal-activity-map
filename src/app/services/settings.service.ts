@@ -1,10 +1,14 @@
+import { translate, TranslocoService } from '@jsverse/transloco';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { defaultRemoteConfig, type MapTheme } from '../../shared/schemas/app-settings.schema';
+import { defaultRemoteConfig, type Language, type MapTheme } from '../../shared/schemas/app-settings.schema';
 import { toast } from '@spartan-ng/brain/sonner';
 import { AppStore } from '../app.store';
 
 @Injectable({ providedIn: 'root' })
 export class SettingsService {
+  readonly #transloco = inject(TranslocoService);
+  readonly #language = signal<Language>('en');
+  readonly language = this.#language.asReadonly();
   readonly #appStore = inject(AppStore);
 
   readonly #showUniqueSections = signal(false);
@@ -19,7 +23,8 @@ export class SettingsService {
 
   async loadSettings() {
     try {
-      const { hasGarminApiKey, mapTheme, showUniqueSections, remoteConfig } = await window.desktopApi.settings.list();
+      const { hasGarminApiKey, language, mapTheme, showUniqueSections, remoteConfig } = await window.desktopApi.settings.list();
+      this.#applyLanguage(language);
       this.#theme.set(mapTheme);
       this.#showUniqueSections.set(showUniqueSections);
       this.#remoteConfig.set(remoteConfig);
@@ -36,8 +41,19 @@ export class SettingsService {
       await window.desktopApi.settings.saveUniqueSections(enabled);
     } catch (error) {
       console.error('Could not save unique sections preference.', error);
-      toast.error('Could not save the Unique sections setting.');
+      toast.error(translate('settings.uniqueSectionsSaveFailed'));
     }
+  }
+
+  #applyLanguage(language: Language) {
+    this.#language.set(language);
+    this.#transloco.setActiveLang(language);
+    document.documentElement.lang = language;
+  }
+
+  async saveLanguage(language: Language) {
+    await window.desktopApi.settings.saveLanguage(language);
+    this.#applyLanguage(language);
   }
 
   async saveMapTheme(theme: MapTheme) {

@@ -1,3 +1,4 @@
+import { translate } from '@jsverse/transloco';
 import type { BooleanInput } from '@angular/cdk/coercion';
 import type { ComponentType } from '@angular/cdk/portal';
 import { NgComponentOutlet } from '@angular/common';
@@ -48,7 +49,7 @@ export class HlmDialogContent {
   public readonly showCloseButton = input<boolean, BooleanInput>(this._dialogContext?.$showCloseButton ?? true, {
     transform: booleanAttribute,
   });
-  public readonly closeLabel = input<string>(this._dialogContext?.$closeLabel ?? 'Close');
+  public readonly closeLabel = input<string>(this._dialogContext?.$closeLabel ?? translate('ui.close'));
 
   public readonly state = computed(() => this._dialogRef?.state() ?? 'closed');
 

@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucidePersonEllipse, lucideRouteArrowRight, lucideRotateCwClock } from '@ng-icons/lucide';
@@ -9,7 +10,7 @@ import { activityTotal } from '../../../utils/activity-total';
 @Component({
   selector: 'app-activities-summary',
   providers: [provideIcons({ lucidePersonEllipse, lucideRouteArrowRight, lucideRotateCwClock })],
-  imports: [NgIcon, ActivityDistancePipe, ActivityDurationPipe],
+  imports: [TranslocoPipe, NgIcon, ActivityDistancePipe, ActivityDurationPipe],
   host: { class: 'grid min-w-0 grid-cols-1 content-center' },
   templateUrl: './activities-summary.component.html',
 })

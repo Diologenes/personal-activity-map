@@ -1,3 +1,4 @@
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { Component, inject } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import { SectionHeaderComponent } from '../../../components/section-header/section-header.component';
@@ -9,7 +10,7 @@ import { lucideFolderOpen } from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-local-files',
-  imports: [SectionHeaderComponent, HlmButton, HlmCard, HlmCardContent, HlmCardDescription, HlmCardHeader, HlmCardTitle, NgIcon],
+  imports: [TranslocoPipe, SectionHeaderComponent, HlmButton, HlmCard, HlmCardContent, HlmCardDescription, HlmCardHeader, HlmCardTitle, NgIcon],
   providers: [provideIcons({ lucideFolderOpen })],
   templateUrl: './local-files.component.html',
 })
@@ -19,7 +20,7 @@ export class LocalFilesComponent {
     try {
       await this.#settingsService.openLocalDataDirectory();
     } catch (error) {
-      toast.error('Could not open the local data folder.');
+      toast.error(translate('settings.dataFolderOpenFailed'));
       console.error(error);
     }
   }

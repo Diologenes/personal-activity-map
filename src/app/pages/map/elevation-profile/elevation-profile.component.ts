@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { DecimalPipe } from '@angular/common';
 import { afterRenderEffect, Component, computed, ElementRef, input, linkedSignal, viewChild } from '@angular/core';
 import type { ActivityRoute } from '../../../../shared/types/activity-route';
@@ -5,7 +6,7 @@ import { buildElevationProfile, findElevationPoint, type ElevationPoint } from '
 
 @Component({
   selector: 'app-elevation-profile',
-  imports: [DecimalPipe],
+  imports: [TranslocoPipe, DecimalPipe],
   host: {
     class: 'grid min-w-0 grid-cols-1',
     '[hidden]': '!profile()',

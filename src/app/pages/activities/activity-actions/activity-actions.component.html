@@ -1,7 +1,7 @@
 <div hlmButtonGroup>
   <button hlmBtn [disabled]="actionsDisabled() || garminDisabled()" (click)="importGarmin()">
     <ng-icon name="lucideDownload" />
-    Import Garmin activities
+    {{ 'activities.importGarminActivities' | transloco }}
   </button>
   <button #menuTrigger hlmBtn size="icon" [disabled]="actionsDisabled()" [hlmDropdownMenuTrigger]="menu" align="end">
     <ng-icon name="lucideEllipsisVertical" />
@@ -11,12 +11,12 @@
       <hlm-dropdown-menu-group>
         <button hlmDropdownMenuItem [disabled]="actionsDisabled()" (triggered)="openManualImportDialog()">
           <ng-icon name="lucideDownload" />
-          Import from .fit / .fit.gz file
+          {{ 'activities.importFromFitFitGz' | transloco }}
         </button>
         <hlm-dropdown-menu-separator />
         <button hlmDropdownMenuItem variant="destructive" [disabled]="actionsDisabled()" (triggered)="deleteAllDialog.open()">
           <ng-icon name="lucideTrash" />
-          Delete all activities
+          {{ 'activities.deleteAllActivities' | transloco }}
         </button>
       </hlm-dropdown-menu-group>
     </hlm-dropdown-menu>
@@ -26,18 +26,18 @@
 <hlm-alert-dialog #deleteAllDialog="hlmAlertDialog" [restoreFocus]="menuTrigger">
   <hlm-alert-dialog-content *hlmAlertDialogPortal>
     <hlm-alert-dialog-header>
-      <h2 hlmAlertDialogTitle>Delete all activities?</h2>
-      <p hlmAlertDialogDescription>This permanently deletes all activities saved on this device.</p>
+      <h2 hlmAlertDialogTitle>{{ 'activities.confirmDeletion' | transloco }}</h2>
+      <p hlmAlertDialogDescription>{{ 'activities.deletionWarning' | transloco }}</p>
     </hlm-alert-dialog-header>
     <div class="flex items-center gap-2">
       <hlm-switch #downloads inputId="delete-garmin-downloads" [checked]="true" />
-      <label for="delete-garmin-downloads" class="cursor-pointer text-sm font-medium">Delete local Garmin files</label>
+      <label for="delete-garmin-downloads" class="cursor-pointer text-sm font-medium">{{ 'activities.deleteLocalGarminFiles' | transloco }}</label>
     </div>
     <hlm-alert-dialog-footer>
-      <button hlmAlertDialogCancel>Cancel</button>
+      <button hlmAlertDialogCancel>{{ 'common.cancel' | transloco }}</button>
       <button hlmAlertDialogAction variant="destructive" (click)="deleteAllActivities(downloads.checked()); deleteAllDialog.close()">
         <ng-icon name="lucideTrash" />
-        Delete all activities
+        {{ 'activities.deleteAllActivities' | transloco }}
       </button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>

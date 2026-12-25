@@ -1,3 +1,4 @@
+import { translateSignal } from '@jsverse/transloco';
 import { Directionality } from '@angular/cdk/bidi';
 import { Component, type InputSignal, type Signal, computed, inject, input, signal, viewChild } from '@angular/core';
 import { classes } from '@spartan-ng/helm/utils';
@@ -11,7 +12,7 @@ import { EmblaCarouselDirective } from 'embla-carousel-angular';
   host: {
     'data-slot': 'carousel',
     role: 'region',
-    'aria-roledescription': 'carousel',
+    '[attr.aria-roledescription]': 'roleDescription()',
     '(keydown)': 'onKeydown($event)',
   },
   template: `
@@ -28,6 +29,7 @@ import { EmblaCarouselDirective } from 'embla-carousel-angular';
   `,
 })
 export class HlmCarousel {
+  protected readonly roleDescription = translateSignal('ui.carousel');
   protected readonly _emblaCarousel = viewChild.required(EmblaCarouselDirective);
   private readonly _dir = inject(Directionality);
 

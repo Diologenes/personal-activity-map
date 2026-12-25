@@ -1,34 +1,27 @@
-<app-component-section-header title="General" />
+<app-component-section-header [title]="'settings.general' | transloco" />
 
 <div class="flex flex-col gap-6">
   @if (garminKeyStatus() === 'configured') {
     <hlm-alert variant="success">
       <ng-icon name="lucideCircleCheck" />
-      <h4 hlmAlertTitle>API key saved</h4>
-      <div hlmAlertDescription>You can now import activities from Garmin Connect.</div>
+      <h4 hlmAlertTitle>{{ 'settings.apiKeySaved' | transloco }}</h4>
+      <div hlmAlertDescription>{{ 'settings.importReady' | transloco }}</div>
     </hlm-alert>
   } @else if (garminKeyStatus() === 'missing') {
     <hlm-alert variant="destructive">
       <ng-icon name="lucideCircleCheck" />
-      <h4 hlmAlertTitle>API key missing</h4>
+      <h4 hlmAlertTitle>{{ 'settings.apiKeyMissing' | transloco }}</h4>
       <div hlmAlertDescription>
-        <p>
-          A <b>Personal API Key</b> is a private code you create in your Garmin Connect account. When you start an import, this app uses the code to show Garmin that you’ve given
-          it permission to download your activities, including any GPS routes they contain.
-        </p>
-        <p>Paste your key into the <b>Garmin Connect Personal API Key</b> field and click <b>Save</b>. Then open <b>Activities</b> and select <b>Import Garmin activities</b>.</p>
+        <p [innerHTML]="'settings.keyInfo' | transloco"></p>
+        <p [innerHTML]="'settings.keyInstructions' | transloco"></p>
       </div>
     </hlm-alert>
   }
 
   <form hlmCard [formRoot]="settingsForm">
     <div hlmCardHeader>
-      <label hlmCardTitle for="garmin-api-key">Garmin Connect Personal API Key</label>
-      <p hlmCardDescription>
-        Sign in to Garmin Connect in a web browser, then open the
-        <b><a target="_blank" href="https://connect.garmin.com/app/settings/personalApiToken">Personal API Key</a></b>
-        page to create a key. Your key and imported activities are stored on this device.
-      </p>
+      <label hlmCardTitle for="garmin-api-key">{{ 'settings.garminConnectPersonalApiKey' | transloco }}</label>
+      <p hlmCardDescription [innerHTML]="'settings.createKey' | transloco"></p>
     </div>
     <div hlmCardContent>
       <div class="flex flex-col gap-3 sm:flex-row">
@@ -39,11 +32,11 @@
           autocomplete="off"
           spellcheck="false"
           [formField]="settingsForm.garminApiKey"
-          [placeholder]="garminKeyStatus() === 'configured' ? 'Paste a new API key' : 'Paste your API key'"
+          [placeholder]="garminKeyStatus() === 'configured' ? ('settings.pasteANewApiKey' | transloco) : ('settings.pasteYourApiKey' | transloco)"
           class="h-11 min-w-0 flex-1 rounded-lg border border-input bg-background px-3.5 py-3 text-[13px] text-foreground shadow-inner transition-colors outline-none placeholder:text-subtle-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30" />
         <button hlmBtn type="submit" size="lg" [disabled]="settingsForm().submitting() || !settingsForm().valid()">
           <ng-icon name="lucideSave" />
-          {{ settingsForm().submitting() ? 'Saving…' : 'Save' }}
+          {{ settingsForm().submitting() ? ('settings.saving' | transloco) : ('settings.save' | transloco) }}
         </button>
       </div>
     </div>

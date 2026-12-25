@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, inject } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideDownload, lucideEllipsisVertical, lucideTrash } from '@ng-icons/lucide';
@@ -24,6 +25,7 @@ import { ActivityService } from '../../../services/activity.service';
 @Component({
   selector: 'app-activity-actions',
   imports: [
+    TranslocoPipe,
     HlmAlertDialog,
     HlmAlertDialogAction,
     HlmAlertDialogCancel,

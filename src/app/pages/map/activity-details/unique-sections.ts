@@ -1,3 +1,4 @@
+import { translate } from '@jsverse/transloco';
 import { bearing } from '@turf/bearing';
 import { destination } from '@turf/destination';
 import { distance } from '@turf/distance';
@@ -140,7 +141,7 @@ export async function uniqueSections(
     if (!mayOverlap(other.simplifiedRoute)) continue;
     const original = await load(other.id);
     signal.throwIfAborted();
-    if (!original) throw new Error('Could not compare GPS tracks.');
+    if (!original) throw new Error(translate('map.couldNotCompareGpsTracks'));
     compare(original);
   }
   // Count only the sections that survived the noise filter and appear on the map.

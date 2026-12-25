@@ -1,3 +1,4 @@
+import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { Component, inject } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import { SettingsService } from '../../services/settings.service';
@@ -7,22 +8,22 @@ import { version } from '../../../../package.json';
 
 @Component({
   selector: 'app-settings',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, PageTitleComponent],
+  imports: [TranslocoPipe, RouterLink, RouterLinkActive, RouterOutlet, PageTitleComponent],
   templateUrl: './settings.component.html',
 })
 export class SettingsComponent {
   readonly #settingsService = inject(SettingsService);
   protected readonly version = version;
   protected readonly pages = [
-    { path: 'general', label: 'General' },
-    { path: 'appearance', label: 'Appearance' },
-    { path: 'local-files', label: 'Local files' },
+    { path: 'general', label: 'settings.general' },
+    { path: 'appearance', label: 'settings.appearance' },
+    { path: 'local-files', label: 'settings.localFiles' },
   ];
   protected async openLicenses() {
     try {
       await this.#settingsService.openLicenses();
     } catch (error) {
-      toast.error('Could not open the license file.');
+      toast.error(translate('settings.licenseOpenFailed'));
       console.error(error);
     }
   }

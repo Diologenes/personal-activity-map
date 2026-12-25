@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, inject, signal } from '@angular/core';
 import { FormRoot, form, minLength } from '@angular/forms/signals';
 import { HlmButton } from '@spartan-ng/helm/button';
@@ -11,7 +12,20 @@ import { lucideDownload } from '@ng-icons/lucide';
 
 @Component({
   selector: 'app-manual-import-dialog',
-  imports: [FormRoot, HlmButton, HlmDialogClose, HlmDialogFooter, HlmDialogHeader, HlmDialogTitle, HlmInput, HlmDialogDescription, HlmInputImports, HlmFieldImports, NgIcon],
+  imports: [
+    TranslocoPipe,
+    FormRoot,
+    HlmButton,
+    HlmDialogClose,
+    HlmDialogFooter,
+    HlmDialogHeader,
+    HlmDialogTitle,
+    HlmInput,
+    HlmDialogDescription,
+    HlmInputImports,
+    HlmFieldImports,
+    NgIcon,
+  ],
   providers: [provideIcons({ lucideDownload })],
   templateUrl: './manual-import-dialog.component.html',
   host: {

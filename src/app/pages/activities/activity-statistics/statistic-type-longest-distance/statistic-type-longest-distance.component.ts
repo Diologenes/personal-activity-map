@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, input } from '@angular/core';
 import { max } from 'd3-array';
 import type { ActivitySummary } from '../../../../../shared/types/activity-list-item';
@@ -6,9 +7,9 @@ import { StatisticCardComponent } from '../statistic-card/statistic-card.compone
 
 @Component({
   selector: 'app-statistic-type-longest-distance',
-  imports: [ActivityDistancePipe, StatisticCardComponent],
+  imports: [TranslocoPipe, ActivityDistancePipe, StatisticCardComponent],
   host: { class: 'block min-w-0' },
-  template: '<app-statistic-card label="Longest distance" [value]="longestDistance() | activityDistance" />',
+  template: `<app-statistic-card [label]="'activities.longestDistance' | transloco" [value]="longestDistance() | activityDistance" />`,
 })
 export class StatisticTypeLongestDistanceComponent {
   readonly activities = input.required<readonly ActivitySummary[]>();

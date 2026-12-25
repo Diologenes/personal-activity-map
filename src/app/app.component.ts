@@ -1,3 +1,4 @@
+import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, inject } from '@angular/core';
 import { isActive, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -8,7 +9,7 @@ import { ImportScannerComponent } from './components/import-scanner/import-scann
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet, NgIcon, HlmToaster, ImportScannerComponent],
+  imports: [TranslocoPipe, RouterLink, RouterLinkActive, RouterOutlet, NgIcon, HlmToaster, ImportScannerComponent],
   providers: [provideIcons({ lucideMap, lucideSettings, lucidePersonEllipse })],
   template: `
     <div class="flex min-h-screen flex-col bg-background bg-app-glow bg-fixed">
@@ -19,8 +20,8 @@ import { ImportScannerComponent } from './components/import-scanner/import-scann
               <ng-icon name="lucideMap" size="21px" aria-hidden="true" />
             </div>
             <div class="leading-tight">
-              <div class="block text-[13px] font-semibold tracking-[.01em] text-foreground uppercase">Personal Activity Map</div>
-              <div class="mt-1 block text-[10px] font-medium tracking-[40%] text-muted-foreground uppercase">FOR GARMIN CONNECT</div>
+              <div class="block text-[13px] font-semibold tracking-[.01em] text-foreground uppercase">{{ 'common.personalActivityMap' | transloco }}</div>
+              <div class="mt-1 block text-[10px] font-medium tracking-[40%] text-muted-foreground uppercase">{{ 'common.forGarminConnect' | transloco }}</div>
             </div>
           </a>
           <nav class="-mb-px flex shrink-0 gap-1">
@@ -32,7 +33,7 @@ import { ImportScannerComponent } from './components/import-scanner/import-scann
                 ariaCurrentWhenActive="page"
                 class="flex min-h-10 items-center gap-2 border-b-3 border-transparent px-4 text-[12px] font-semibold tracking-wider text-muted-foreground uppercase no-underline hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current=page]:border-primary aria-[current=page]:text-primary max-[600px]:px-3">
                 <ng-icon [name]="link.icon" size="14" />
-                {{ link.label }}
+                {{ link.label | transloco }}
               </a>
             }
           </nav>
@@ -53,9 +54,9 @@ export class AppComponent {
   protected readonly isImporting = inject(AppStore).isImporting;
 
   protected readonly navigationLinks = [
-    { path: '/', label: 'Map', exact: true, icon: 'lucideMap' },
-    { path: '/activities', label: 'Activities', exact: true, icon: 'lucidePersonEllipse' },
-    { path: '/settings', label: 'Settings', exact: false, icon: 'lucideSettings' },
+    { path: '/', label: 'common.map', exact: true, icon: 'lucideMap' },
+    { path: '/activities', label: 'common.activities', exact: true, icon: 'lucidePersonEllipse' },
+    { path: '/settings', label: 'common.settings', exact: false, icon: 'lucideSettings' },
   ];
   protected readonly isHomeActive = isActive('/', this.#router, { paths: 'exact' });
 }

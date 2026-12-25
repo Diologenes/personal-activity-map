@@ -1,4 +1,5 @@
-import { inject, InjectionToken, type ValueProvider } from '@angular/core';
+import { translate } from '@jsverse/transloco';
+import { inject, InjectionToken, type FactoryProvider } from '@angular/core';
 
 export interface HlmPaginationConfig {
   totalItemsLabel: string;
@@ -10,22 +11,24 @@ export interface HlmPaginationConfig {
   pageSizeAriaLabel: string;
 }
 
-const defaultConfig: HlmPaginationConfig = {
-  totalItemsLabel: 'total items',
-  pagesLabel: 'pages',
-  nextLabel: 'Next',
-  nextAriaLabel: 'Go to next page',
-  previousLabel: 'Previous',
-  previousAriaLabel: 'Go to previous page',
-  pageSizeAriaLabel: 'Items per page',
-};
+function defaultConfig(): HlmPaginationConfig {
+  return {
+    totalItemsLabel: translate('ui.totalItems'),
+    pagesLabel: translate('ui.pages'),
+    nextLabel: translate('ui.next'),
+    nextAriaLabel: translate('ui.goToNextPage'),
+    previousLabel: translate('ui.previous'),
+    previousAriaLabel: translate('ui.goToPreviousPage'),
+    pageSizeAriaLabel: translate('ui.itemsPerPage'),
+  };
+}
 
 const HlmPaginationConfigToken = new InjectionToken<HlmPaginationConfig>('HlmPaginationConfig');
 
-export function provideHlmPaginationConfig(config: Partial<HlmPaginationConfig>): ValueProvider {
-  return { provide: HlmPaginationConfigToken, useValue: { ...defaultConfig, ...config } };
+export function provideHlmPaginationConfig(config: Partial<HlmPaginationConfig>): FactoryProvider {
+  return { provide: HlmPaginationConfigToken, useFactory: () => ({ ...defaultConfig(), ...config }) };
 }
 
 export function injectHlmPaginationConfig(): HlmPaginationConfig {
-  return inject(HlmPaginationConfigToken, { optional: true }) ?? defaultConfig;
+  return inject(HlmPaginationConfigToken, { optional: true }) ?? defaultConfig();
 }
