@@ -1,6 +1,6 @@
 import { translate, TranslocoService } from '@jsverse/transloco';
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { defaultRemoteConfig, type Language, type MapTheme } from '../../shared/schemas/app-settings.schema';
+import { defaultRemoteConfig, type AppTheme, type Language, type MapTheme } from '../../shared/schemas/app-settings.schema';
 import { toast } from '@spartan-ng/brain/sonner';
 import { AppStore } from '../app.store';
 
@@ -14,6 +14,9 @@ export class SettingsService {
   readonly #showUniqueSections = signal(false);
   readonly showUniqueSections = this.#showUniqueSections.asReadonly();
 
+  readonly #appTheme = signal<AppTheme>('dark');
+  readonly appTheme = this.#appTheme.asReadonly();
+
   readonly #theme = signal<MapTheme>('default');
   readonly mapTheme = this.#theme.asReadonly();
 
@@ -21,10 +24,16 @@ export class SettingsService {
   readonly remoteConfig = this.#remoteConfig.asReadonly();
   readonly valhallaEnabled = computed(() => this.remoteConfig().enabled && this.remoteConfig().valhallaEnabled);
 
+  #applyTheme(theme: AppTheme) {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+
   async loadSettings() {
     try {
-      const { hasGarminApiKey, language, mapTheme, showUniqueSections, remoteConfig } = await window.desktopApi.settings.list();
+      const { appTheme, hasGarminApiKey, language, mapTheme, showUniqueSections, remoteConfig } = await window.desktopApi.settings.list();
       this.#applyLanguage(language);
+      this.#appTheme.set(appTheme);
+      this.#applyTheme(appTheme);
       this.#theme.set(mapTheme);
       this.#showUniqueSections.set(showUniqueSections);
       this.#remoteConfig.set(remoteConfig);
@@ -54,6 +63,12 @@ export class SettingsService {
   async saveLanguage(language: Language) {
     await window.desktopApi.settings.saveLanguage(language);
     this.#applyLanguage(language);
+  }
+
+  async saveAppTheme(theme: AppTheme) {
+    await window.desktopApi.settings.saveAppTheme(theme);
+    this.#appTheme.set(theme);
+    this.#applyTheme(theme);
   }
 
   async saveMapTheme(theme: MapTheme) {

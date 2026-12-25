@@ -1,0 +1,9 @@
+<label class="font-medium" for="app-theme">{{ 'settings.appTheme' | transloco }}</label>
+
+<hlm-select [value]="appTheme()" (valueChange)="saveTheme($event)" [itemToString]="themeLabel()">
+  <hlm-select-trigger buttonId="app-theme" class="w-full sm:w-48" size="sm"><hlm-select-value /></hlm-select-trigger>
+  <hlm-select-content *hlmSelectPortal>
+    <hlm-select-item value="light">{{ lightLabel() }}</hlm-select-item>
+    <hlm-select-item value="dark">{{ darkLabel() }}</hlm-select-item>
+  </hlm-select-content>
+</hlm-select>

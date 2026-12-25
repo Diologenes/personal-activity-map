@@ -3,7 +3,7 @@
     <ol class="relative grid grid-cols-12 gap-0.5 md:gap-1">
       @for (month of months(); track month.label) {
         <li class="min-w-0 rounded-sm text-center focus-visible:outline-ring" tabindex="0" [hlmTooltip]="month.description" position="bottom">
-          <div class="flex h-30 items-end justify-center rounded-lg bg-background/25 px-px">
+          <div class="flex h-30 items-end justify-center rounded-lg bg-muted/50 px-px">
             <div class="w-full rounded-t-lg rounded-b-lg bg-primary" [style.height.%]="month.height" [class.min-h-px]="month.height > 0"></div>
           </div>
           <span class="mt-1 block text-[9px] leading-3 text-subtle-foreground md:text-[10px]">{{ month.label }}</span>
