@@ -77,6 +77,8 @@
   "map.all": "Alle",
   "map.year": "Jahr",
   "map.activity": "Aktivität",
+  "map.explorerTiles": "Erkundete Kacheln",
+  "map.visitedTiles": "Besuchte Kacheln ·",
   "map.lineWidth": "Linienbreite",
   "map.noActivities": "Keine Aktivitäten",
   "map.selectActivity": "Aktivität auswählen",

@@ -6,7 +6,8 @@ import type { ActivityListItem } from '../../../shared/types/activity-list-item'
 import { AppStore } from '../../app.store';
 import { StatusBoxComponent } from '../../components/status-box/status-box.component';
 import { ActivityDetailsComponent } from './activity-details/activity-details.component';
-import { ActivityMap } from './activity-map';
+import { explorerTiles } from './activity-map/explorer-tiles';
+import { ActivityMap } from './activity-map/activity-map';
 import { ActivitiesSummaryComponent } from './activities-summary/activities-summary.component';
 import { FilterComponent } from './filter/filter.component';
 import { ActivitySummaryComponent } from './activity-summary/activity-summary.component';
@@ -48,6 +49,8 @@ export class MapComponent {
 
   protected readonly filteredActivities = signal<readonly ActivityListItem[]>([]);
   protected readonly activitiesWithRoutes = computed(() => this.filteredActivities().filter((activity) => activity.simplifiedRoute?.coordinates.length));
+  protected readonly showTiles = signal(false);
+  protected readonly tiles = computed(() => (this.showTiles() ? explorerTiles(this.activitiesWithRoutes()) : null));
   protected readonly loadingState = this.#appStore.activityStatus;
   protected readonly mapReady = signal(false);
   protected readonly mapTheme = inject(SettingsService).mapTheme;
@@ -92,6 +95,7 @@ export class MapComponent {
       activityMap.showRoutes(this.activitiesWithRoutes(), this.mapControls().nativeElement, this.routeDetails()?.nativeElement);
     });
 
+    afterRenderEffect(() => this.#activityMap()?.setTiles(this.tiles()));
     afterRenderEffect(() => this.#activityMap()?.setDesign({ theme: this.mapTheme(), routeWeight: this.filter().routeWeight() }));
   }
 }

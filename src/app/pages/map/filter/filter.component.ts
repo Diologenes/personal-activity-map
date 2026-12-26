@@ -1,20 +1,27 @@
 import { TranslocoPipe, translate } from '@jsverse/transloco';
-import { Component, computed, effect, inject, input, output, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue } from '@spartan-ng/helm/select';
+import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { HlmSlider } from '@spartan-ng/helm/slider';
 import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
 import { AppStore } from '../../../app.store';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
-import { defaultMapDesign } from '../themes/map-themes';
+import { SettingsService } from '../../../services/settings.service';
+import { defaultMapDesign, mapThemes } from '../themes/map-themes';
 
 @Component({
   selector: 'app-filter',
-  imports: [TranslocoPipe, HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue, HlmSlider],
+  imports: [TranslocoPipe, HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue, HlmSlider, HlmSwitch],
   host: { class: 'border-border bg-background/95 flex shrink-0 flex-col rounded-3xl border p-5 shadow-lg backdrop-blur-md' },
   templateUrl: './filter.component.html',
 })
 export class FilterComponent {
+  readonly #mapTheme = inject(SettingsService).mapTheme;
+  protected readonly tileColor = computed(() => `var(${mapThemes[this.#mapTheme()].explorerTileColorVariable})`);
+  protected readonly tileOpacity = computed(() => `var(${mapThemes[this.#mapTheme()].explorerTileOpacityVariable})`);
+  readonly showTiles = model(false);
+  readonly tileCount = input(0);
   readonly filteredActivitiesChange = output<readonly ActivityListItem[]>();
   protected readonly routeWeights: readonly number[] = [0.5, 1, 2, 3, 4, 6];
 

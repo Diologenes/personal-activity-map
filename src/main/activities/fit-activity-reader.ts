@@ -30,6 +30,7 @@ export const readFitActivity = (data: Buffer) => {
   if (!decoder.isFIT()) throw new Error('Invalid FIT file.');
 
   const features: ActivityRoute['features'] = [];
+  let firstRecordTimestamp: number | null = null;
   let coordinates: Position[] = [];
   let timestamps: (number | null)[] = [];
   let speeds: (number | null)[] = [];
@@ -51,10 +52,12 @@ export const readFitActivity = (data: Buffer) => {
     mesgListener: (messageNumber, message) => {
       if (messageNumber === Profile.MesgNum['RECORD']) {
         const record = message as RecordMesg;
+        const timestamp = record.timestamp instanceof Date ? record.timestamp.getTime() : NaN;
+        if (Number.isFinite(timestamp)) firstRecordTimestamp ??= timestamp;
+
         const position = toPosition(record);
         if (!position) return;
 
-        const timestamp = record.timestamp instanceof Date ? record.timestamp.getTime() : NaN;
         coordinates.push(position);
         speeds.push(record.enhancedSpeed ?? record.speed ?? null);
         heartRates.push(record.heartRate ?? null);
@@ -78,7 +81,7 @@ export const readFitActivity = (data: Buffer) => {
     deviceManufacturer: manufacturer == null ? null : String(manufacturer),
     deviceName: model ? String(model) : null,
   };
-  return { features, device, sessions: messages.sessionMesgs ?? [], firstRecordTime: messages.recordMesgs?.[0]?.timestamp };
+  return { features, device, sessions: messages.sessionMesgs ?? [], firstRecordTimestamp };
 };
 
 export const getFitMetrics = (files: ReturnType<typeof readFitActivity>[]) => {

@@ -36,4 +36,18 @@
     <span class="mb-3 block text-sm font-medium text-foreground">{{ 'map.lineWidth' | transloco }}</span>
     <hlm-slider [min]="0" [max]="routeWeights.length - 1" [step]="1" [tickLabelInterval]="1" [formatTick]="routeWeightLabel" [(value)]="routeWeightPosition" />
   </div>
+  <div>
+    <div class="flex items-center justify-between gap-2">
+      <label for="explorer-tiles" class="text-sm font-medium">{{ 'map.explorerTiles' | transloco }}</label>
+      <hlm-switch class="transition-colors" inputId="explorer-tiles" [(checked)]="showTiles" />
+    </div>
+    @if (showTiles()) {
+      <p class="mt-2 flex items-center gap-2 text-xs text-muted-foreground" aria-live="polite">
+        <span class="size-3 overflow-hidden rounded-sm border border-current" [style.color]="tileColor()">
+          <span class="block size-full bg-current" [style.opacity]="tileOpacity()"></span>
+        </span>
+        {{ 'map.visitedTiles' | transloco }} {{ tileCount() }}
+      </p>
+    }
+  </div>
 </aside>

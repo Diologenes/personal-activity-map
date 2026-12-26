@@ -1,0 +1,112 @@
+import type { FeatureCollection, MultiLineString } from 'geojson';
+import { LngLatBounds, Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl, type ExpressionSpecification, type FilterSpecification } from 'maplibre-gl';
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import { addRouteEndpointLabels, type EndpointElements } from './route-endpoint-labels';
+import { baseMapStyle, defaultMapDesign, mapThemes, type MapDesign, type MapThemeConfig } from '../themes/map-themes';
+
+setWorkerUrl(workerUrl);
+
+const isHovered: ExpressionSpecification = ['boolean', ['feature-state', 'hover'], false];
+
+export function getRouteBounds(route: MultiLineString): LngLatBounds {
+  const bounds = new LngLatBounds();
+  for (const segment of route.coordinates) {
+    for (const [lng, lat] of segment) bounds.extend([lng, lat]);
+  }
+  return bounds;
+}
+
+export abstract class RouteMap {
+  protected readonly map: MapLibreMap;
+  protected routes: FeatureCollection<MultiLineString> = { type: 'FeatureCollection', features: [] };
+  protected routeFilter: FilterSpecification = true;
+  protected activeTheme: MapThemeConfig = mapThemes[defaultMapDesign.theme];
+  #lineWidth = defaultMapDesign.routeWeight;
+
+  #endpointLabels: Marker[] = [];
+  readonly #elements: EndpointElements;
+
+  protected constructor(container: HTMLElement, elements: EndpointElements, zoomPosition: 'top-left' | 'top-right') {
+    this.#elements = elements;
+    // At the same scale MapLibre's 512px tiles are one zoom level below 256px tiles.
+    this.map = new MapLibreMap({
+      container,
+      style: baseMapStyle,
+      center: [10.45, 51.16],
+      zoom: 5,
+      maxZoom: 18,
+      dragRotate: false,
+      touchPitch: false,
+      attributionControl: {},
+    });
+    this.map.touchZoomRotate.disableRotation();
+    this.map.keyboard.disableRotation();
+    this.map.addControl(new NavigationControl({ showCompass: false }), zoomPosition);
+
+    this.map.on('style.load', () => {
+      this.map.addSource('routes', { type: 'geojson', data: this.routes });
+      this.#applyTheme();
+    });
+  }
+
+  setDesign(design: MapDesign): void {
+    const theme = mapThemes[design.theme];
+    this.#lineWidth = design.routeWeight;
+    if (this.activeTheme !== theme) {
+      this.activeTheme = theme;
+      if (this.map.getSource('routes')) this.#applyTheme();
+    } else if (this.map.getLayer('routes')) {
+      this.map.setPaintProperty('routes', 'line-width', this.#routeWidth());
+    }
+  }
+
+  protected setEndpoints(route: MultiLineString | null): void {
+    for (const label of this.#endpointLabels) label.remove();
+    this.#endpointLabels = route ? addRouteEndpointLabels(this.map, route, this.#elements) : [];
+  }
+
+  destroy(): void {
+    this.setEndpoints(null);
+    this.map.remove();
+  }
+
+  #applyTheme(): void {
+    // Replacing the whole style would send every GPS point back to the worker.
+    for (const id of this.map.getLayersOrder()) this.map.removeLayer(id);
+    const theme = this.activeTheme;
+    for (const layer of theme.layers) this.map.addLayer(layer);
+
+    const styles = getComputedStyle(this.map.getContainer());
+    const color = styles.getPropertyValue(theme.routeColorVariable).trim();
+    const hoverColor = styles.getPropertyValue(theme.routeHoverColorVariable).trim();
+    const layout = { 'line-cap': 'round', 'line-join': 'round' } as const;
+    this.map.addLayer({
+      id: 'routes',
+      type: 'line',
+      source: 'routes',
+      filter: this.routeFilter,
+      layout,
+      paint: {
+        'line-color': ['case', isHovered, hoverColor, color],
+        'line-width': this.#routeWidth(),
+      },
+    });
+    this.addOverlays();
+  }
+
+  protected abstract addOverlays(): void;
+
+  #routeWidth(): ExpressionSpecification {
+    return ['case', isHovered, this.#lineWidth + 2, this.#lineWidth];
+  }
+
+  protected fitRoutes(bounds: LngLatBounds, horizontalPadding: number, leftInset = 0, bottomInset = 0): void {
+    if (bounds.isEmpty()) return;
+    this.map.fitBounds(bounds, {
+      padding: { left: leftInset + horizontalPadding, top: 24, right: horizontalPadding, bottom: bottomInset + 24 },
+      maxZoom: 15,
+      animate: false,
+    });
+  }
+}
