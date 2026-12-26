@@ -1,54 +1,40 @@
 import { app } from 'electron';
-import Database from 'better-sqlite3';
-import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
-import { migrate } from 'drizzle-orm/better-sqlite3/migrator';
-import { sql } from 'drizzle-orm';
-import { mkdirSync } from 'node:fs';
-import path from 'node:path';
+import { join } from 'node:path';
+import type { PgliteDatabase } from 'drizzle-orm/pglite';
+import { logger } from '../utils/logger';
 import { getLocalDataDirectory, getMigrationsDirectory } from '../utils/paths';
-import * as schema from './schema';
+import { openDatabase } from './open-database.mts';
 
-let database: BetterSQLite3Database<typeof schema> | undefined;
-let sqlite: Database.Database | undefined;
+let database: Awaited<ReturnType<typeof openDatabase>> | undefined;
+let pending = Promise.resolve();
+let closing = false;
 
-export const getDatabase = (): BetterSQLite3Database<typeof schema> => {
-  if (database) return database;
+// Reuse one PGlite connection and let each operation finish before starting the next.
+export function withDatabase<T>(operation: (db: PgliteDatabase) => Promise<T>): Promise<T> {
+  if (closing) return Promise.reject(new Error('Database is closing.'));
+  const result = pending.then(async () => {
+    database ??= await openDatabase(join(getLocalDataDirectory(), 'pglite'), getMigrationsDirectory());
+    return operation(database);
+  });
+  // The caller receives the error, but a failed operation must not block later requests.
+  pending = result.then(
+    () => undefined,
+    () => undefined,
+  );
+  return result;
+}
 
-  const dataDirectory = getLocalDataDirectory();
-  mkdirSync(dataDirectory, { recursive: true });
-  const databasePath = path.join(dataDirectory, 'db.sqlite');
-  const connection = new Database(databasePath);
-  const db = drizzle(connection, { schema });
-  const migrationsFolder = getMigrationsDirectory();
-
+app.on('before-quit', async function closeDatabase(event) {
+  event.preventDefault();
+  if (closing) return;
+  closing = true;
   try {
-    connection.pragma('journal_mode = WAL');
-    migrate(db, { migrationsFolder });
+    await pending;
+    await database?.$client.close();
   } catch (error) {
-    connection.close();
-    throw error;
+    logger.error('Could not close the activity database. %O', error);
+  } finally {
+    app.off('before-quit', closeDatabase);
+    app.quit();
   }
-
-  sqlite = connection;
-  database = db;
-  return db;
-};
-
-export const compactDatabase = (): void => {
-  const db = getDatabase();
-
-  // Deleting rows frees pages for reuse. VACUUM rebuilds the database to reclaim that disk space.
-  db.run(sql`VACUUM`);
-
-  // In WAL mode, checkpoint the changes back to db.sqlite and truncate the write-ahead log.
-  const checkpoint = db.get<{ busy: number }>(sql`PRAGMA wal_checkpoint(TRUNCATE)`);
-
-  // A busy result means a lock prevented SQLite from completing the checkpoint or truncation.
-  if (checkpoint?.busy) throw new Error('Database checkpoint is busy.');
-};
-
-app.on('before-quit', () => {
-  sqlite?.close();
-  sqlite = undefined;
-  database = undefined;
 });

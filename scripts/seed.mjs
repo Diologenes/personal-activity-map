@@ -1,8 +1,8 @@
-import { realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
-import { encodeRoutes } from '../src/main/activities/encode-routes.mts';
+import { openDatabase } from '../src/main/db/open-database.mts';
+import { insertNewActivities } from '../src/main/activities/activities.repository.mts';
 
 const count = Number(process.argv[2] ?? 1000);
 if (!Number.isSafeInteger(count) || count < 1) throw new Error('Expected a positive activity count.');
@@ -44,22 +44,18 @@ function randomRun() {
       { type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: { timestamps, speeds: timestamps.map(() => 10 / 3), heartRates: timestamps.map(() => null) } },
     ],
   };
-  const { routeGeoJson, routeGeoJsonSimplified } = encodeRoutes(route);
-  return [start, steps * 10, steps * 3, routeGeoJson, routeGeoJsonSimplified];
+  return { activityType: 'running', activityName: 'Running', locationName: '', importSource: 'seed', beginTimestamp: start, distance: steps * 10, duration: steps * 3, route };
 }
 
-const file = process.env.SEED_DB || join(appDataDirectory(), 'PersonalActivityMap', 'LocalAppData', 'db.sqlite');
-const db = new DatabaseSync(realpathSync(file));
+function* randomRuns() {
+  for (let i = 0; i < count; i++) yield randomRun();
+}
+
+const directory = process.env.SEED_DB || join(appDataDirectory(), 'PersonalActivityMap', 'LocalAppData', 'pglite');
+const db = await openDatabase(directory, fileURLToPath(new URL('../drizzle', import.meta.url)));
 try {
-  const insert = db.prepare(`
-    INSERT INTO activities (activity_type, activity_name, location_name, import_source, imported_at, begin_timestamp, distance, duration, route_geojson, route_geojson_simplified)
-    VALUES ('running', 'Running', '', 'seed', ?, ?, ?, ?, ?, ?)
-  `);
-  db.exec('BEGIN');
-  const importedAt = new Date().toISOString();
-  for (let i = 0; i < count; i++) insert.run(importedAt, ...randomRun());
-  db.exec('COMMIT');
-  console.log(`Added ${count} activities to ${file}`);
+  const added = await insertNewActivities(db, randomRuns());
+  console.log(`Added ${added} activities to ${directory}`);
 } finally {
-  db.close();
+  await db.$client.close();
 }

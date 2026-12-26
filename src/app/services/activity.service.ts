@@ -41,13 +41,16 @@ export class ActivityService {
 
   async getRoute(id: number): Promise<ActivityRoute | null> {
     try {
-      const route = await window.desktopApi.activities.getRoute(id);
-      return route === null ? null : JSON.parse(route);
+      return await window.desktopApi.activities.getRoute(id);
     } catch (error) {
       console.error(`Could not load route for activity ${id}.`, error);
       toast.error(translate('activities.originalRouteLoadFailed'));
       return null;
     }
+  }
+
+  getUniqueSections(id: number) {
+    return window.desktopApi.activities.getUniqueSections(id);
   }
 
   async importGarmin() {

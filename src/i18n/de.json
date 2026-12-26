@@ -62,7 +62,6 @@
   "map.loadingMap": "Karte wird geladen",
   "map.couldNotLoadActivities": "Aktivitäten konnten nicht geladen werden",
   "map.closeActivityDetails": "Aktivitätsdetails schließen",
-  "map.couldNotCompareGpsTracks": "Die GPS-Aufzeichnungen konnten nicht verglichen werden.",
   "map.activityDetails": "Aktivitätsdetails",
   "map.loadingRoute": "Route wird geladen",
   "map.uniqueSectionsTooltip": "Zeigt Abschnitte dieser Route, die in keiner anderen Aktivität vorkommen.",

@@ -1,5 +1,4 @@
 import type { ForgeConfig } from '@electron-forge/shared-types';
-import { AutoUnpackNativesPlugin } from '@electron-forge/plugin-auto-unpack-natives';
 import { MakerZIP } from '@electron-forge/maker-zip';
 import { MakerDeb } from '@electron-forge/maker-deb';
 import { MakerRpm } from '@electron-forge/maker-rpm';
@@ -38,9 +37,12 @@ const config: ForgeConfig = {
         await copyFile(join(buildPath, notices), join(buildPath, 'Electron.app', 'Contents', 'Resources', notices));
       },
     ],
-    // Vite leaves better-sqlite3 external so its native binding can load at runtime.
+    // PGlite resolves its WASM, data and extension files relative to the installed modules.
     prune: false,
-    ignore: (file) => !/^\/(?:\.vite|node_modules\/better-sqlite3)(?:\/|$)/.test(file) && file !== '' && file !== '/node_modules',
+    ignore: (file) => {
+      if (!file || file === '/node_modules' || file === '/node_modules/@electric-sql' || /^\/\.vite(?:\/|$)/.test(file)) return false;
+      return !/^\/node_modules\/@electric-sql\/pglite(?:-postgis)?(?:\/|$)/.test(file);
+    },
     // Seal the final macOS bundle after Electron and its resources are modified.
     osxSign: {
       identity: '-',
@@ -71,10 +73,7 @@ const config: ForgeConfig = {
     new MakerDeb({ options: { icon: `${appIcon}.png` } }),
   ],
   plugins: [
-    new AutoUnpackNativesPlugin({}),
     new VitePlugin({
-      // `build` can specify multiple entry builds, which can be Main process, Preload scripts, Worker process, etc.
-      // If you are familiar with Vite configuration, it will look really familiar.
       build: [
         {
           // `entry` is just an alias for `build.lib.entry` in the corresponding file of `config`.

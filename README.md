@@ -6,7 +6,8 @@
 [![Angular](https://img.shields.io/badge/Angular-DD0031?style=flat&logo=angular&logoColor=white)](https://angular.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Electron](https://img.shields.io/badge/Electron-47848F?style=flat&logo=electron&logoColor=white)](https://www.electronjs.org/)
-[![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat&logo=sqlite&logoColor=white)](https://www.sqlite.org/)
+[![PGlite](https://img.shields.io/badge/PGlite-4169E1?style=flat&logo=postgresql&logoColor=white)](https://pglite.dev/)
+[![PostGIS](https://img.shields.io/badge/PostGIS-336791?style=flat)](https://postgis.net/)
 [![MapLibre](https://img.shields.io/badge/MapLibre-396CB2?style=flat&logo=maplibre&logoColor=white)](https://maplibre.org/)
 [![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat&logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/)
 
@@ -34,7 +35,7 @@ Hover over the elevation profile to follow your position on the map. The tooltip
 
 [![Elevation profile for a ride near Bodenwerder with a map tooltip showing speed and heart rate at the selected point](docs/images/map-3-monitor.png)](docs/images/map-3.png)
 
-Turn on **Unique sections** to see which stretches you covered only on this activity. The app highlights them in pink and shows their share of the route. It compares both directions against all other activities, including hidden ones. Paths within 25 meters of each other can count as the same route.
+Turn on **Unique sections** to see which stretches you covered only on this activity. The app highlights them in pink and shows their share of the route. The app divides the route into pieces of up to 10 meters. A piece counts as shared if any other track, including a hidden one, passes within 25 meters of its midpoint. This includes crossings and travel in either direction. The map omits unique stretches shorter than 30 meters unless the entire recording leg is unique.
 
 [![Dark detail map with 55% of the route highlighted in pink as unique sections](docs/images/map-4-monitor.png)](docs/images/map-4.png)
 
@@ -74,27 +75,33 @@ To open the folder from the app, go to **Settings → Local data → Open data f
 | Windows  | `%APPDATA%`                              |
 | Linux    | `~/.config` or `$XDG_CONFIG_HOME` if set |
 
-The folder contains `db.sqlite` for activities and routes, `garmin-downloads/` for downloaded Garmin archives, and `settings.json` for the Garmin API key, which is stored in plain text.
+The folder contains `pglite/` for activities and routes, `garmin-downloads/` for downloaded Garmin archives, and `settings.json` for the Garmin API key, which is stored in plain text.
+
+The app creates a fresh database on first use. It leaves older SQLite files untouched. Import your activities again to populate the new database. Quit the app before copying or removing the entire `pglite/` directory.
 
 Use **Activities → three-dot menu → Delete local data** to remove all imported activities and downloaded Garmin files from this device.
 
 ## Development
 
-The app uses Electron Forge and Vite, with Angular for the interface, MapLibre GL JS for the map, and SQLite for local storage.
+The app uses Electron Forge and Vite, with Angular for the interface, MapLibre GL JS for the map, and PGlite with PostGIS for local storage. No database server is required.
+
+The Electron main process handles database access and FIT decoding directly. PostGIS stores each track as a WGS 84 MultiLineString, generates its simplified preview and computes unique sections in the `unique_sections` database function. On import, a trigger groups up to 64 consecutive GPS edges per recording leg into each row of `route_parts`. A GiST index finds nearby parts for each sample without scanning entire routes. Only the resulting geometry and percentage are sent to the renderer for this comparison. Elevation, timestamps, speed and heart rate are stored in JSONB arrays aligned with the points in each recording leg.
+
+The [PGlite PostGIS extension](https://www.npmjs.com/package/@electric-sql/pglite-postgis) is experimental. Keep both Electric SQL packages on matching versions. The packaged app includes the extension's license in its third-party notices.
 
 | Command               | Purpose                                                       |
 | --------------------- | ------------------------------------------------------------- |
 | `npm run typecheck`   | Check TypeScript and Angular templates.                       |
 | `npm run lint`        | Check code and formatting.                                    |
 | `npm run lint:fix`    | Apply lint and formatting fixes.                              |
-| `npm run db:generate` | Generate a migration after changing the SQLite schema.        |
+| `npm run db:generate` | Generate a migration after changing the PostgreSQL schema.    |
 | `npm run package`     | Package the Electron app.                                     |
 | `npm run make`        | Build distributables using the project's Forge configuration. |
 
 ### Load-test the map
 
-Start the app at least once with `npm start` so it creates the SQLite database (`db.sqlite`) on disk. Quit the app before seeding.
+Quit the app before seeding. Only one process can use a PGlite directory at a time. The seed script creates the database if needed.
 
 Run `npm run db:seed` to append 1,000 random runs or `npm run db:seed -- 5000` to append 5,000. Restart with `npm start` and select all years.
 
-Each run adds activities to the existing database, even if the activities table is empty. There is no separate cleanup. Back up your database first if you want to restore it later. Set `SEED_DB` to target another initialized SQLite file.
+Each run adds activities to the existing database, even if the activities table is empty. There is no separate cleanup. Back up your database first if you want to restore it later. Set `SEED_DB` to use a separate PGlite directory.

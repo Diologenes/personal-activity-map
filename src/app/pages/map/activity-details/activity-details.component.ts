@@ -2,14 +2,13 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { afterRenderEffect, Component, computed, ElementRef, inject, input, linkedSignal, resource, signal, viewChild } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleQuestionMark, lucideRoad } from '@ng-icons/lucide';
+import { HlmSpinner } from '@spartan-ng/helm/spinner';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmToggle } from '@spartan-ng/helm/toggle';
 import { HlmDialogTitle } from '@spartan-ng/helm/dialog';
 import type { MultiLineString } from 'geojson';
 import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
-import { AppStore } from '../../../app.store';
 import { StatusBoxComponent } from '../../../components/status-box/status-box.component';
-import { uniqueSections } from './unique-sections';
 import { SettingsService } from '../../../services/settings.service';
 import { ActivityService } from '../../../services/activity.service';
 import { ActivityDetailMap } from '../activity-map';
@@ -38,6 +37,7 @@ import { RouteEndpointLabelsComponent } from '../route-endpoint-labels/route-end
     ElevationProfileComponent,
     ProfileTooltipComponent,
     StatusBoxComponent,
+    HlmSpinner,
     HlmToggle,
     HlmTooltip,
     HlmDialogTitle,
@@ -74,15 +74,11 @@ export class ActivityDetailsComponent {
     return fallback?.coordinates.length ? fallback : null;
   });
 
-  readonly #activities = inject(AppStore).activities;
   protected readonly uniqueColor = computed(() => `var(${mapThemes[this.theme()].routeUniqueColorVariable})`);
   protected readonly settings = inject(SettingsService);
   protected readonly sections = resource({
-    params: () => {
-      const geometry = this.geometry();
-      return this.settings.showUniqueSections() && geometry ? { id: this.activity().id, geometry, activities: this.#activities() } : undefined;
-    },
-    loader: ({ params, abortSignal }) => uniqueSections(params.id, params.geometry, params.activities, (id) => this.#activityService.getRoute(id), abortSignal),
+    params: () => (this.settings.showUniqueSections() && this.activity().simplifiedRoute ? this.activity().id : undefined),
+    loader: ({ params }) => this.#activityService.getUniqueSections(params),
   });
 
   constructor() {

@@ -1,3 +1,4 @@
+import type { ActivityRoute, UniqueSections } from './activity-route';
 import type { AppTheme, Language, MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
 import type { ActivityWithRouteJson } from './activity-list-item';
 
@@ -25,7 +26,8 @@ export type DesktopApi = {
     importGarmin: (onStatus: (status: string) => void) => Promise<ActivityImportResult>;
     importFit: (files: readonly File[], onStatus: (status: string) => void) => Promise<ManualImportResult>;
     list: () => Promise<ActivityWithRouteJson[]>;
-    getRoute: (id: number) => Promise<string | null>;
+    getRoute: (id: number) => Promise<ActivityRoute | null>;
+    getUniqueSections: (id: number) => Promise<UniqueSections>;
     setHidden: (id: number, hideActivity: boolean) => Promise<void>;
     delete: (id: number) => Promise<void>;
     deleteAll: (deleteGarminDownloads: boolean) => Promise<void>;

@@ -3,10 +3,11 @@ import writeFileAtomic from 'write-file-atomic';
 import type { ActivityImportResult } from '../../shared/types/desktop-api';
 import { getSettings } from '../settings/settings.repository';
 import { logger } from '../utils/logger';
-import { getExistingGarminActivityIds, insertNewActivities, type NewActivity } from './activities.repository';
-import { encodeRoutes } from './encode-routes.mjs';
+import { withDatabase } from '../db/database';
+import { getExistingGarminActivityIds, insertNewActivities } from './activities.repository.mts';
+import { readGarminArchives } from './garmin/garmin-archives';
 import type { GarminActivity } from './garmin/garmin-activity.schema';
-import { garminDownloadDirectory, getGarminArchivePath, readActivityFromArchive } from './garmin/garmin-archives';
+import { garminDownloadDirectory, getGarminArchivePath } from '../utils/paths';
 import { downloadActivityArchive, fetchAllActivities, getAccessToken } from './garmin/garmin-client';
 
 const saveActivityArchives = async (accessToken: string, activities: readonly GarminActivity[], reportStatus: (status: string) => void): Promise<void> => {
@@ -50,36 +51,15 @@ export const importGarminActivities = async (reportStatus: (status: string) => v
     }
 
     reportStatus(`Fetching activity data ...`);
-    const existingGarminActivityIds = getExistingGarminActivityIds();
+    const existingGarminActivityIds = await withDatabase(getExistingGarminActivityIds);
     const activities = (await fetchAllActivities(accessToken)).filter(({ activityId }) => !existingGarminActivityIds.has(activityId));
     if (activities.length === 0) return { ok: true, importedCount: 0 };
 
     await saveActivityArchives(accessToken, activities, reportStatus);
 
     reportStatus('Reading activity archives ...');
-    const newActivities: NewActivity[] = [];
-    for (const activity of activities) {
-      const { route, elevationGain, metrics } = await readActivityFromArchive(getGarminArchivePath(activity.activityId));
-      newActivities.push({
-        ...metrics,
-        garminActivityId: activity.activityId,
-        activityType: activity.activityType.typeKey,
-        activityName: activity.activityName,
-        averageSpeed: activity.averageSpeed ?? null,
-        avgElevation: activity.avgElevation ?? null,
-        beginTimestamp: activity.beginTimestamp ?? null,
-        calories: activity.calories ?? null,
-        distance: activity.distance ?? null,
-        duration: activity.duration ?? null,
-        locationName: activity.locationName,
-        movingDuration: activity.movingDuration ?? null,
-        elevationGain: elevationGain ?? activity.elevationGain ?? null,
-        ...encodeRoutes(route),
-        importSource: 'garmin',
-      });
-    }
-
-    return { ok: true, importedCount: insertNewActivities(newActivities) };
+    const archives = readGarminArchives(activities, reportStatus);
+    return { ok: true, importedCount: await withDatabase((db) => insertNewActivities(db, archives)) };
   } catch (error) {
     logger.error('Activity import failed. %O', error);
     return { ok: false, code: 'import-failed' };
