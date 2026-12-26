@@ -12,14 +12,12 @@ import { SettingsService } from './services/settings.service';
   selector: 'app-root',
   imports: [TranslocoPipe, RouterLink, RouterLinkActive, RouterOutlet, NgIcon, HlmToaster, ImportScannerComponent],
   providers: [provideIcons({ lucideMap, lucideSettings, lucidePersonEllipse })],
+  styleUrl: './app.component.css',
   template: `
-    <div class="flex min-h-screen flex-col bg-background bg-app-glow bg-fixed">
-      <header class="sticky top-0 z-10 border-b border-border bg-muted/95 backdrop-blur-lg">
-        <div class="flex flex-wrap justify-between gap-x-6 px-4 md:px-8">
-          <a routerLink="/" class="flex shrink-0 items-center gap-3 py-4 whitespace-nowrap no-underline">
-            <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-card text-primary">
-              <ng-icon name="lucideMap" size="21px" aria-hidden="true" />
-            </div>
+    <div class="flex h-dvh flex-col overflow-hidden bg-background bg-app-glow">
+      <header [class.mac-titlebar]="isMac" [class]="isMac ? 'bg-card dark:bg-muted/95' : 'bg-muted/95'" class="relative shrink-0 border-b border-border">
+        <div class="flex flex-wrap justify-between gap-x-6 px-4 md:px-8" [class.mac-toolbar]="isMac">
+          <a routerLink="/" class="flex min-h-[68px] shrink-0 items-center py-4 whitespace-nowrap no-underline">
             <div class="leading-tight">
               <div class="block text-[13px] font-semibold tracking-[.01em] text-foreground uppercase">{{ 'common.personalActivityMap' | transloco }}</div>
               <div class="mt-1 block text-[10px] font-medium tracking-[40%] text-muted-foreground uppercase">{{ 'common.forGarminConnect' | transloco }}</div>
@@ -43,8 +41,8 @@ import { SettingsService } from './services/settings.service';
           <app-import-scanner />
         }
       </header>
-      <main class="w-full" [class]="isHomeActive() ? 'flex flex-1 flex-col' : 'mx-auto px-4 pt-10 pb-16 md:px-8 md:pt-12'">
-        <router-outlet />
+      <main #content class="relative min-h-0 flex-1 overflow-auto" [class]="isHomeActive() ? 'flex flex-col' : 'px-4 pt-10 pb-16 md:px-8 md:pt-12'">
+        <router-outlet (activate)="content.scrollTo(0, 0)" />
       </main>
     </div>
     <hlm-toaster [theme]="toasterTheme()" />
@@ -53,6 +51,7 @@ import { SettingsService } from './services/settings.service';
 export class AppComponent {
   readonly #router = inject(Router);
   readonly #settings = inject(SettingsService);
+  protected readonly isMac = window.desktopApi.isMac;
   protected readonly isImporting = inject(AppStore).isImporting;
 
   protected readonly toasterTheme = computed(() => (this.#settings.appTheme() === 'dark' ? 'dark' : 'light'));

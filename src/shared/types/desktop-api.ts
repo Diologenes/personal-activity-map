@@ -10,6 +10,7 @@ export type ManualImportResult = {
 };
 
 export type DesktopApi = {
+  readonly isMac: boolean;
   settings: {
     list: () => Promise<{ appTheme: AppTheme; hasGarminApiKey: boolean; language: Language; mapTheme: MapTheme; showUniqueSections: boolean; remoteConfig: RemoteConfig }>;
     saveUniqueSections: (enabled: boolean) => Promise<void>;

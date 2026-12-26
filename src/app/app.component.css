@@ -1,0 +1,12 @@
+.mac-titlebar {
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+:host-context([data-mac-windowed]) .mac-toolbar {
+  padding-left: 96px;
+}
+
+.mac-titlebar a {
+  -webkit-app-region: no-drag;
+}
