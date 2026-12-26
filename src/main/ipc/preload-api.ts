@@ -12,6 +12,7 @@ const invokeImport = async <Result>(channel: string, onStatus: (status: string) 
 };
 
 export const desktopApi: DesktopApi = {
+  isMac: process.platform === 'darwin',
   settings: {
     list: () => ipcRenderer.invoke('settings:list'),
     saveUniqueSections: (enabled) => ipcRenderer.invoke('settings:save-unique-sections', enabled),

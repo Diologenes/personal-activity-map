@@ -45,7 +45,7 @@
 <hlm-dialog [state]="selection ? 'open' : 'closed'" (closed)="closeActivity()">
   <hlm-dialog-content
     *hlmDialogPortal
-    class="h-[90dvh] w-[95vw] max-w-[2000px] overflow-hidden p-0 shadow-[0_0px_50px_rgba(0,0,0,0.3)] sm:max-w-[2000px]"
+    class="h-[min(86dvh,calc(100dvh-128px))] w-[95vw] max-w-[2000px] overflow-hidden p-0 shadow-[0_0px_50px_rgba(0,0,0,0.3)] sm:max-w-[2000px]"
     [closeLabel]="'map.closeActivityDetails' | transloco">
     @if (selection) {
       <app-activity-details [activity]="selection" [theme]="mapTheme()" />

@@ -39,6 +39,11 @@ const createWindow = () => {
     height: 600,
     icon: appIconPath,
     show: false,
+    ...(process.platform === 'darwin' && {
+      titleBarStyle: 'hidden' as const,
+      // Center the native buttons in the 68px header.
+      trafficLightPosition: { x: 16, y: 27 },
+    }),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
@@ -46,6 +51,13 @@ const createWindow = () => {
       sandbox: true,
     },
   });
+
+  if (process.platform === 'darwin') {
+    const syncFullScreen = () => mainWindow.webContents.send('window:full-screen', mainWindow.isFullScreen());
+    mainWindow.on('enter-full-screen', syncFullScreen);
+    mainWindow.on('leave-full-screen', syncFullScreen);
+    mainWindow.webContents.on('did-finish-load', syncFullScreen);
+  }
 
   mainWindow.maximize();
   mainWindow.show();
