@@ -12,7 +12,7 @@ import { ResultCardItemComponent } from '../result-card-item/result-card-item.co
 export class ResultCardListComponent {
   readonly #appStore = inject(AppStore);
 
-  protected readonly itemsPerPage = 100;
+  protected readonly itemsPerPage = 60;
   protected readonly actionsDisabled = this.#appStore.activityActionsDisabled;
   protected readonly activities = this.#appStore.activities;
 

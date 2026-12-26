@@ -8,9 +8,7 @@ import { classes } from '@spartan-ng/helm/utils';
   exportAs: 'hlmDropdownMenuItemSubIndicator',
   imports: [NgIcon],
   providers: [provideIcons({ lucideChevronRight })],
-  template: `
-    <ng-icon name="lucideChevronRight" class="text-[length:--spacing(4)] rtl:rotate-180" />
-  `,
+  template: ` <ng-icon name="lucideChevronRight" class="text-[length:--spacing(4)] rtl:rotate-180" /> `,
 })
 export class HlmDropdownMenuItemSubIndicator {
   constructor() {

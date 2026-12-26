@@ -5,7 +5,7 @@ import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
 import { ActivityDurationPipe } from '../../../pipes/activity-duration.pipe';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
 import { HlmButton } from '@spartan-ng/helm/button';
-import { HlmCard, HlmCardAction, HlmCardContent, HlmCardHeader, HlmCardTitle } from '@spartan-ng/helm/card';
+import { HlmCard, HlmCardAction, HlmCardContent } from '@spartan-ng/helm/card';
 import { HlmToggle } from '@spartan-ng/helm/toggle';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { UpperCasePipe } from '@angular/common';
@@ -26,13 +26,11 @@ import { toast } from '@spartan-ng/brain/sonner';
     HlmCard,
     HlmCardAction,
     HlmCardContent,
-    HlmCardHeader,
-    HlmCardTitle,
     HlmToggle,
     NgIcon,
     UpperCasePipe,
   ],
-  host: { class: '' },
+  host: { class: 'flex flex-1' },
   providers: [provideIcons({ lucideRouteArrowRight, lucideRotateCwClock, lucideBox, lucideTrash, lucideEyeOff, lucideEye })],
   templateUrl: './result-card-item.component.html',
 })

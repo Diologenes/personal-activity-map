@@ -1,22 +1,56 @@
 @let element = activity();
 @let isHidden = element.hideActivity;
 
-<article hlmCard size="sm" [class.opacity-50]="isHidden" class="transition-opacity">
-  <div hlmCardHeader>
-    <div class="min-w-0">
-      <div class="mb-2 flex flex-wrap gap-4 text-xs text-subtle-foreground">
+<article hlmCard size="sm" class="flex flex-1 transition-opacity" [class.opacity-50]="isHidden">
+  <div hlmCardContent class="flex flex-1 flex-col gap-4">
+    <div class="flex flex-col gap-1 text-xs text-subtle-foreground">
+      <div class="flex flex-row gap-2">
+        <div>#{{ index() }}</div>
+        <span>|</span>
+        <div>{{ element.activityType | uppercase }}</div>
+      </div>
+
+      <div class="flex flex-wrap gap-2 font-semibold text-muted-foreground">
         <span>{{ element.beginTimestamp | activityStart }}</span>
         <span>|</span>
-        <span class="wrap-anywhere text-muted-foreground">{{ element.locationName || '—' }}</span>
-        <span>|</span>
-        <span>{{ element.activityType | uppercase }}</span>
+        <span class="wrap-anywhere">{{ element.locationName || '—' }}</span>
       </div>
-      <h2 hlmCardTitle class="flex gap-3 truncate">
-        <span class="text-muted-foreground">#{{ index() }}</span
-        ><a routerLink="/" [queryParams]="{ activity: element.id }" class="truncate underline-offset-4 hover:underline">{{ element.activityName }}</a>
+    </div>
+
+    <div class="grow">
+      <h2 class="text-lg font-semibold">
+        <a routerLink="/" [queryParams]="{ activity: element.id }" class="underline-offset-4 hover:underline">{{ element.activityName }}</a>
       </h2>
     </div>
-    <div hlmCardAction class="flex items-center gap-2">
+
+    <dl class="flex flex-wrap gap-x-6 gap-y-1" [class.hidden]="isHidden">
+      <div class="flex flex-row flex-wrap items-center gap-x-1.5">
+        <dt class="inline-center flex text-primary"><ng-icon name="lucideRouteArrowRight" /></dt>
+        <dd class="font-semibold text-foreground">{{ element.distance | activityDistance }}</dd>
+      </div>
+      <div class="flex flex-row flex-wrap items-center gap-x-1.5">
+        <dt class="inline-center flex text-primary"><ng-icon name="lucideRotateCwClock" /></dt>
+        <dd class="font-semibold text-foreground">{{ element.duration | activityDuration }}</dd>
+      </div>
+      <div class="flex flex-row flex-wrap items-center gap-x-1.5">
+        <dt class="inline-center flex text-primary"><ng-icon name="lucideBox" /></dt>
+        <dd class="font-semibold text-foreground">
+          @switch (element.importSource) {
+            @case ('garmin') {
+              {{ 'activities.garmin' | transloco }}
+            }
+            @case ('fit-import') {
+              {{ 'activities.fit' | transloco }}
+            }
+            @default {
+              {{ 'activities.unknown' | transloco }}
+            }
+          }
+        </dd>
+      </div>
+    </dl>
+
+    <div hlmCardAction class="flex items-center gap-2 self-end-safe">
       <button hlmToggle variant="outline" size="sm" [disabled]="actionsDisabled()" [state]="element.hideActivity ? 'on' : 'off'" (stateChange)="setActivityHidden($event)">
         <ng-icon [name]="!element.hideActivity ? 'lucideEye' : 'lucideEyeOff'" />
         {{ !element.hideActivity ? ('activities.hideActivity' | transloco) : ('activities.activityIsHidden' | transloco) }}
@@ -26,31 +60,4 @@
       </button>
     </div>
   </div>
-
-  <dl hlmCardContent class="flex flex-wrap gap-x-6 gap-y-1" [class.hidden]="isHidden">
-    <div class="flex flex-row flex-wrap items-center gap-x-1.5">
-      <dt class="inline-center flex text-primary"><ng-icon name="lucideRouteArrowRight" /></dt>
-      <dd class="font-semibold text-foreground">{{ element.distance | activityDistance }}</dd>
-    </div>
-    <div class="flex flex-row flex-wrap items-center gap-x-1.5">
-      <dt class="inline-center flex text-primary"><ng-icon name="lucideRotateCwClock" /></dt>
-      <dd class="font-semibold text-foreground">{{ element.duration | activityDuration }}</dd>
-    </div>
-    <div class="flex flex-row flex-wrap items-center gap-x-1.5">
-      <dt class="inline-center flex text-primary"><ng-icon name="lucideBox" /></dt>
-      <dd class="font-semibold text-foreground">
-        @switch (element.importSource) {
-          @case ('garmin') {
-            {{ 'activities.garmin' | transloco }}
-          }
-          @case ('fit-import') {
-            {{ 'activities.fit' | transloco }}
-          }
-          @default {
-            {{ 'activities.unknown' | transloco }}
-          }
-        }
-      </dd>
-    </div>
-  </dl>
 </article>

@@ -10,9 +10,7 @@ import { classes } from '@spartan-ng/helm/utils';
   imports: [NgIcon],
   providers: [provideIcons({ lucideChevronDown })],
   hostDirectives: [BrnSelectScrollDown],
-  template: `
-    <ng-icon name="lucideChevronDown" />
-  `,
+  template: ` <ng-icon name="lucideChevronDown" /> `,
 })
 export class HlmSelectScrollDown {
   constructor() {
