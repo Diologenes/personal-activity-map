@@ -11,7 +11,7 @@
 [![MapLibre](https://img.shields.io/badge/MapLibre-396CB2?style=flat&logo=maplibre&logoColor=white)](https://maplibre.org/)
 [![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat&logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/)
 
-Personal Activity Map brings your Garmin Connect activities and local FIT files together in one desktop app. See where you've been on a map of your GPS tracks and compare your distance and activity time across years.
+Personal Activity Map brings your Garmin Connect activities and local FIT and GPX files together in one desktop app. See where you've been on a map of your GPS tracks and compare your distance and activity time across years.
 
 [Downloads and installation instructions for macOS (Apple Silicon) and Windows (x64)](https://github.com/Diologenes/personal-activity-map/releases)
 
@@ -61,7 +61,9 @@ npm start
 ## Import your activities
 
 - **Garmin Connect.** While signed in to Garmin Connect in your browser, create a personal API key. Save it in **Settings** in the desktop app, then open **Activities** and select **Import Garmin activities**. Use the same button whenever you want to import new activities. [Personal API key settings in Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken)
-- **Local FIT files.** In **Activities**, open the three-dot menu beside **Import Garmin activities** and choose **Import from .fit / .fit.gz file**. Select one or more `.fit` or `.fit.gz` files. You can import local files without a Garmin account or API key. The app reports how many files it imported, skipped as duplicates, or failed to import.
+- **Local FIT and GPX files.** In **Activities**, open the three-dot menu beside **Import Garmin activities** and choose **Import FIT and GPX files**. Select any combination of `.fit`, `.fit.gz`, `.gpx` and `.gpx.gz` files. You can import local files without a Garmin account or API key. The app reports how many files it imported, skipped as duplicates, or failed to import.
+
+Each GPX file becomes one activity. It needs a track segment with at least two points and a valid track point timestamp. The app uses the first available track timestamp as the activity date. Planned tracks with timestamps are imported like recorded tracks.
 
 ## Where your data is stored
 
@@ -85,7 +87,7 @@ Use **Activities → three-dot menu → Delete local data** to remove all import
 
 The app uses Electron Forge and Vite, with Angular for the interface, MapLibre GL JS for the map, and PGlite with PostGIS for local storage. No database server is required.
 
-The Electron main process handles database access and FIT decoding directly. PostGIS stores each track as a WGS 84 MultiLineString, generates its simplified preview and computes unique sections in the `unique_sections` database function. On import, a trigger groups up to 64 consecutive GPS edges per recording leg into each row of `route_parts`. A GiST index finds nearby parts for each sample without scanning entire routes. Only the resulting geometry and percentage are sent to the renderer for this comparison. Elevation, timestamps, speed and heart rate are stored in JSONB arrays aligned with the points in each recording leg.
+The Electron main process handles database access, FIT decoding and GPX parsing directly. PostGIS stores each track as a WGS 84 MultiLineString, generates its simplified preview and computes unique sections in the `unique_sections` database function. On import, a trigger groups up to 64 consecutive GPS edges per recording leg into each row of `route_parts`. A GiST index finds nearby parts for each sample without scanning entire routes. Only the resulting geometry and percentage are sent to the renderer for this comparison. Elevation, timestamps, speed and heart rate are stored in JSONB arrays aligned with the points in each recording leg.
 
 The [PGlite PostGIS extension](https://www.npmjs.com/package/@electric-sql/pglite-postgis) is experimental. Keep both Electric SQL packages on matching versions. The packaged app includes the extension's license in its third-party notices.
 

@@ -17,7 +17,7 @@ $$;
 CREATE TABLE "activities" (
 	"id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "activities_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
 	"garmin_activity_id" bigint,
-	"fit_sha256" text,
+	"file_sha256" text,
 	"activity_type" text NOT NULL,
 	"activity_name" text NOT NULL,
 	"average_speed" double precision,
@@ -41,7 +41,7 @@ CREATE TABLE "activities" (
 	"preview" geometry(MultiLineString,4326) GENERATED ALWAYS AS (simplify_route(route)) STORED,
 	"measurements" jsonb,
 	CONSTRAINT "activities_garmin_activity_id_unique" UNIQUE("garmin_activity_id"),
-	CONSTRAINT "activities_fit_sha256_unique" UNIQUE("fit_sha256")
+	CONSTRAINT "activities_file_sha256_unique" UNIQUE("file_sha256")
 );
 --> statement-breakpoint
 -- A whole route can span a city. Index short stretches so a 25 m lookup

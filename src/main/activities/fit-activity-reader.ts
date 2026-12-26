@@ -1,10 +1,11 @@
 import { Decoder, Profile, Stream, type EventMesg, type RecordMesg } from '@garmin/fitsdk';
-import type { Position } from 'geojson';
-import type { ActivityRoute } from '../../shared/types/activity-route';
+import type { NewActivity } from './activities.repository.mts';
+import { ActivityFileError } from './activity-file-error.ts';
+import { RouteBuilder, toPosition } from './route-builder.ts';
 
 const DEGREES_PER_SEMICIRCLE = 180 / 2 ** 31;
 
-export const sumFitValues = (values: (number | undefined)[]): number | null => {
+const sumFitValues = (values: (number | undefined)[]): number | null => {
   if (!values.length) return null;
   let total = 0;
   for (const value of values) {
@@ -14,36 +15,12 @@ export const sumFitValues = (values: (number | undefined)[]): number | null => {
   return total;
 };
 
-const toPosition = ({ positionLat, positionLong, enhancedAltitude, altitude }: RecordMesg): Position | null => {
-  if (typeof positionLat !== 'number' || typeof positionLong !== 'number') return null;
-
-  const latitude = positionLat * DEGREES_PER_SEMICIRCLE;
-  const longitude = positionLong * DEGREES_PER_SEMICIRCLE;
-  if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || Math.abs(latitude) > 90 || longitude < -180 || longitude >= 180) return null;
-
-  const elevation = Number.isFinite(enhancedAltitude) ? enhancedAltitude : altitude;
-  return typeof elevation === 'number' && Number.isFinite(elevation) ? [longitude, latitude, elevation] : [longitude, latitude];
-};
-
 export const readFitActivity = (data: Buffer) => {
   const decoder = new Decoder(Stream.fromBuffer(data));
   if (!decoder.isFIT()) throw new Error('Invalid FIT file.');
 
-  const features: ActivityRoute['features'] = [];
+  const route = new RouteBuilder();
   let firstRecordTimestamp: number | null = null;
-  let coordinates: Position[] = [];
-  let timestamps: (number | null)[] = [];
-  let speeds: (number | null)[] = [];
-  let heartRates: (number | null)[] = [];
-  const finishSegment = () => {
-    if (coordinates.length >= 2) {
-      features.push({ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: { timestamps, speeds, heartRates } });
-    }
-    coordinates = [];
-    timestamps = [];
-    speeds = [];
-    heartRates = [];
-  };
 
   const { errors, messages } = decoder.read({
     mergeHeartRates: false,
@@ -52,27 +29,26 @@ export const readFitActivity = (data: Buffer) => {
     mesgListener: (messageNumber, message) => {
       if (messageNumber === Profile.MesgNum['RECORD']) {
         const record = message as RecordMesg;
-        const timestamp = record.timestamp instanceof Date ? record.timestamp.getTime() : NaN;
-        if (Number.isFinite(timestamp)) firstRecordTimestamp ??= timestamp;
+        const time = record.timestamp instanceof Date ? record.timestamp.getTime() : NaN;
+        const timestamp = Number.isFinite(time) ? time : null;
+        firstRecordTimestamp ??= timestamp;
 
-        const position = toPosition(record);
-        if (!position) return;
-
-        coordinates.push(position);
-        speeds.push(record.enhancedSpeed ?? record.speed ?? null);
-        heartRates.push(record.heartRate ?? null);
-        timestamps.push(Number.isFinite(timestamp) ? timestamp : null);
+        const { positionLong, positionLat, enhancedAltitude, altitude } = record;
+        if (typeof positionLong !== 'number' || typeof positionLat !== 'number') return;
+        const elevation = Number.isFinite(enhancedAltitude) ? enhancedAltitude : altitude;
+        const position = toPosition(positionLong * DEGREES_PER_SEMICIRCLE, positionLat * DEGREES_PER_SEMICIRCLE, elevation);
+        if (position) route.addPoint(position, timestamp, record.enhancedSpeed ?? record.speed, record.heartRate);
       }
 
       if (messageNumber === Profile.MesgNum['EVENT']) {
         const { event, eventType } = message as EventMesg;
-        if (event === 'timer' && eventType === 'start') finishSegment();
+        if (event === 'timer' && eventType === 'start') route.finishSegment();
       }
     },
   });
 
   if (errors.length > 0) throw errors[0];
-  finishSegment();
+  route.finishSegment();
   const file = messages.fileIdMesgs?.[0];
   const creator = messages.deviceInfoMesgs?.find(({ deviceIndex }) => deviceIndex === 'creator');
   const manufacturer = file?.manufacturer ?? creator?.manufacturer;
@@ -81,10 +57,13 @@ export const readFitActivity = (data: Buffer) => {
     deviceManufacturer: manufacturer == null ? null : String(manufacturer),
     deviceName: model ? String(model) : null,
   };
-  return { features, device, sessions: messages.sessionMesgs ?? [], firstRecordTimestamp };
+  return { features: route.features, device, sessions: messages.sessionMesgs ?? [], firstRecordTimestamp };
 };
 
-export const getFitMetrics = (files: ReturnType<typeof readFitActivity>[]) => {
+// A Garmin archive can contain several FIT files for a single activity.
+export function summarizeFitFiles(files: ReturnType<typeof readFitActivity>[]) {
+  const features = files.flatMap((file) => file.features);
+  const route: NewActivity['route'] = features.length ? { type: 'FeatureCollection', features } : null;
   const sessions = files.flatMap((file) => file.sessions);
   const speeds = sessions.map((s) => s.enhancedMaxSpeed ?? s.maxSpeed).filter((v) => v !== undefined);
   const pulses = sessions.map((s) => s.maxHeartRate).filter((v) => v !== undefined);
@@ -99,8 +78,42 @@ export const getFitMetrics = (files: ReturnType<typeof readFitActivity>[]) => {
   }
   return {
     ...files[0]?.device,
+    route,
+    elevationGain: sumFitValues(sessions.map(({ totalAscent }) => totalAscent)),
     maxSpeed: speeds.length ? Math.max(...speeds) : null,
     maxHeartRate: pulses.length ? Math.max(...pulses) : null,
     avgHeartRate: sessions.length === 1 ? (sessions[0].avgHeartRate ?? null) : seconds ? Math.round(beats / seconds) : null,
+  };
+}
+
+export const readFitFile = (data: Buffer): NewActivity => {
+  let fit: ReturnType<typeof readFitActivity>;
+  try {
+    fit = readFitActivity(data);
+  } catch {
+    throw new ActivityFileError('invalid-fit');
+  }
+  const { sessions, firstRecordTimestamp } = fit;
+  if (sessions.length === 0) throw new ActivityFileError('missing-session');
+
+  const startTimes = sessions.flatMap(({ startTime }) => (startTime instanceof Date && Number.isFinite(startTime.getTime()) ? [startTime.getTime()] : []));
+  const beginTimestamp = startTimes.length > 0 ? Math.min(...startTimes) : firstRecordTimestamp;
+  const sport: unknown = sessions[0].sport;
+  const activityType = sessions.length > 1 ? 'multisport' : typeof sport === 'string' ? sport : 'unknown';
+  const sportLabel = activityType.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^[a-z]/, (letter) => letter.toUpperCase());
+
+  return {
+    ...summarizeFitFiles([fit]),
+    importSource: 'fit-import',
+    activityName: `Fit Import (${sportLabel})`,
+    activityType,
+    locationName: '',
+    beginTimestamp,
+    distance: sumFitValues(sessions.map(({ totalDistance }) => totalDistance)),
+    duration: sumFitValues(sessions.map(({ totalElapsedTime, totalTimerTime }) => totalElapsedTime ?? totalTimerTime)),
+    movingDuration: sumFitValues(sessions.map(({ totalMovingTime }) => totalMovingTime)),
+    calories: sumFitValues(sessions.map(({ totalCalories }) => totalCalories)),
+    averageSpeed: sessions.length === 1 ? (sessions[0].enhancedAvgSpeed ?? sessions[0].avgSpeed) : null,
+    avgElevation: sessions.length === 1 ? (sessions[0].enhancedAvgAltitude ?? sessions[0].avgAltitude) : null,
   };
 };

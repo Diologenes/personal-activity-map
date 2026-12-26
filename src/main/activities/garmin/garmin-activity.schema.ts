@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const GarminActivitySchema = z.looseObject({
+export const GarminActivitySchema = z.object({
   activityId: z.number(),
   activityType: z.object({
     typeId: z.number(),

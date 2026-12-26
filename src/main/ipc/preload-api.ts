@@ -31,9 +31,9 @@ export const desktopApi: DesktopApi = {
     delete: (id) => ipcRenderer.invoke('activities:delete', id),
     deleteAll: (deleteGarminDownloads) => ipcRenderer.invoke('activities:delete-all', deleteGarminDownloads),
     importGarmin: (onStatus) => invokeImport('activities:import-garmin', onStatus),
-    importFit: async (files, onStatus) =>
+    importFiles: (files, onStatus) =>
       invokeImport(
-        'activities:import-fit',
+        'activities:import-files',
         onStatus,
         files.map((file) => webUtils.getPathForFile(file)),
       ),

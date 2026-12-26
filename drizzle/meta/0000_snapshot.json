@@ -31,8 +31,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "fit_sha256": {
-          "name": "fit_sha256",
+        "file_sha256": {
+          "name": "file_sha256",
           "type": "text",
           "primaryKey": false,
           "notNull": false
@@ -185,10 +185,10 @@
           "nullsNotDistinct": false,
           "columns": ["garmin_activity_id"]
         },
-        "activities_fit_sha256_unique": {
-          "name": "activities_fit_sha256_unique",
+        "activities_file_sha256_unique": {
+          "name": "activities_file_sha256_unique",
           "nullsNotDistinct": false,
-          "columns": ["fit_sha256"]
+          "columns": ["file_sha256"]
         }
       },
       "policies": {},

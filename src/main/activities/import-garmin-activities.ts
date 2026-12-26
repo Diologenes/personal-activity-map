@@ -1,6 +1,6 @@
 import { access, mkdir } from 'node:fs/promises';
 import writeFileAtomic from 'write-file-atomic';
-import type { ActivityImportResult } from '../../shared/types/desktop-api';
+import type { GarminImportResult } from '../../shared/types/activity-import';
 import { getSettings } from '../settings/settings.repository';
 import { logger } from '../utils/logger';
 import { withDatabase } from '../db/database';
@@ -33,7 +33,7 @@ const saveActivityArchives = async (accessToken: string, activities: readonly Ga
   }
 };
 
-export const importGarminActivities = async (reportStatus: (status: string) => void): Promise<ActivityImportResult> => {
+export const importGarminActivities = async (reportStatus: (status: string) => void): Promise<GarminImportResult> => {
   logger.info('Importing garmin activities...');
   reportStatus(`Preparing the import ...`);
   try {

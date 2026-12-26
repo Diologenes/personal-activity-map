@@ -1,28 +1,18 @@
 <hlm-dialog-header>
-  <h2 hlmDialogTitle>{{ 'activities.importFitActivities' | transloco }}</h2>
+  <h2 hlmDialogTitle>{{ 'activities.importActivityFiles' | transloco }}</h2>
   <p hlmDialogDescription>{{ 'activities.duplicateFiles' | transloco }}</p>
 </hlm-dialog-header>
-<form class="grid gap-5" [formRoot]="importForm">
-  <div class="grid gap-2">
-    <hlm-field>
-      <label for="manual-import-files" class="text-sm font-medium">{{ 'activities.selectFitOrFitGz' | transloco }}</label>
-      <input
-        #fileInput
-        id="manual-import-files"
-        hlmInput
-        type="file"
-        accept=".fit,.fit.gz,.gz"
-        multiple
-        [disabled]="importForm().submitting()"
-        (change)="selectFiles(fileInput.files)" />
-    </hlm-field>
-  </div>
+<form class="grid gap-5" (submit)="$event.preventDefault(); importFiles()">
+  <hlm-field>
+    <label for="manual-import-files" class="text-sm font-medium">{{ 'activities.selectActivityFiles' | transloco }}</label>
+    <input #fileInput id="manual-import-files" hlmInput type="file" accept=".fit,.fit.gz,.gpx,.gpx.gz,.gz" multiple required (change)="files.set(fileInput.files)" />
+  </hlm-field>
 
   <hlm-dialog-footer>
-    <button hlmBtn hlmDialogClose type="button" variant="outline" [disabled]="importForm().submitting()">{{ 'common.cancel' | transloco }}</button>
-    <button hlmBtn type="submit" [disabled]="importForm().invalid() || importForm().submitting()">
+    <button hlmBtn hlmDialogClose type="button" variant="outline">{{ 'common.cancel' | transloco }}</button>
+    <button hlmBtn type="submit" [disabled]="!files()?.length">
       <ng-icon name="lucideDownload" />
-      {{ importForm().submitting() ? ('activities.importing' | transloco) : ('activities.import' | transloco) }}
+      {{ 'activities.import' | transloco }}
     </button>
   </hlm-dialog-footer>
 </form>

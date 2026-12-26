@@ -1,10 +1,10 @@
 import { sql } from 'drizzle-orm';
 import { bigint, boolean, customType, doublePrecision, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
-import type { ActivityRoute } from '../../shared/types/activity-route';
+import type { RouteMeasurements } from '../../shared/types/activity-route';
 
 // One recording leg's timestamps, speeds and heart rates, plus elevation in metres.
 // A missing reading stays null so later values still line up with the GPS points.
-type Measurements = ActivityRoute['features'][number]['properties'] & { elevations: (number | null)[] };
+type StoredMeasurements = RouteMeasurements & { elevations: (number | null)[] };
 
 // Each line contains GPS coordinates as [longitude, latitude] in decimal degrees.
 // SRID 4326 identifies the standard GPS coordinate system (WGS 84).
@@ -14,7 +14,7 @@ const track = customType<{ data: string }>({ dataType: () => 'geometry(MultiLine
 export const activities = pgTable('activities', {
   id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
   garminActivityId: bigint('garmin_activity_id', { mode: 'number' }).unique(),
-  fitSha256: text('fit_sha256').unique(),
+  fileSha256: text('file_sha256').unique(),
   activityType: text('activity_type').notNull(),
   activityName: text('activity_name').notNull(),
   averageSpeed: doublePrecision('average_speed'),
@@ -41,7 +41,7 @@ export const activities = pgTable('activities', {
 
   // One entry per line in route. For example, measurements[0].heartRates[2]
   // is the pulse at the third GPS point of the first line.
-  measurements: jsonb('measurements').$type<Measurements[]>(),
+  measurements: jsonb('measurements').$type<StoredMeasurements[]>(),
 
   // The overview uses a fixed angular tolerance (roughly 10 m at the equator).
   // This drops intermediate points, so only route can be indexed alongside measurements.

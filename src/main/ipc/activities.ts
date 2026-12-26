@@ -1,15 +1,22 @@
 import { ipcMain, type IpcMainInvokeEvent } from 'electron';
 import { z } from 'zod';
-import type { ActivityImportResult } from '../../shared/types/desktop-api';
+import type { GarminImportResult } from '../../shared/types/activity-import';
 import { withDatabase } from '../db/database';
 import { getActivityList, getActivityRoute, getUniqueSections, setActivityHidden } from '../activities/activities.repository.mts';
-import { importFitActivities } from '../activities/import-fit-activities';
+import { importActivityFiles } from '../activities/import-activity-files';
 import { deleteAllStoredActivities, deleteStoredActivity } from '../activities/delete-activities';
 import { importGarminActivities } from '../activities/import-garmin-activities';
 
 let importingActivities = false;
 
-const reportImportStatus = (event: IpcMainInvokeEvent) => (status: string) => event.senderFrame?.send('activities:import-status', status);
+async function runImport<T>(event: IpcMainInvokeEvent, operation: (reportStatus: (status: string) => void) => Promise<T>) {
+  importingActivities = true;
+  try {
+    return await operation((status) => event.senderFrame?.send('activities:import-status', status));
+  } finally {
+    importingActivities = false;
+  }
+}
 
 export const registerActivitiesIpc = () => {
   ipcMain.handle('activities:list', () => withDatabase(getActivityList));
@@ -17,26 +24,14 @@ export const registerActivitiesIpc = () => {
   ipcMain.handle('activities:unique-sections', (_event, id: number) => withDatabase((db) => getUniqueSections(db, id)));
   ipcMain.handle('activities:set-hidden', (_event, id: number, hideActivity: boolean) => withDatabase((db) => setActivityHidden(db, id, hideActivity)));
 
-  ipcMain.handle('activities:import-garmin', async (event): Promise<ActivityImportResult> => {
+  ipcMain.handle('activities:import-garmin', async (event): Promise<GarminImportResult> => {
     if (importingActivities) return { ok: false, code: 'import-failed' };
-
-    importingActivities = true;
-    try {
-      return await importGarminActivities(reportImportStatus(event));
-    } finally {
-      importingActivities = false;
-    }
+    return runImport(event, importGarminActivities);
   });
 
-  ipcMain.handle('activities:import-fit', async (event, filePaths: string[]) => {
+  ipcMain.handle('activities:import-files', (event, filePaths: string[]) => {
     if (importingActivities) throw new Error('Wait for the current import to finish.');
-
-    importingActivities = true;
-    try {
-      return await withDatabase((db) => importFitActivities(db, filePaths, reportImportStatus(event)));
-    } finally {
-      importingActivities = false;
-    }
+    return runImport(event, (reportStatus) => withDatabase((db) => importActivityFiles(db, filePaths, reportStatus)));
   });
 
   ipcMain.handle('activities:delete', (_event, id: number) => {

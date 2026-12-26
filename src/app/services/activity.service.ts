@@ -3,13 +3,24 @@ import { inject, Injectable, signal } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
 import type { ActivityListItem, ActivityWithRouteJson } from '../../shared/types/activity-list-item';
 import type { ActivityRoute } from '../../shared/types/activity-route';
-import type { ActivityImportErrorCode, ActivityImportResult } from '../../shared/types/desktop-api';
+import type { FileImportErrorCode, GarminImportErrorCode } from '../../shared/types/activity-import';
 import { AppStore } from '../app.store';
 
-const importErrorMessages: Record<ActivityImportErrorCode, string> = {
+const garminImportErrorMessages: Record<GarminImportErrorCode, string> = {
   'missing-api-key': 'activities.missingApiKey',
   'invalid-api-key': 'activities.invalidApiKey',
   'import-failed': 'activities.garminImportFailed',
+};
+
+const fileImportErrorMessages: Record<FileImportErrorCode, string> = {
+  'unsupported-file': 'activities.unsupportedFile',
+  'invalid-fit': 'activities.invalidFit',
+  'missing-session': 'activities.missingSession',
+  'invalid-gzip': 'activities.invalidGzip',
+  'invalid-gpx': 'activities.invalidGpx',
+  'missing-track': 'activities.missingTrack',
+  'missing-track-time': 'activities.missingTrackTime',
+  'read-failed': 'activities.readFailed',
 };
 
 const parseActivity = ({ simplifiedRoute, ...activity }: ActivityWithRouteJson): ActivityListItem => {
@@ -54,37 +65,25 @@ export class ActivityService {
   }
 
   async importGarmin() {
-    if (this.#appStore.activityActionsDisabled() || this.#appStore.garminKeyStatus() !== 'configured') return false;
-    this.#appStore.setActivityOperation('garmin-import');
-    try {
-      let result: ActivityImportResult;
-      try {
-        result = await window.desktopApi.activities.importGarmin((status) => this.#importStatus.set(status));
-      } catch (error) {
-        console.error('Garmin import failed.', error);
-        result = { ok: false, code: 'import-failed' };
+    if (this.#appStore.garminKeyStatus() !== 'configured') return false;
+    return this.#runImport('activities.garminImportFailed', async () => {
+      const result = await window.desktopApi.activities.importGarmin((status) => this.#importStatus.set(status));
+      if (!result.ok) {
+        if (result.code === 'missing-api-key') this.#appStore.setGarminKeyStatus('missing');
+        toast.error(translate(garminImportErrorMessages[result.code]));
+        return false;
       }
 
-      if (result.ok) {
-        if (result.importedCount > 0) await this.#refreshActivitiesAfterImport();
-        this.#appStore.recordCompletedActivityImport();
-        toast.success(result.importedCount === 0 ? translate('activities.noNewGarminActivities') : translate('activities.saved', { count: result.importedCount }));
-      } else {
-        if (result.code === 'missing-api-key') this.#appStore.setGarminKeyStatus('missing');
-        toast.error(translate(importErrorMessages[result.code]));
-      }
-      return result.ok;
-    } finally {
-      this.#importStatus.set(undefined);
-      this.#appStore.setActivityOperation(null);
-    }
+      if (result.importedCount > 0) await this.#refreshActivitiesAfterImport();
+      this.#appStore.recordCompletedActivityImport();
+      toast.success(result.importedCount === 0 ? translate('activities.noNewGarminActivities') : translate('activities.saved', { count: result.importedCount }));
+      return true;
+    });
   }
 
-  async importFit(files: readonly File[]) {
-    if (this.#appStore.activityActionsDisabled()) throw new Error(translate('activities.operationInProgress'));
-    this.#appStore.setActivityOperation('fit-import');
-    try {
-      const result = await window.desktopApi.activities.importFit(files, (status) => this.#importStatus.set(status));
+  importFiles(files: readonly File[]) {
+    return this.#runImport('activities.fileImportFailed', async () => {
+      const result = await window.desktopApi.activities.importFiles(files, (fileName) => this.#importStatus.set(translate('activities.processingFile', { fileName })));
       if (result.importedCount > 0) {
         await this.#refreshActivitiesAfterImport();
         this.#appStore.recordCompletedActivityImport();
@@ -92,7 +91,7 @@ export class ActivityService {
       const summary = translate('activities.summary', { imported: result.importedCount, skipped: result.skippedCount, failed: result.failures.length });
       if (result.failures.length > 0) {
         toast.warning(summary, {
-          description: result.failures.map(({ name, message }) => `${name} — ${message}`).join('\n'),
+          description: result.failures.map(({ name, code }) => `${name} — ${translate(fileImportErrorMessages[code])}`).join('\n'),
           classes: { description: '' },
           closeButton: true,
           duration: 20_000,
@@ -101,6 +100,21 @@ export class ActivityService {
         toast.success(summary);
       }
       return result;
+    });
+  }
+
+  async #runImport<T>(errorKey: string, operation: () => Promise<T>) {
+    if (this.#appStore.activityActionsDisabled()) {
+      toast.error(translate('activities.operationInProgress'));
+      return false;
+    }
+    this.#appStore.setActivityOperation('import');
+    try {
+      return await operation();
+    } catch (error) {
+      console.error('Activity import failed.', error);
+      toast.error(translate(errorKey));
+      return false;
     } finally {
       this.#importStatus.set(undefined);
       this.#appStore.setActivityOperation(null);

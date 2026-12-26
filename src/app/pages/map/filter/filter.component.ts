@@ -39,14 +39,14 @@ export class FilterComponent {
 
   readonly #activityOptions = computed(() =>
     this.#appStore.visibleActivities().map((activity) => {
-      const { beginTimestamp, locationName } = activity;
+      const { beginTimestamp, locationName, activityName } = activity;
       const year = beginTimestamp === null ? null : new Date(beginTimestamp).getFullYear();
       const hasDate = year !== null && !Number.isNaN(year);
       return {
         activity,
         value: String(activity.id),
         year: hasDate ? year : null,
-        label: `${this.#activityStart.transform(hasDate ? beginTimestamp : null, false)} ${locationName}`,
+        label: `${this.#activityStart.transform(hasDate ? beginTimestamp : null, false)} ${locationName.trim() || activityName}`.trimEnd(),
       };
     }),
   );

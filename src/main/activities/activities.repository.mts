@@ -7,7 +7,7 @@ import { activities, routeParts } from '../db/schema.mts';
 
 export type NewActivity = Omit<typeof activities.$inferInsert, 'id' | 'importedAt' | 'route' | 'measurements'> & { route: ActivityRoute | null };
 
-// FIT can omit elevation at individual points. A PostGIS geometry has a fixed
+// Tracks can omit elevation at individual points. A PostGIS geometry has a fixed
 // dimension, so store height with the other nullable per-point measurements.
 function toRow({ route, ...activity }: NewActivity) {
   if (!route?.features.length) return activity;

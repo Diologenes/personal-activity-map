@@ -1,14 +1,7 @@
+import type { GarminImportResult, FileImportResult } from './activity-import';
 import type { ActivityRoute, UniqueSections } from './activity-route';
 import type { AppTheme, Language, MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
 import type { ActivityWithRouteJson } from './activity-list-item';
-
-export type ActivityImportErrorCode = 'missing-api-key' | 'invalid-api-key' | 'import-failed';
-export type ActivityImportResult = { ok: true; importedCount: number } | { ok: false; code: ActivityImportErrorCode };
-export type ManualImportResult = {
-  importedCount: number;
-  skippedCount: number;
-  failures: { name: string; message: string }[];
-};
 
 export type DesktopApi = {
   readonly isMac: boolean;
@@ -23,8 +16,8 @@ export type DesktopApi = {
     openLocalDataDirectory: () => Promise<void>;
   };
   activities: {
-    importGarmin: (onStatus: (status: string) => void) => Promise<ActivityImportResult>;
-    importFit: (files: readonly File[], onStatus: (status: string) => void) => Promise<ManualImportResult>;
+    importGarmin: (onStatus: (status: string) => void) => Promise<GarminImportResult>;
+    importFiles: (files: readonly File[], onStatus: (fileName: string) => void) => Promise<FileImportResult>;
     list: () => Promise<ActivityWithRouteJson[]>;
     getRoute: (id: number) => Promise<ActivityRoute | null>;
     getUniqueSections: (id: number) => Promise<UniqueSections>;
