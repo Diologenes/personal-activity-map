@@ -1,6 +1,6 @@
-import { translate } from '@jsverse/transloco';
 import type { FeatureCollection, MultiLineString } from 'geojson';
 import {
+  type LngLat,
   LngLatBounds,
   Map as MapLibreMap,
   Marker,
@@ -14,15 +14,12 @@ import {
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import type { ActivityListItem } from '../../../shared/types/activity-list-item';
-import { ActivityDistancePipe } from '../../pipes/activity-distance.pipe';
-import type { ElevationPoint } from './elevation-profile/elevation-profile';
-import { addRouteEndpointLabels } from './route-endpoint-labels';
+import { addRouteEndpointLabels, type EndpointElements } from './route-endpoint-labels';
 import { baseMapStyle, defaultMapDesign, dialogUniqueRouteWeight, mapThemes, type MapDesign, type MapThemeConfig } from './themes/map-themes';
 
 setWorkerUrl(workerUrl);
 
 const emptyRoutes: FeatureCollection<MultiLineString> = { type: 'FeatureCollection', features: [] };
-const activityDistance = new ActivityDistancePipe();
 const isHovered: ExpressionSpecification = ['boolean', ['feature-state', 'hover'], false];
 
 function getRouteBounds(route: MultiLineString): LngLatBounds {
@@ -33,13 +30,6 @@ function getRouteBounds(route: MultiLineString): LngLatBounds {
   return bounds;
 }
 
-function formatElapsedTime(elapsedTime: number | null): string {
-  if (elapsedTime === null) return '—';
-
-  const seconds = Math.floor(elapsedTime);
-  return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60].map((part) => String(part).padStart(2, '0')).join(':');
-}
-
 abstract class RouteMap {
   protected readonly map: MapLibreMap;
   protected routes = emptyRoutes;
@@ -47,7 +37,11 @@ abstract class RouteMap {
   protected activeTheme: MapThemeConfig = mapThemes[defaultMapDesign.theme];
   #lineWidth = defaultMapDesign.routeWeight;
 
-  protected constructor(container: HTMLElement, zoomPosition: 'top-left' | 'top-right') {
+  #endpointLabels: Marker[] = [];
+  readonly #elements: EndpointElements;
+
+  protected constructor(container: HTMLElement, elements: EndpointElements, zoomPosition: 'top-left' | 'top-right') {
+    this.#elements = elements;
     // At the same scale MapLibre's 512px tiles are one zoom level below 256px tiles.
     this.map = new MapLibreMap({
       container,
@@ -80,7 +74,13 @@ abstract class RouteMap {
     }
   }
 
+  protected setEndpoints(route: MultiLineString | null): void {
+    for (const label of this.#endpointLabels) label.remove();
+    this.#endpointLabels = route ? addRouteEndpointLabels(this.map, route, this.#elements) : [];
+  }
+
   destroy(): void {
+    this.setEndpoints(null);
     this.map.remove();
   }
 
@@ -116,7 +116,6 @@ abstract class RouteMap {
 
   protected fitRoutes(bounds: LngLatBounds, horizontalPadding: number, leftInset = 0, bottomInset = 0): void {
     if (bounds.isEmpty()) return;
-    this.map.resize();
     this.map.fitBounds(bounds, {
       padding: { left: leftInset + horizontalPadding, top: 24, right: horizontalPadding, bottom: bottomInset + 24 },
       maxZoom: 15,
@@ -127,12 +126,11 @@ abstract class RouteMap {
 
 export class ActivityMap extends RouteMap {
   readonly #routeBounds = new Map<number, LngLatBounds>();
-  #endpointLabels: Marker[] = [];
   #hoveredId?: number;
   #hasSingleRoute = false;
 
-  constructor(container: HTMLElement, onLoad: () => void, onRouteClick: (activityId: number) => void) {
-    super(container, 'top-right');
+  constructor(container: HTMLElement, elements: EndpointElements, onLoad: () => void, onRouteClick: (activityId: number) => void) {
+    super(container, elements, 'top-right');
     this.map.once('load', onLoad);
     this.map.on('mousemove', ({ point }) => this.#hoverRoute(this.#routeAt(point)));
     this.map.on('mouseout', () => this.#hoverRoute(undefined));
@@ -164,9 +162,7 @@ export class ActivityMap extends RouteMap {
     else this.routeFilter = ['match', ['id'], ids, true, false];
     if (this.map.getLayer('routes')) this.map.setFilter('routes', this.routeFilter);
 
-    for (const label of this.#endpointLabels) label.remove();
-    const route = this.#hasSingleRoute ? activities[0].simplifiedRoute : null;
-    this.#endpointLabels = route ? addRouteEndpointLabels(this.map, route) : [];
+    this.setEndpoints(this.#hasSingleRoute ? activities[0].simplifiedRoute : null);
 
     const bounds = new LngLatBounds();
     for (const id of ids) {
@@ -179,6 +175,7 @@ export class ActivityMap extends RouteMap {
     const leftInset = controlsBounds.bottom > mapBounds.top ? controlsBounds.right - mapBounds.left : 0;
     const detailsBounds = routeDetails?.getBoundingClientRect();
     const bottomInset = detailsBounds ? Math.max(0, mapBounds.bottom - detailsBounds.top) : 0;
+    this.map.resize();
     this.fitRoutes(bounds, this.#hasSingleRoute ? 40 : 24, leftInset, bottomInset);
   }
 
@@ -208,15 +205,15 @@ export class ActivityMap extends RouteMap {
 export class ActivityDetailMap extends RouteMap {
   readonly #profileMarker: Marker;
 
-  constructor(container: HTMLElement, route: MultiLineString) {
-    super(container, 'top-left');
+  constructor(container: HTMLElement, route: MultiLineString, tooltip: HTMLElement, elements: EndpointElements) {
+    super(container, elements, 'top-left');
     this.routes = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: route }] };
-    addRouteEndpointLabels(this.map, route);
-    this.fitRoutes(getRouteBounds(route), 40);
+    this.setEndpoints(route);
+    const bounds = getRouteBounds(route);
+    this.map.on('resize', () => this.fitRoutes(bounds, 40));
+    this.map.resize();
 
-    const tooltip = document.createElement('div');
-    tooltip.className = 'route-profile-tooltip';
-    this.#profileMarker = new Marker({ element: tooltip, anchor: 'bottom', offset: [0, -12] });
+    this.#profileMarker = new Marker({ element: tooltip, anchor: 'bottom', offset: [0, -12] }).setLngLat(this.map.getCenter()).addTo(this.map);
   }
 
   #uniqueSections: MultiLineString | null = null;
@@ -242,16 +239,12 @@ export class ActivityDetailMap extends RouteMap {
     });
   }
 
-  setProfilePoint(point: ElevationPoint | null): void {
-    if (!point) {
-      this.#profileMarker.remove();
-      return;
-    }
-
-    const { position, elapsedTime, elevation, distance } = point;
-    const tooltip = this.#profileMarker.getElement();
-    tooltip.textContent = `${formatElapsedTime(elapsedTime)} · ${translate('units.meters', { value: Math.round(elevation) })} · ${activityDistance.transform(distance)}`;
+  setProfilePosition(position: LngLat): void {
     this.#profileMarker.setLngLat(position);
-    if (!tooltip.isConnected) this.#profileMarker.addTo(this.map);
+  }
+
+  override destroy(): void {
+    this.#profileMarker.remove();
+    super.destroy();
   }
 }

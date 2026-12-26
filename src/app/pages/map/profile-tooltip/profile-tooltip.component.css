@@ -1,0 +1,23 @@
+span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+ng-icon {
+  font-size: 14px;
+  color: var(--primary);
+}
+
+:host::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -13px;
+  transform: translate(-50%, 50%);
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--primary);
+}

@@ -7,6 +7,12 @@ export type ActivitySummary = {
   activityName: string;
   beginTimestamp: number | null;
   distance: number | null;
+  averageSpeed: number | null;
+  avgHeartRate: number | null;
+  maxHeartRate: number | null;
+  calories: number | null;
+  deviceManufacturer: string | null;
+  deviceName: string | null;
   elevationGain: number | null;
   duration: number | null;
   locationName: string;

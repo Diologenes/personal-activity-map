@@ -2,7 +2,7 @@ import { bisector, extent } from 'd3-array';
 import { LngLat } from 'maplibre-gl';
 import type { ActivityRoute } from '../../../../shared/types/activity-route';
 
-export type ElevationPoint = { distance: number; elevation: number; elapsedTime: number | null; position: LngLat };
+export type ElevationPoint = { distance: number; elevation: number; elapsedTime: number | null; speed: number | null; heartRate: number | null; position: LngLat };
 
 const byDistance = bisector<ElevationPoint, number>((point) => point.distance);
 
@@ -32,7 +32,9 @@ export function buildElevationProfile(route: ActivityRoute) {
         continue;
       }
 
-      points.push({ distance, elevation, position, elapsedTime });
+      const speed = properties.speeds[index] ?? null;
+      const heartRate = properties.heartRates[index] ?? null;
+      points.push({ distance, elevation, position, elapsedTime, speed, heartRate });
       if (points.length === 2) segments.push(points);
     }
   }

@@ -12,9 +12,12 @@ import { FilterComponent } from './filter/filter.component';
 import { ActivitySummaryComponent } from './activity-summary/activity-summary.component';
 import { SettingsService } from '../../services/settings.service';
 
+import { RouteEndpointLabelsComponent } from './route-endpoint-labels/route-endpoint-labels.component';
+
 @Component({
   selector: 'app-map',
   imports: [
+    RouteEndpointLabelsComponent,
     TranslocoPipe,
     FilterComponent,
     ActivitiesSummaryComponent,
@@ -57,13 +60,17 @@ export class MapComponent {
     if (this.activityId()) void this.#router.navigate(['/'], { replaceUrl: true });
   }
 
+  private readonly endpointLabels = viewChild(RouteEndpointLabelsComponent);
+
   constructor() {
     afterRenderEffect((onCleanup) => {
+      const labels = this.endpointLabels();
       const container = this.mapContainer()?.nativeElement;
-      if (!container) return;
+      if (!labels || !container) return;
 
       const activityMap = new ActivityMap(
         container,
+        labels.elements,
         () => this.mapReady.set(true),
         (id) => this.openActivity(id),
       );

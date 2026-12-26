@@ -4,7 +4,9 @@
   @if (route.isLoading()) {
     <app-component-status-box class="absolute inset-0 content-center" icon="spinner" [title]="'map.loadingRoute' | transloco" />
   } @else if (geometry()) {
+    <app-route-endpoint-labels />
     <div #mapContainer class="activity-map absolute inset-0"></div>
+    <app-profile-tooltip [point]="hoveredPoint()" />
 
     <button
       hlmToggle
@@ -31,9 +33,22 @@
   }
 </div>
 
-<div class="flex max-h-[60%] shrink-0 overflow-y-auto border-t border-border bg-background">
-  <app-activity-summary [compact]="true" [activity]="activity()" class="w-1/5 min-w-[min(22rem,42%)] px-3 py-4 sm:px-4" />
+<div class="flex max-h-[60%] shrink-0 flex-col overflow-y-auto border-t border-border bg-background md:flex-row">
+  <section class="w-full px-3 py-4 sm:px-4 md:w-4/12">
+    <h3 class="text-sm font-semibold wrap-anywhere">{{ activity().activityName }}</h3>
+    @let element = activity();
+    <dl class="mt-2 grid grid-cols-3 gap-x-3 gap-y-2 text-sm tabular-nums sm:grid-cols-4 md:grid-cols-2 lg:grid-cols-3">
+      <div appPropertyValue="common.distance" [value]="element.distance | activityDistance"></div>
+      <div appPropertyValue="common.duration" [value]="element.duration | activityDuration"></div>
+      <div appPropertyValue="activities.averageSpeed" [value]="element.averageSpeed === null ? null : speedFormat.format(element.averageSpeed * 3.6) + ' km/h'"></div>
+      <div appPropertyValue="map.elevationGain" [value]="element.elevationGain === null ? null : ('units.meters' | transloco: { value: round(element.elevationGain) })"></div>
+      <div appPropertyValue="activities.avgHeartRate" [value]="element.avgHeartRate === null ? null : element.avgHeartRate + ' bpm'"></div>
+      <div appPropertyValue="activities.maxHeartRate" [value]="element.maxHeartRate === null ? null : element.maxHeartRate + ' bpm'"></div>
+      <div appPropertyValue="activities.calories" [value]="element.calories === null ? null : round(element.calories) + ' kcal'"></div>
+      <div appPropertyValue="map.date" [value]="element.beginTimestamp | activityStart: false"></div>
+    </dl>
+  </section>
   @if (route.value(); as original) {
-    <app-elevation-profile [route]="original" class="flex-1 border-l border-border px-3 py-4 sm:px-5" />
+    <app-elevation-profile [route]="original" class="h-44 shrink-0 border-t border-border px-3 py-4 sm:px-5 md:h-auto md:flex-1 md:border-t-0 md:border-l" />
   }
 </div>

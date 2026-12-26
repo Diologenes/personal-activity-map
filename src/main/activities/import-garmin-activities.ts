@@ -59,8 +59,9 @@ export const importGarminActivities = async (reportStatus: (status: string) => v
     reportStatus('Reading activity archives ...');
     const newActivities: NewActivity[] = [];
     for (const activity of activities) {
-      const { route, elevationGain } = await readActivityFromArchive(getGarminArchivePath(activity.activityId));
+      const { route, elevationGain, metrics } = await readActivityFromArchive(getGarminArchivePath(activity.activityId));
       newActivities.push({
+        ...metrics,
         garminActivityId: activity.activityId,
         activityType: activity.activityType.typeKey,
         activityName: activity.activityName,

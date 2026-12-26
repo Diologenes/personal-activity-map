@@ -1,13 +1,13 @@
 @if (profile(); as chart) {
   <section [attr.aria-label]="'map.elevationProfile' | transloco" class="grid grid-cols-1">
-    <figure class="grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] gap-x-3 gap-y-1 pt-1.5">
+    <figure class="grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] gap-x-0 gap-y-1 pt-1.5 lg:gap-x-3">
       <div aria-hidden="true" class="-my-1.5 flex flex-col justify-between text-right text-xs leading-3 text-subtle-foreground tabular-nums">
-        <span>{{ 'units.meters' | transloco: { value: (chart.top | number) } }}</span>
-        <span>{{ 'units.meters' | transloco: { value: ((chart.top + chart.bottom) / 2 | number) } }}</span>
-        <span>{{ 'units.meters' | transloco: { value: (chart.bottom | number) } }}</span>
+        <span class="hidden lg:block">{{ 'units.meters' | transloco: { value: (chart.top | number) } }}</span>
+        <span class="hidden lg:block">{{ 'units.meters' | transloco: { value: ((chart.top + chart.bottom) / 2 | number) } }}</span>
+        <span class="hidden lg:block">{{ 'units.meters' | transloco: { value: (chart.bottom | number) } }}</span>
       </div>
       <div class="relative min-w-0">
-        <div aria-hidden="true" class="absolute inset-0 flex flex-col justify-between">
+        <div aria-hidden="true" class="absolute inset-0 hidden flex-col justify-between lg:flex">
           <div class="border-t border-border"></div>
           <div class="border-t border-border"></div>
           <div class="border-t border-border"></div>
