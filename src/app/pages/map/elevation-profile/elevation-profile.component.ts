@@ -1,6 +1,6 @@
 import { TranslocoPipe } from '@jsverse/transloco';
 import { DecimalPipe } from '@angular/common';
-import { afterRenderEffect, Component, computed, ElementRef, input, linkedSignal, viewChild } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, input, model, viewChild } from '@angular/core';
 import type { ActivityRoute } from '../../../../shared/types/activity-route';
 import { buildElevationProfile, findElevationPoint, type ElevationPoint } from './elevation-profile';
 
@@ -18,7 +18,7 @@ export class ElevationProfileComponent {
 
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('chartCanvas');
   protected readonly profile = computed(() => buildElevationProfile(this.route()));
-  readonly hoveredPoint = linkedSignal({ source: this.profile, computation: (): ElevationPoint | null => null });
+  readonly hoveredPoint = model<ElevationPoint | null>(null);
 
   constructor() {
     afterRenderEffect((onCleanup) => {

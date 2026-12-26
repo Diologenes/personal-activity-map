@@ -1,5 +1,5 @@
 import { TranslocoPipe } from '@jsverse/transloco';
-import { afterRenderEffect, Component, computed, ElementRef, inject, input, resource, signal, viewChild } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, inject, input, linkedSignal, resource, signal, viewChild } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCircleQuestionMark, lucideRoad } from '@ng-icons/lucide';
 import { HlmTooltip } from '@spartan-ng/helm/tooltip';
@@ -18,6 +18,7 @@ import { ActivityDurationPipe } from '../../../pipes/activity-duration.pipe';
 import { PropertyValueComponent } from '../../../components/property-value/property-value.component';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
 import { ProfileTooltipComponent } from '../profile-tooltip/profile-tooltip.component';
+import type { ElevationPoint } from '../elevation-profile/elevation-profile';
 import { ElevationProfileComponent } from '../elevation-profile/elevation-profile.component';
 import { dialogRouteWeight, mapThemes, type MapTheme } from '../themes/map-themes';
 
@@ -53,10 +54,8 @@ export class ActivityDetailsComponent {
 
   readonly #activityService = inject(ActivityService);
   private readonly container = viewChild<ElementRef<HTMLDivElement>>('mapContainer');
-  private readonly profile = viewChild(ElevationProfileComponent);
   private readonly tooltip = viewChild(ProfileTooltipComponent, { read: ElementRef<HTMLElement> });
   private readonly endpointLabels = viewChild(RouteEndpointLabelsComponent);
-  protected readonly hoveredPoint = computed(() => this.profile()?.hoveredPoint() ?? null);
   readonly #map = signal<ActivityDetailMap | null>(null);
 
   protected readonly route = resource({
@@ -64,6 +63,8 @@ export class ActivityDetailsComponent {
     loader: ({ params }) => this.#activityService.getRoute(params),
     defaultValue: null,
   });
+
+  protected readonly hoveredPoint = linkedSignal({ source: this.route.value, computation: (): ElevationPoint | null => null });
 
   protected readonly geometry = computed<MultiLineString | null>(() => {
     const route = this.route.value();
