@@ -82,7 +82,15 @@ const createWindow = () => {
   //mainWindow.webContents.openDevTools();
 };
 
-if (!squirrelStartup) {
+if (!squirrelStartup && !app.requestSingleInstanceLock()) {
+  app.quit();
+} else if (!squirrelStartup) {
+  app.on('second-instance', () => {
+    const [window] = BrowserWindow.getAllWindows();
+    if (window?.isMinimized()) window.restore();
+    window?.focus();
+  });
+
   if (process.platform === 'win32' && app.isPackaged) {
     // Match the ID Squirrel assigns to the app's shortcuts.
     app.setAppUserModelId(`com.squirrel.personal_activity_map.${path.basename(process.execPath, '.exe')}`);

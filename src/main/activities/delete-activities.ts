@@ -1,24 +1,18 @@
-import { rmSync } from 'node:fs';
-import { compactDatabase } from '../db/database';
+import { rm } from 'node:fs/promises';
+import type { PgliteDatabase } from 'drizzle-orm/pglite';
+import { deleteActivity, deleteAllActivities, getGarminActivityId } from './activities.repository.mts';
 import { logger } from '../utils/logger';
-import { deleteActivity, deleteAllActivities, getGarminActivityId } from './activities.repository';
-import { garminDownloadDirectory, getGarminArchivePath } from './garmin/garmin-archives';
+import { garminDownloadDirectory, getGarminArchivePath } from '../utils/paths';
 
-export const deleteStoredActivity = (id: number): void => {
+export const deleteStoredActivity = async (db: PgliteDatabase, id: number) => {
   logger.info(`Deleting activity for "${id}"...`);
-  const garminActivityId = getGarminActivityId(id);
-  if (garminActivityId !== null) rmSync(getGarminArchivePath(garminActivityId), { force: true });
-  deleteActivity(id);
+  const garminActivityId = await getGarminActivityId(db, id);
+  if (garminActivityId !== null) await rm(getGarminArchivePath(garminActivityId), { force: true });
+  await deleteActivity(db, id);
 };
 
-export const deleteAllStoredActivities = (deleteGarminDownloads: boolean): void => {
+export const deleteAllStoredActivities = async (db: PgliteDatabase, deleteGarminDownloads: boolean) => {
   logger.info('Deleting all activities...');
-  deleteAllActivities();
-  if (deleteGarminDownloads === true) rmSync(garminDownloadDirectory, { recursive: true, force: true });
-
-  try {
-    compactDatabase();
-  } catch (error) {
-    logger.warn('Could not reclaim disk space after deleting local activity data. %O', error);
-  }
+  await deleteAllActivities(db);
+  if (deleteGarminDownloads) await rm(garminDownloadDirectory, { recursive: true, force: true });
 };

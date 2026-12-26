@@ -14,9 +14,14 @@
       variant="outline"
       size="sm"
       class="absolute bottom-7 left-3 gap-2 bg-background shadow-md hover:bg-muted"
+      [attr.aria-busy]="sections.isLoading()"
       [state]="settings.showUniqueSections() ? 'on' : 'off'"
       (stateChange)="settings.saveUniqueSections($event === 'on')">
-      <ng-icon name="lucideRoad" [style.color]="settings.showUniqueSections() ? uniqueColor() : 'var(--muted-foreground)'" />
+      @if (sections.isLoading()) {
+        <hlm-spinner [style.color]="uniqueColor()" />
+      } @else {
+        <ng-icon name="lucideRoad" [style.color]="settings.showUniqueSections() ? uniqueColor() : 'var(--muted-foreground)'" />
+      }
       @if (sections.hasValue() && sections.value().percentage !== null) {
         <span class="font-semibold tabular-nums">{{ sections.value().percentage }}%</span>
       }

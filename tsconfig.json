@@ -3,6 +3,7 @@
     "target": "ESNext",
     "module": "preserve",
     "moduleResolution": "bundler",
+    "rewriteRelativeImportExtensions": true,
     "allowJs": true,
     "skipLibCheck": true,
     "esModuleInterop": true,

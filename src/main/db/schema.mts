@@ -1,0 +1,62 @@
+import { sql } from 'drizzle-orm';
+import { bigint, boolean, customType, doublePrecision, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import type { ActivityRoute } from '../../shared/types/activity-route';
+
+// One recording leg's timestamps, speeds and heart rates, plus elevation in metres.
+// A missing reading stays null so later values still line up with the GPS points.
+type Measurements = ActivityRoute['features'][number]['properties'] & { elevations: (number | null)[] };
+
+// Each line contains GPS coordinates as [longitude, latitude] in decimal degrees.
+// SRID 4326 identifies the standard GPS coordinate system (WGS 84).
+// Separate lines keep the map from drawing a connection across a recording pause.
+const track = customType<{ data: string }>({ dataType: () => 'geometry(MultiLineString,4326)' });
+
+export const activities = pgTable('activities', {
+  id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+  garminActivityId: bigint('garmin_activity_id', { mode: 'number' }).unique(),
+  fitSha256: text('fit_sha256').unique(),
+  activityType: text('activity_type').notNull(),
+  activityName: text('activity_name').notNull(),
+  averageSpeed: doublePrecision('average_speed'),
+  maxSpeed: doublePrecision('max_speed'),
+  avgHeartRate: integer('avg_heart_rate'),
+  maxHeartRate: integer('max_heart_rate'),
+  deviceManufacturer: text('device_manufacturer'),
+  deviceName: text('device_name'),
+  avgElevation: doublePrecision('avg_elevation'),
+  elevationGain: doublePrecision('elevation_gain'),
+  beginTimestamp: bigint('begin_timestamp', { mode: 'number' }),
+  calories: doublePrecision('calories'),
+  distance: doublePrecision('distance'),
+  duration: doublePrecision('duration'),
+  locationName: text('location_name').notNull(),
+  movingDuration: doublePrecision('moving_duration'),
+  importSource: text('import_source').notNull(),
+  importedAt: timestamp('imported_at', { withTimezone: true }).defaultNow().notNull(),
+  hideActivity: boolean('hide_activity').notNull().default(false),
+
+  // Full GPS track for the detail map and unique section comparisons.
+  // Activities without a GPS track leave all three fields null.
+  route: track('route'),
+
+  // One entry per line in route. For example, measurements[0].heartRates[2]
+  // is the pulse at the third GPS point of the first line.
+  measurements: jsonb('measurements').$type<Measurements[]>(),
+
+  // The overview uses a fixed angular tolerance (roughly 10 m at the equator).
+  // This drops intermediate points, so only route can be indexed alongside measurements.
+  preview: track('preview').generatedAlwaysAs(sql`simplify_route(route)`),
+});
+
+// Maintained by the index_route_parts trigger. Each row covers up to 64 GPS edges.
+const routePart = customType<{ data: string }>({ dataType: () => 'geography(LineString,4326)' });
+export const routeParts = pgTable(
+  'route_parts',
+  {
+    activityId: integer('activity_id')
+      .notNull()
+      .references(() => activities.id, { onDelete: 'cascade' }),
+    path: routePart('path').notNull(),
+  },
+  (table) => [index('route_parts_activity_idx').on(table.activityId), index('route_parts_gist').using('gist', table.path)],
+);

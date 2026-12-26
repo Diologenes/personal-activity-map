@@ -62,7 +62,6 @@
   "map.loadingMap": "Chargement de la carte",
   "map.couldNotLoadActivities": "Impossible de charger les activités",
   "map.closeActivityDetails": "Fermer les détails de l’activité",
-  "map.couldNotCompareGpsTracks": "Impossible de comparer les traces GPS.",
   "map.activityDetails": "Détails de l’activité",
   "map.loadingRoute": "Chargement du tracé",
   "map.uniqueSectionsTooltip": "Affiche les portions de ce tracé qui ne figurent dans aucune autre activité.",

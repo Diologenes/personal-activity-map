@@ -4,9 +4,8 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { gunzip } from 'node:zlib';
 import type { ManualImportResult } from '../../shared/types/desktop-api';
-import { logger } from '../utils/logger';
-import { insertNewActivities, type NewActivity } from './activities.repository';
-import { encodeRoutes } from './encode-routes.mjs';
+import type { PgliteDatabase } from 'drizzle-orm/pglite';
+import { insertNewActivities, type NewActivity } from './activities.repository.mts';
 import { getFitMetrics, readFitActivity, sumFitValues } from './fit-activity-reader';
 
 const decompress = promisify(gunzip);
@@ -42,28 +41,25 @@ const readManualActivity = async (filePath: string): Promise<NewActivity> => {
     calories: sumFitValues(sessions.map(({ totalCalories }) => totalCalories)),
     averageSpeed: sessions.length === 1 ? (sessions[0].enhancedAvgSpeed ?? sessions[0].avgSpeed) : null,
     avgElevation: sessions.length === 1 ? (sessions[0].enhancedAvgAltitude ?? sessions[0].avgAltitude) : null,
-    ...encodeRoutes({ type: 'FeatureCollection', features }),
+    route: { type: 'FeatureCollection', features },
   };
 };
 
-export const importFitActivities = async (filePaths: readonly string[], reportStatus: (status: string) => void): Promise<ManualImportResult> => {
-  logger.info('Importing FIT activities...');
-  const activities: NewActivity[] = [];
+export const importFitActivities = async (db: PgliteDatabase, filePaths: readonly string[], reportStatus: (status: string) => void): Promise<ManualImportResult> => {
   const failures: ManualImportResult['failures'] = [];
 
-  for (const filePath of filePaths) {
-    const name = path.basename(filePath) || 'Unknown file';
-    reportStatus(`Processing file ${name} ...`);
-    logger.info(`Importing from "${filePath}"...`);
-    try {
-      activities.push(await readManualActivity(filePath));
-    } catch (error) {
-      logger.warn('Could not import FIT file %s. %O', name, error);
-      const message = error instanceof Error && !('path' in error) ? error.message : 'Could not read the file.';
-      failures.push({ name, message });
+  async function* readFiles() {
+    for (const filePath of filePaths) {
+      const name = path.basename(filePath) || 'Unknown file';
+      reportStatus(`Processing file ${name} ...`);
+      try {
+        yield await readManualActivity(filePath);
+      } catch (error) {
+        const message = error instanceof Error && !('path' in error) ? error.message : 'Could not read the file.';
+        failures.push({ name, message });
+      }
     }
   }
-
-  const importedCount = activities.length > 0 ? insertNewActivities(activities) : 0;
-  return { importedCount, skippedCount: activities.length - importedCount, failures };
+  const importedCount = await insertNewActivities(db, readFiles());
+  return { importedCount, skippedCount: filePaths.length - failures.length - importedCount, failures };
 };

@@ -146,10 +146,8 @@ vite.config.ts.timestamp-*
 # Electron-Forge
 out/
 
-# Local SQLite database files
-*.sqlite
-*.sqlite-shm
-*.sqlite-wal
+# Local PGlite database
+/pglite/
 
 # .idea
 .idea/

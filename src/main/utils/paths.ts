@@ -9,3 +9,6 @@ export const getLocalDataDirectory = () => path.join(app.getPath('appData'), 'Pe
 export const getMigrationsDirectory = () => getResourcePath('drizzle');
 export const getAppIconPath = () => getResourcePath('app-icon.png', 'assets');
 export const getLicensesPath = () => getResourcePath('THIRD-PARTY-LICENSES.txt', 'assets');
+
+export const garminDownloadDirectory = path.join(getLocalDataDirectory(), 'garmin-downloads');
+export const getGarminArchivePath = (activityId: number) => path.join(garminDownloadDirectory, `${activityId}.zip`);

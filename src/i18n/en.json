@@ -62,7 +62,6 @@
   "map.loadingMap": "Loading map",
   "map.couldNotLoadActivities": "Could not load activities",
   "map.closeActivityDetails": "Close activity details",
-  "map.couldNotCompareGpsTracks": "Could not compare GPS tracks.",
   "map.activityDetails": "Activity details",
   "map.loadingRoute": "Loading route",
   "map.uniqueSectionsTooltip": "Shows parts of this route that don’t appear in any other activity.",

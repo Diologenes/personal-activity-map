@@ -1,4 +1,4 @@
-import type { FeatureCollection, LineString } from 'geojson';
+import type { FeatureCollection, LineString, MultiLineString } from 'geojson';
 
 export type ActivityRoute = FeatureCollection<
   LineString,
@@ -9,3 +9,8 @@ export type ActivityRoute = FeatureCollection<
     heartRates: (number | null)[]; // bpm
   }
 >;
+
+export type UniqueSections = {
+  geometry: MultiLineString;
+  percentage: number | null;
+};
