@@ -1,6 +1,6 @@
 {
   "name": "personal-activity-map",
-  "version": "1.0.10",
+  "version": "1.0.11",
   "private": true,
   "description": "Personal Activity Map for Garmin Connect, FIT and GPX files",
   "keywords": [],
