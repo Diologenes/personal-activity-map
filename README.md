@@ -18,27 +18,35 @@ Personal Activity Map brings your Garmin Connect activities and local FIT files 
 
 ### Map
 
-Show all your GPS routes at once, filter them by year, or pick a single activity. The map summarizes the distance and duration of the routes on screen. Choose **Default** or **Dark** under **Settings → Appearance**. Adjust **Line width** on the map to make dense routes easier to read.
+Explore all your GPS tracks on one map or filter by year and activity. The summary shows the number of selected routes, their total distance, and the time you spent on them.
 
-![Map showing GPS routes from all years in the default theme](docs/images/map-1.png)
+[![Default map showing routes around Hanover and the Deister hills](docs/images/map-1-monitor.png)](docs/images/map-1.png)
 
-![Dark map showing routes from all years, with a summary of their count, distance, and duration](docs/images/map-2.png)
+Zoom in to see how your routes connect. Use **Line width** to distinguish overlapping tracks. You can switch between the **Default** and **Dark** maps under **Settings → Appearance**.
 
-The overview uses routes simplified with a 10-meter tolerance. Select an activity to load the original GPS track and see its distance, duration, location, and date. When elevation data is available, hover over the elevation profile to see the corresponding position on the route.
+[![Dark map with yellow routes around Lake Maschsee and southern Hanover](docs/images/map-2-monitor.png)](docs/images/map-2.png)
 
-![Detail view](docs/images/map-3.png)
+### Activity details and elevation profile
 
-In the detail map, turn on **Unique sections** to highlight stretches in pink that appear only in the selected activity. The comparison runs on demand and includes earlier, later and hidden activities. It compares both directions with a 25-meter GPS tolerance, so nearby parallel paths can count as the same route.
+Click a route on the map or an activity name in the list to open the original GPS track. The overview simplifies tracks with a 10-meter tolerance. The detail view uses the full route and marks the start with **A** and the finish with **B**.
 
-![Activity detail with unique sections highlighted in pink](docs/images/map-4.png)
+Hover over the elevation profile to follow your position on the map. The tooltip shows elapsed time, distance, elevation, speed, and heart rate at that point. A dash indicates a missing measurement.
+
+[![Elevation profile for a ride near Bodenwerder with a map tooltip showing speed and heart rate at the selected point](docs/images/map-3-monitor.png)](docs/images/map-3.png)
+
+Turn on **Unique sections** to see which stretches you covered only on this activity. The app highlights them in pink and shows their share of the route. It compares both directions against all other activities, including hidden ones. Paths within 25 meters of each other can count as the same route.
+
+[![Dark detail map with 55% of the route highlighted in pink as unique sections](docs/images/map-4-monitor.png)](docs/images/map-4.png)
 
 ### Activities and yearly statistics
 
-Browse your activity list and see how many activities you recorded each year, how far you went, and how much time you spent. The yearly overview includes averages, your longest activities by distance and duration, and a chart of distance by month.
+Use the arrows beside the year to compare yearly totals, averages, and your longest activities. The monthly chart shows how your distance varied over the year.
 
-Use **Hide activity** to leave an activity in your list while excluding it from the map and statistics. You can show it again or delete its local copy. Activities without a GPS track still appear in the list.
+Each activity card shows distance, duration, average speed, elevation gain, average and maximum heart rate, and calories when available. The footer identifies the recording device and import source. Activities without GPS tracks still appear in the list.
 
-![Activities page showing yearly totals, averages, longest activities, a monthly distance chart, and the activity list](docs/images/stats-1.png)
+[![Yearly statistics and monthly distance chart above three activity cards showing distance, speed, elevation gain, and heart rate](docs/images/stats-1-monitor.png)](docs/images/stats-1.png)
+
+Select **Hide** to exclude an activity from the map and statistics while keeping it in the list. You can show it again later or delete its local copy.
 
 ## Run the app
 
