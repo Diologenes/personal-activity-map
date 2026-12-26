@@ -1,0 +1,12 @@
+span {
+  display: grid;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 100%;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+}

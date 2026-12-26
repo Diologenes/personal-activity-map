@@ -91,5 +91,9 @@
     "typescript": "^6.0.3",
     "vite": "^8.4.5"
   },
+  "allowScripts": {
+    "lefthook@2.3.3": true,
+    "electron-winstaller@5.4.4": true
+  },
   "productName": "Personal Activity Map"
 }

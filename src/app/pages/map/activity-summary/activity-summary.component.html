@@ -2,7 +2,7 @@
 
 <section>
   <h2 class="truncate text-sm font-semibold">{{ singleActivity.activityName }}</h2>
-  <dl class="mt-1.5 grid gap-x-2 gap-y-1.5 text-sm" [class]="compact() ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'">
+  <dl class="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1.5 text-sm">
     <div class="flex min-w-0 items-center gap-1.5" [title]="'common.distance' | transloco">
       <dt class="flex shrink-0 text-primary"><ng-icon name="lucideRouteArrowRight" /><span class="sr-only">{{ 'common.distance' | transloco }}</span></dt>
       <dd class="font-semibold tabular-nums">{{ singleActivity.distance | activityDistance }}</dd>
@@ -21,7 +21,7 @@
     </div>
     <div class="col-span-full flex min-w-0 items-center gap-1.5" [title]="'map.location' | transloco">
       <dt class="flex shrink-0 text-primary"><ng-icon name="lucideMapPin" /><span class="sr-only">{{ 'map.location' | transloco }}</span></dt>
-      <dd [class]="compact() ? 'wrap-anywhere' : 'truncate'" [title]="singleActivity.locationName" class="font-semibold tabular-nums">{{ singleActivity.locationName || '—' }}</dd>
+      <dd [title]="singleActivity.locationName" class="truncate font-semibold tabular-nums">{{ singleActivity.locationName || '—' }}</dd>
     </div>
   </dl>
 </section>

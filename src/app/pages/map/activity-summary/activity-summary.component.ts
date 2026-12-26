@@ -15,6 +15,5 @@ import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
   templateUrl: './activity-summary.component.html',
 })
 export class ActivitySummaryComponent {
-  readonly compact = input(false);
   readonly activity = input.required<ActivitySummary>();
 }

@@ -7,7 +7,7 @@ import type { ManualImportResult } from '../../shared/types/desktop-api';
 import { logger } from '../utils/logger';
 import { insertNewActivities, type NewActivity } from './activities.repository';
 import { encodeRoutes } from './encode-routes.mjs';
-import { readFitActivity, sumFitValues } from './fit-activity-reader';
+import { getFitMetrics, readFitActivity, sumFitValues } from './fit-activity-reader';
 
 const decompress = promisify(gunzip);
 
@@ -16,7 +16,8 @@ const readManualActivity = async (filePath: string): Promise<NewActivity> => {
 
   const file = await readFile(filePath);
   const data = /\.gz$/i.test(filePath) ? await decompress(file) : file;
-  const { sessions, features, firstRecordTime } = readFitActivity(data);
+  const fit = readFitActivity(data);
+  const { sessions, features, firstRecordTime } = fit;
   if (sessions.length === 0) throw new Error('The FIT file has no activity session.');
 
   const startTimes = sessions.flatMap(({ startTime }) => (startTime instanceof Date && Number.isFinite(startTime.getTime()) ? [startTime.getTime()] : []));
@@ -27,6 +28,7 @@ const readManualActivity = async (filePath: string): Promise<NewActivity> => {
   const sportLabel = activityType.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^[a-z]/, (letter) => letter.toUpperCase());
 
   return {
+    ...getFitMetrics([fit]),
     fitSha256: createHash('sha256').update(data).digest('hex'),
     importSource: 'fit-import',
     activityName: `Fit Import (${sportLabel})`,

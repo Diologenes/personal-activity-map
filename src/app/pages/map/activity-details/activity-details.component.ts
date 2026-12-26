@@ -13,24 +13,50 @@ import { uniqueSections } from './unique-sections';
 import { SettingsService } from '../../../services/settings.service';
 import { ActivityService } from '../../../services/activity.service';
 import { ActivityDetailMap } from '../activity-map';
-import { ActivitySummaryComponent } from '../activity-summary/activity-summary.component';
+import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
+import { ActivityDurationPipe } from '../../../pipes/activity-duration.pipe';
+import { PropertyValueComponent } from '../../../components/property-value/property-value.component';
+import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
+import { ProfileTooltipComponent } from '../profile-tooltip/profile-tooltip.component';
 import { ElevationProfileComponent } from '../elevation-profile/elevation-profile.component';
 import { dialogRouteWeight, mapThemes, type MapTheme } from '../themes/map-themes';
+
+import { RouteEndpointLabelsComponent } from '../route-endpoint-labels/route-endpoint-labels.component';
 
 @Component({
   selector: 'app-activity-details',
   providers: [provideIcons({ lucideCircleQuestionMark, lucideRoad })],
-  imports: [TranslocoPipe, NgIcon, ActivitySummaryComponent, ElevationProfileComponent, StatusBoxComponent, HlmToggle, HlmTooltip, HlmDialogTitle],
+  imports: [
+    RouteEndpointLabelsComponent,
+    TranslocoPipe,
+    NgIcon,
+    ActivityDistancePipe,
+    ActivityDurationPipe,
+    PropertyValueComponent,
+    ActivityStartPipe,
+    ElevationProfileComponent,
+    ProfileTooltipComponent,
+    StatusBoxComponent,
+    HlmToggle,
+    HlmTooltip,
+    HlmDialogTitle,
+  ],
   host: { class: 'relative isolate flex min-h-0 min-w-0 flex-col overflow-hidden' },
   templateUrl: './activity-details.component.html',
 })
 export class ActivityDetailsComponent {
   readonly activity = input.required<ActivityListItem>();
+
+  protected readonly speedFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  protected readonly round = Math.round;
   readonly theme = input.required<MapTheme>();
 
   readonly #activityService = inject(ActivityService);
   private readonly container = viewChild<ElementRef<HTMLDivElement>>('mapContainer');
   private readonly profile = viewChild(ElevationProfileComponent);
+  private readonly tooltip = viewChild(ProfileTooltipComponent, { read: ElementRef<HTMLElement> });
+  private readonly endpointLabels = viewChild(RouteEndpointLabelsComponent);
+  protected readonly hoveredPoint = computed(() => this.profile()?.hoveredPoint() ?? null);
   readonly #map = signal<ActivityDetailMap | null>(null);
 
   protected readonly route = resource({
@@ -60,11 +86,13 @@ export class ActivityDetailsComponent {
 
   constructor() {
     afterRenderEffect((onCleanup) => {
+      const labels = this.endpointLabels();
       const container = this.container()?.nativeElement;
       const geometry = this.geometry();
-      if (!container || !geometry) return;
+      const tooltip = this.tooltip()?.nativeElement;
+      if (!labels || !container || !geometry || !tooltip) return;
 
-      const map = new ActivityDetailMap(container, geometry);
+      const map = new ActivityDetailMap(container, geometry, tooltip, labels.elements);
       this.#map.set(map);
       onCleanup(() => {
         this.#map.set(null);
@@ -74,6 +102,9 @@ export class ActivityDetailsComponent {
 
     afterRenderEffect(() => this.#map()?.setDesign({ theme: this.theme(), routeWeight: dialogRouteWeight }));
     afterRenderEffect(() => this.#map()?.setUniqueSections(this.sections.hasValue() ? this.sections.value().geometry : null));
-    afterRenderEffect(() => this.#map()?.setProfilePoint(this.profile()?.hoveredPoint() ?? null));
+    afterRenderEffect(() => {
+      const point = this.hoveredPoint();
+      if (point) this.#map()?.setProfilePosition(point.position);
+    });
   }
 }

@@ -90,7 +90,7 @@
   --secondary: var(--color-indigo-700);
   --secondary-foreground: var(--foreground);
   --muted: var(--color-indigo-900);
-  --muted-foreground: var(--color-indigo-200);
+  --muted-foreground: var(--color-indigo-400);
   --subtle-foreground: var(--color-indigo-300);
   --accent: color-mix(in oklab, var(--color-indigo-700) 82%, var(--color-orchid-900));
   --accent-foreground: var(--foreground);
@@ -193,41 +193,6 @@ a[href]:not(.no-underline, [role='button']) {
   position: absolute;
   font-family: inherit;
   background: var(--background);
-}
-.activity-map .route-endpoint-label {
-  display: grid;
-  background: var(--primary);
-  color: var(--primary-foreground);
-  width: 32px;
-  height: 32px;
-  place-items: center;
-  border-radius: 100%;
-  font-size: 13px;
-  font-weight: 700;
-  pointer-events: none;
-}
-.activity-map .route-profile-tooltip {
-  z-index: 1;
-  padding: 4px 8px;
-  background: var(--popover);
-  border: 1px solid var(--border);
-  border-radius: 0.5rem;
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.activity-map .route-profile-tooltip::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: -13px;
-  transform: translate(-50%, 50%);
-  width: 14px;
-  height: 14px;
-  border: 2px solid var(--background);
-  border-radius: 50%;
-  background: var(--primary);
 }
 .activity-map .maplibregl-ctrl-group {
   border: 1px solid var(--border);

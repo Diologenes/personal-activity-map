@@ -1,0 +1,9 @@
+@if (point(); as value) {
+  <div class="grid grid-cols-[5rem_5rem] gap-x-3 md:grid-cols-[5rem_5rem_5rem]">
+    <div class="flex flex-row items-center gap-2"><ng-icon name="lucideClock" />{{ formatElapsedTime(value.elapsedTime) }}</div>
+    <div class="flex flex-row items-center gap-2"><ng-icon name="lucideRoute" />{{ value.distance | activityDistance }}</div>
+    <div class="flex flex-row items-center gap-2"><ng-icon name="lucideMountain" />{{ 'units.meters' | transloco: { value: round(value.elevation) } }}</div>
+    <div class="flex flex-row items-center gap-2"><ng-icon name="lucideGauge" />{{ value.speed === null ? '—' : speedFormat.format(value.speed * 3.6) + ' km/h' }}</div>
+    <div class="flex flex-row items-center gap-2"><ng-icon name="lucideHeartPulse" />{{ value.heartRate === null ? '—' : value.heartRate + ' bpm' }}</div>
+  </div>
+}

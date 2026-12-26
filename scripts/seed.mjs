@@ -40,7 +40,9 @@ function randomRun() {
 
   const route = {
     type: 'FeatureCollection',
-    features: [{ type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: { timestamps } }],
+    features: [
+      { type: 'Feature', geometry: { type: 'LineString', coordinates }, properties: { timestamps, speeds: timestamps.map(() => 10 / 3), heartRates: timestamps.map(() => null) } },
+    ],
   };
   const { routeGeoJson, routeGeoJsonSimplified } = encodeRoutes(route);
   return [start, steps * 10, steps * 3, routeGeoJson, routeGeoJsonSimplified];

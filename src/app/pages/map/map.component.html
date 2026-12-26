@@ -19,6 +19,7 @@
 
   <div class="relative isolate col-start-1 row-[2/4] content-center sm:row-[1/3]">
     @if (hasActivities) {
+      <app-route-endpoint-labels />
       <div #mapContainer class="activity-map absolute inset-0 z-0"></div>
     } @else if (state === 'error') {
       <app-component-status-box icon="lucidePersonEllipse" [title]="'map.couldNotLoadActivities' | transloco" />
