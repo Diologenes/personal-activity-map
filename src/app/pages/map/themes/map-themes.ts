@@ -15,12 +15,16 @@ export const mapThemes = {
     routeColorVariable: '--map-route-default',
     routeHoverColorVariable: '--map-route-hover-default',
     routeUniqueColorVariable: '--map-route-unique-default',
+    explorerTileColorVariable: '--map-explorer-tile-fill-default',
+    explorerTileOpacityVariable: '--map-explorer-tile-fill-opacity-default',
   },
   dark: {
     layers: darkStyle.layers,
     routeColorVariable: '--map-route-dark',
     routeHoverColorVariable: '--map-route-hover-dark',
     routeUniqueColorVariable: '--map-route-unique-dark',
+    explorerTileColorVariable: '--map-explorer-tile-fill-dark',
+    explorerTileOpacityVariable: '--map-explorer-tile-fill-opacity-dark',
   },
 } as const satisfies Record<MapTheme, unknown>;
 

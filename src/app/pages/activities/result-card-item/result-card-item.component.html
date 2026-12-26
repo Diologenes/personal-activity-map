@@ -23,7 +23,7 @@
       </h2>
     </div>
 
-    <dl class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-2 gap-x-3 gap-y-3 text-sm tabular-nums" [class.hidden]="isHidden">
+    <dl class="grid grid-cols-2 gap-x-3 gap-y-3 text-sm tabular-nums sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-2" [class.hidden]="isHidden">
       <div appPropertyValue="common.distance" [value]="element.distance | activityDistance"></div>
       <div appPropertyValue="common.duration" [value]="element.duration | activityDuration"></div>
       <div appPropertyValue="activities.averageSpeed" [value]="element.averageSpeed === null ? null : speedFormat.format(element.averageSpeed * 3.6) + ' km/h'"></div>

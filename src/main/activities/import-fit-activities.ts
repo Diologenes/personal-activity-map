@@ -16,12 +16,11 @@ const readManualActivity = async (filePath: string): Promise<NewActivity> => {
   const file = await readFile(filePath);
   const data = /\.gz$/i.test(filePath) ? await decompress(file) : file;
   const fit = readFitActivity(data);
-  const { sessions, features, firstRecordTime } = fit;
+  const { sessions, features, firstRecordTimestamp } = fit;
   if (sessions.length === 0) throw new Error('The FIT file has no activity session.');
 
   const startTimes = sessions.flatMap(({ startTime }) => (startTime instanceof Date && Number.isFinite(startTime.getTime()) ? [startTime.getTime()] : []));
-  const recordTimestamp = firstRecordTime instanceof Date ? firstRecordTime.getTime() : NaN;
-  const beginTimestamp = startTimes.length > 0 ? Math.min(...startTimes) : Number.isFinite(recordTimestamp) ? recordTimestamp : null;
+  const beginTimestamp = startTimes.length > 0 ? Math.min(...startTimes) : firstRecordTimestamp;
   const sport: unknown = sessions[0].sport;
   const activityType = sessions.length > 1 ? 'multisport' : typeof sport === 'string' ? sport : 'unknown';
   const sportLabel = activityType.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^[a-z]/, (letter) => letter.toUpperCase());

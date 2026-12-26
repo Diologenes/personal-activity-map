@@ -11,7 +11,7 @@ import type { ActivityListItem } from '../../../../shared/types/activity-list-it
 import { StatusBoxComponent } from '../../../components/status-box/status-box.component';
 import { SettingsService } from '../../../services/settings.service';
 import { ActivityService } from '../../../services/activity.service';
-import { ActivityDetailMap } from '../activity-map';
+import { ActivityDetailMap } from '../activity-map/activity-detail-map';
 import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
 import { ActivityDurationPipe } from '../../../pipes/activity-duration.pipe';
 import { PropertyValueComponent } from '../../../components/property-value/property-value.component';

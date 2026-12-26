@@ -74,6 +74,20 @@
 :root {
   --page-max-width: 64rem;
   --radius: 0.5rem;
+
+  /* Default map */
+  --map-route-default: var(--color-orchid-800);
+  --map-route-hover-default: var(--color-orchid-400);
+  --map-route-unique-default: var(--color-orchid-500);
+  --map-explorer-tile-fill-default: var(--color-orchid-800);
+  --map-explorer-tile-fill-opacity-default: 0.3;
+
+  /* Dark map */
+  --map-route-dark: var(--color-amber-200);
+  --map-route-hover-dark: var(--color-orchid-400);
+  --map-route-unique-dark: var(--color-orchid-500);
+  --map-explorer-tile-fill-dark: var(--color-amber-200);
+  --map-explorer-tile-fill-opacity-dark: 0.2;
 }
 
 /* ── Dark Theme (default) ── */
@@ -104,13 +118,6 @@
 
   background: var(--background);
   color: var(--foreground);
-
-  --map-route-unique-default: var(--color-orchid-500);
-  --map-route-unique-dark: var(--color-orchid-500);
-  --map-route-default: var(--color-orchid-800);
-  --map-route-dark: var(--color-amber-200);
-  --map-route-hover-default: var(--color-orchid-400);
-  --map-route-hover-dark: var(--color-orchid-400);
 }
 
 /* ── Light Theme ── */
@@ -141,13 +148,6 @@
 
   background: var(--background);
   color: var(--foreground);
-
-  --map-route-unique-default: var(--color-orchid-500);
-  --map-route-unique-dark: var(--color-orchid-500);
-  --map-route-default: var(--color-orchid-800);
-  --map-route-dark: var(--color-amber-200);
-  --map-route-hover-default: var(--color-orchid-400);
-  --map-route-hover-dark: var(--color-orchid-400);
 }
 
 ::selection {

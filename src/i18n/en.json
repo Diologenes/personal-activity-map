@@ -77,6 +77,8 @@
   "map.all": "All",
   "map.year": "Year",
   "map.activity": "Activity",
+  "map.explorerTiles": "Explorer Tiles",
+  "map.visitedTiles": "Visited tiles ·",
   "map.lineWidth": "Line width",
   "map.noActivities": "No activities",
   "map.selectActivity": "Select activity",
