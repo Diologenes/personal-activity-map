@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { BrnSlider, BrnSliderImports, injectBrnSlider } from '@spartan-ng/brain/slider';
 import { classes } from '@spartan-ng/helm/utils';
 
@@ -42,6 +42,7 @@ import { classes } from '@spartan-ng/helm/utils';
       @for (i of _slider.thumbIndexes(); track i) {
         <span
           class="absolute block size-4 shrink-0 rounded-4xl border border-primary bg-white shadow-sm ring-ring/50 transition-colors select-none after:absolute after:-inset-2 hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden"
+          [attr.aria-valuetext]="valueText()"
           brnSliderThumb></span>
       }
     </div>
@@ -61,6 +62,7 @@ import { classes } from '@spartan-ng/helm/utils';
   `,
 })
 export class HlmSlider {
+  readonly valueText = input<string>();
   protected readonly _slider = injectBrnSlider();
 
   constructor() {

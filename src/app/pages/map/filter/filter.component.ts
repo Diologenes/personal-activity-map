@@ -13,7 +13,7 @@ import { defaultMapDesign, mapThemes } from '../themes/map-themes';
 @Component({
   selector: 'app-filter',
   imports: [TranslocoPipe, HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue, HlmSlider, HlmSwitch],
-  host: { class: 'border-border bg-background/95 flex shrink-0 flex-col rounded-3xl border p-5 shadow-lg backdrop-blur-md' },
+  host: { class: 'map-sidebar-card' },
   templateUrl: './filter.component.html',
 })
 export class FilterComponent {

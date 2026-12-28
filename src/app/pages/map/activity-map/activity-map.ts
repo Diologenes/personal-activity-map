@@ -1,25 +1,48 @@
-import type { FeatureCollection, MultiLineString, Polygon } from 'geojson';
-import { LngLatBounds, type GeoJSONSource, type Point } from 'maplibre-gl';
+import type { FeatureCollection, Polygon } from 'geojson';
+import { LngLatBounds, type Popup, type GeoJSONSource, type LngLat, type Point } from 'maplibre-gl';
 import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
-import type { EndpointElements } from './route-endpoint-labels';
+import { activityRoutes } from './activity-routes';
 import { ExplorerOverlay } from './explorer-overlay';
+import type { EndpointElements } from './route-endpoint-labels';
 import { getRouteBounds, RouteMap } from './route-map';
+import { WaypointPopup } from './waypoint-popup';
 
 export class ActivityMap extends RouteMap {
   readonly #routeBounds = new Map<number, LngLatBounds>();
   readonly #explorer = new ExplorerOverlay(this.map);
+  readonly #startPopup = new WaypointPopup();
   #hoveredId?: number;
   #hasSingleRoute = false;
 
-  constructor(container: HTMLElement, elements: EndpointElements, onLoad: () => void, onRouteClick: (activityId: number) => void) {
+  constructor(
+    container: HTMLElement,
+    elements: EndpointElements,
+    onLoad: () => void,
+    onRouteClick: (activityId: number) => void,
+    createStartPopup: (location: LngLat, popup: Popup) => HTMLElement | undefined,
+  ) {
     super(container, elements, 'top-right');
     this.map.once('load', onLoad);
     this.map.on('mousemove', ({ point }) => this.#hoverRoute(this.#routeAt(point)));
     this.map.on('mouseout', () => this.#hoverRoute(undefined));
-    this.map.on('click', ({ point }) => {
+    this.map.on('click', ({ point, lngLat, originalEvent }) => {
+      this.closeStartPopup();
       const id = this.#routeAt(point);
       if (id !== undefined) onRouteClick(id);
+      else if (originalEvent.detail <= 1) {
+        const content = createStartPopup(lngLat.wrap(), this.#startPopup);
+        if (content) this.#startPopup.showPreview(this.map, lngLat, content);
+      }
     });
+  }
+
+  closeStartPopup(): void {
+    this.#startPopup.remove();
+  }
+
+  override destroy(): void {
+    this.closeStartPopup();
+    super.destroy();
   }
 
   setTiles(tiles: FeatureCollection<Polygon> | null): void {
@@ -32,14 +55,11 @@ export class ActivityMap extends RouteMap {
 
   setRoutes(activities: readonly ActivityListItem[]): void {
     this.#routeBounds.clear();
-    const features: FeatureCollection<MultiLineString>['features'] = [];
-    for (const { id, simplifiedRoute } of activities) {
-      if (!simplifiedRoute?.coordinates.length) continue;
-
-      features.push({ type: 'Feature', id, properties: {}, geometry: simplifiedRoute });
-      this.#routeBounds.set(id, getRouteBounds(simplifiedRoute));
+    const routes = activityRoutes(activities);
+    this.routes = routes;
+    for (const { id, geometry } of routes.features) {
+      this.#routeBounds.set(id, getRouteBounds(geometry));
     }
-    this.routes = { type: 'FeatureCollection', features };
     void this.map.getSource<GeoJSONSource>('routes')?.setData(this.routes);
   }
 

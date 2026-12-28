@@ -1,0 +1,34 @@
+<div hlmDropdownMenu [sideOffset]="0">
+  <hlm-dropdown-menu-group>
+    @if (onRoute()) {
+      <button hlmDropdownMenuItem type="button" class="justify-between" (triggered)="choose.emit('start')">
+        {{ (roundTrip() ? 'plan.startHere' : 'plan.trimStart') | transloco }}
+        <app-waypoint-badge [index]="0" [last]="last()" [compact]="true" />
+      </button>
+    } @else if (!roundTrip()) {
+      <button hlmDropdownMenuItem type="button" class="justify-between" [disabled]="!canExtend()" (triggered)="choose.emit('extend')">
+        {{ 'plan.newDestination' | transloco }}
+        <app-waypoint-badge [index]="last()" [last]="last()" [compact]="true" />
+      </button>
+      @if (index() === 0) {
+        <button hlmDropdownMenuItem type="button" class="justify-between" [disabled]="!canPrepend()" (triggered)="choose.emit('prepend')">
+          {{ 'plan.newStart' | transloco }}
+          <app-waypoint-badge [index]="0" [last]="last()" [compact]="true" />
+        </button>
+      }
+    }
+    <button hlmDropdownMenuItem type="button" class="justify-between" [disabled]="!canInsert()" (triggered)="choose.emit('insert')">
+      {{ 'plan.via' | transloco }}
+      <span class="flex items-center gap-1.5">
+        <app-waypoint-badge [index]="index()" [last]="last()" [compact]="true" />
+        <span class="text-muted-foreground">→</span>
+        <app-waypoint-badge [index]="roundTrip() ? (index() + 1) % last() : index() + 1" [last]="last()" [compact]="true" />
+      </span>
+    </button>
+  </hlm-dropdown-menu-group>
+
+  <hlm-dropdown-menu-separator role="separator" />
+  <button hlmDropdownMenuItem type="button" class="justify-center" (triggered)="dismiss.emit()">
+    {{ 'common.cancel' | transloco }}
+  </button>
+</div>

@@ -53,9 +53,9 @@
       <div appPropertyValue="map.date" [value]="element.beginTimestamp | activityStart: false"></div>
     </dl>
   </section>
-  @if (route.value(); as original) {
+  @if (elevationProfile(); as chart) {
     <app-elevation-profile
-      [route]="original"
+      [profile]="chart"
       [(hoveredPoint)]="hoveredPoint"
       class="h-44 shrink-0 border-t border-border px-3 py-4 sm:px-5 md:h-auto md:flex-1 md:border-t-0 md:border-l" />
   }

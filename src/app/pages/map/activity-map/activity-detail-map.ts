@@ -1,22 +1,19 @@
 import type { MultiLineString } from 'geojson';
-import { Marker, type GeoJSONSource, type LngLat } from 'maplibre-gl';
+import { type GeoJSONSource } from 'maplibre-gl';
 import type { EndpointElements } from './route-endpoint-labels';
 import { dialogUniqueRouteWeight } from '../themes/map-themes';
 import { getRouteBounds, RouteMap } from './route-map';
 
 export class ActivityDetailMap extends RouteMap {
-  readonly #profileMarker: Marker;
   #uniqueSections: MultiLineString | null = null;
 
   constructor(container: HTMLElement, route: MultiLineString, tooltip: HTMLElement, elements: EndpointElements) {
-    super(container, elements, 'top-left');
+    super(container, elements, 'top-left', tooltip);
     this.routes = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: {}, geometry: route }] };
     this.setEndpoints(route);
     const bounds = getRouteBounds(route);
     this.map.on('resize', () => this.fitRoutes(bounds, 40));
     this.map.resize();
-
-    this.#profileMarker = new Marker({ element: tooltip, anchor: 'bottom', offset: [0, -12] }).setLngLat(this.map.getCenter()).addTo(this.map);
   }
 
   setUniqueSections(geometry: MultiLineString | null): void {
@@ -38,14 +35,5 @@ export class ActivityDetailMap extends RouteMap {
       layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: { 'line-color': getComputedStyle(this.map.getContainer()).getPropertyValue(this.activeTheme.routeUniqueColorVariable).trim(), 'line-width': dialogUniqueRouteWeight },
     });
-  }
-
-  setProfilePosition(position: LngLat): void {
-    this.#profileMarker.setLngLat(position);
-  }
-
-  override destroy(): void {
-    this.#profileMarker.remove();
-    super.destroy();
   }
 }

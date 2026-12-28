@@ -2,9 +2,10 @@ import { bisector, extent } from 'd3-array';
 import { LngLat } from 'maplibre-gl';
 import type { ActivityRoute } from '../../../../shared/types/activity-route';
 
-export type ElevationPoint = { distance: number; elevation: number; elapsedTime: number | null; speed: number | null; heartRate: number | null; position: LngLat };
+export type ChartPoint = { distance: number; elevation: number };
+export type ElevationPoint = ChartPoint & { elapsedTime: number | null; speed: number | null; heartRate: number | null; position: LngLat };
 
-const byDistance = bisector<ElevationPoint, number>((point) => point.distance);
+const byDistance = bisector<ChartPoint, number>((point) => point.distance);
 
 export function buildElevationProfile(route: ActivityRoute) {
   const segments: ElevationPoint[][] = [];
@@ -39,6 +40,10 @@ export function buildElevationProfile(route: ActivityRoute) {
     }
   }
 
+  return createProfile(segments, distance);
+}
+
+export function createProfile<T extends ChartPoint>(segments: T[][], distance: number) {
   if (distance === 0) return null;
   const [min, max] = extent(segments.length === 1 ? segments[0] : segments.flat(), (point) => point.elevation);
   if (min === undefined) return null;
@@ -49,7 +54,7 @@ export function buildElevationProfile(route: ActivityRoute) {
   return { segments, distance, bottom, top, min, max };
 }
 
-export function findElevationPoint(segments: readonly (readonly ElevationPoint[])[], distance: number): ElevationPoint | null {
+export function findElevationPoint<T extends ChartPoint>(segments: readonly (readonly T[])[], distance: number): T | null {
   const segment = segments.find((points) => distance >= points[0].distance && distance <= points[points.length - 1].distance);
   if (!segment) return null;
 

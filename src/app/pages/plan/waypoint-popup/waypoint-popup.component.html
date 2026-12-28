@@ -1,0 +1,27 @@
+<section hlmCard class="gap-1 rounded-xl px-3 py-2">
+  @let label = title() | transloco: { label: index() };
+  <header class="flex items-center justify-between gap-4">
+    <h2 class="font-semibold">{{ label }}</h2>
+    <button
+      hlmBtn
+      type="button"
+      size="icon-sm"
+      variant="default"
+      [attr.aria-label]="'plan.delete' | transloco: { label: label }"
+      [title]="'plan.delete' | transloco: { label: label }"
+      (click)="remove.emit()">
+      <ng-icon name="lucideTrash" aria-hidden="true" />
+    </button>
+  </header>
+  @for (leg of legs(); track leg.index) {
+    <div class="grid grid-cols-[auto_1fr_auto] items-center gap-4 border-t border-border py-1.5 text-xs whitespace-nowrap tabular-nums">
+      <span class="flex items-center gap-1.5">
+        <app-waypoint-badge [index]="leg.index" [last]="segments().length" [compact]="true" />
+        <span class="text-muted-foreground">→</span>
+        <app-waypoint-badge [index]="roundTrip() ? (leg.index + 1) % segments().length : leg.index + 1" [last]="segments().length" [compact]="true" />
+      </span>
+      <span class="text-right">{{ leg.distance | activityDistance }}</span>
+      <span class="text-right text-muted-foreground">{{ leg.distance | planDuration: speed() }}</span>
+    </div>
+  }
+</section>

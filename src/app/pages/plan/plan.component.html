@@ -1,0 +1,283 @@
+<div class="hidden"><app-home-point-marker class="bg-neutral-500/85! text-white!" /></div>
+<div #container class="activity-map absolute inset-0 z-0"></div>
+<app-profile-tooltip [point]="tooltipPoint()" />
+<ng-container #popupHost />
+<!-- MapLibre positions these Angular buttons on its canvas. -->
+<div class="hidden">
+  @for (_ of points(); track $index) {
+    <button #marker type="button" [disabled]="busy()" class="grid size-8 cursor-grab select-none active:cursor-grabbing disabled:cursor-default">
+      <app-waypoint-badge [index]="$index" [last]="segments().length" />
+    </button>
+  }
+</div>
+<div #sidebar class="absolute top-0 left-0 z-10 flex max-h-full w-[calc(var(--map-sidebar-width,17rem)+2rem)] flex-col gap-3 p-4 map-sidebar-layout">
+  <section class="[container-type:scroll-state] map-sidebar-card scroll-pb-24 gap-6 pb-0! text-sm">
+    @if (saved(); as adventure) {
+      @if (editingName()) {
+        <form class="flex items-center gap-1" (submit)="$event.preventDefault(); renameAdventure()" (keydown.escape)="!saving() && editingName.set(false)">
+          <input
+            #renameInput
+            hlmInput
+            class="min-w-0 flex-1"
+            required
+            [attr.aria-label]="'plan.name' | transloco"
+            [disabled]="saving()"
+            [value]="adventureName()"
+            (input)="adventureName.set(renameInput.value)" />
+          <button hlmBtn type="submit" variant="ghost" size="icon-sm" [attr.aria-label]="'plan.saveName' | transloco" [disabled]="saving() || !adventureName().trim()">
+            <ng-icon name="lucideCheck" aria-hidden="true" />
+          </button>
+          <button hlmBtn type="button" variant="ghost" size="icon-sm" [attr.aria-label]="'common.cancel' | transloco" [disabled]="saving()" (click)="editingName.set(false)">
+            <ng-icon name="lucideX" aria-hidden="true" />
+          </button>
+        </form>
+      } @else {
+        <div class="flex items-center gap-2">
+          <h2 class="min-w-0 text-lg font-semibold wrap-anywhere">{{ adventure.name }}</h2>
+          <button
+            hlmBtn
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            class="shrink-0 text-muted-foreground"
+            [attr.aria-label]="'plan.rename' | transloco"
+            [hlmTooltip]="'plan.rename' | transloco"
+            [disabled]="saving()"
+            (click)="startRename(adventure.name)">
+            <ng-icon name="lucidePencil" aria-hidden="true" />
+          </button>
+        </div>
+      }
+      <hr class="border-border-light" />
+    }
+    <header class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5">
+        <h1 id="plan-title" class="font-semibold">{{ 'plan.routeChoice' | transloco }}</h1>
+        @if (mixedProfiles()) {
+          <span
+            tabindex="0"
+            class="inline-flex cursor-help text-muted-foreground hover:text-foreground"
+            [attr.aria-label]="'plan.profileHelp' | transloco"
+            [hlmTooltip]="'plan.profileHint' | transloco"
+            position="bottom">
+            <ng-icon name="lucideCircleQuestionMark" aria-hidden="true" />
+          </span>
+        }
+      </div>
+      <div
+        hlmButtonGroup
+        variant="toggle"
+        brnToggleGroup
+        type="single"
+        [nullable]="false"
+        [disabled]="busy()"
+        [value]="profile()"
+        (valueChange)="editor.selectProfile($event)"
+        aria-labelledby="plan-title">
+        @for (mode of profiles; track mode) {
+          @let label = 'plan.' + mode | transloco;
+          <button brnToggleGroupItem type="button" [value]="mode" [attr.aria-label]="label" [hlmTooltip]="label" position="bottom">
+            <ng-icon [name]="mode === 'bicycle' ? 'lucidePersonCycling' : 'lucidePersonWalking'" size="20" aria-hidden="true" />
+          </button>
+        }
+      </div>
+    </header>
+    <div class="grid gap-3">
+      <div class="flex items-center justify-between">
+        <span id="plan-speed">{{ 'activities.averageSpeed' | transloco }}</span>
+        <strong class="flex items-center gap-1.5 whitespace-nowrap tabular-nums">
+          {{ speedLabel() }} km/h
+          <ng-icon [name]="speedIcon()" size="1em" class="shrink-0" aria-hidden="true" />
+        </strong>
+      </div>
+      <hlm-slider aria-labelledby="plan-speed" [valueText]="speedLabel() + ' km/h'" [min]="0" [max]="speedSteps.length - 1" [step]="1" [(value)]="speedPosition" />
+    </div>
+    <div>
+      <div class="flex items-center justify-between">
+        <label for="round-trip" class="font-medium">{{ 'plan.roundTrip' | transloco }}</label>
+        <hlm-switch
+          inputId="round-trip"
+          [checked]="roundTrip() || closing()"
+          [disabled]="busy() || (!roundTrip() && !editor.returnLeg())"
+          (checkedChange)="toggleRoundTrip($event)" />
+      </div>
+      @if (points().length >= 2 && !roundTrip() && !editor.returnLeg()) {
+        <p class="mt-2 text-xs text-muted-foreground">{{ 'plan.tooFar.close' | transloco }}</p>
+      }
+    </div>
+    @if (segments().length) {
+      <hr class="border-border-light" />
+      <div class="grid gap-3">
+        <div class="flex justify-between font-semibold tabular-nums"><span>{{ distance() }} km</span><span>{{ meters() | planDuration: speed() }}</span></div>
+        @if (elevation().chart; as chart) {
+          <div class="flex justify-between text-xs tabular-nums">
+            <span>{{ 'map.elevationProfile' | transloco }}</span>
+            @if (elevation().gain !== null) {
+              <span>{{ 'map.elevationGain' | transloco }} {{ elevation().gain }} m</span>
+            }
+          </div>
+          <app-elevation-profile [profile]="chart" [showAxes]="false" [(hoveredPoint)]="hoveredPoint" class="h-24" />
+        }
+      </div>
+    }
+    @if (!points().length) {
+      <hlm-alert class="border-0">
+        <ng-icon name="lucideInfo" />
+        <div hlmAlertDescription>{{ 'plan.start' | transloco }}</div>
+      </hlm-alert>
+    }
+    <hr class="border-border-light" />
+    <div class="flex flex-wrap items-center gap-1 lg:gap-1.5 max-lg:[&>button]:size-8">
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        size="icon"
+        class="border-border bg-card hover:bg-muted hover:text-card-foreground"
+        [attr.aria-label]="'plan.undo' | transloco"
+        [hlmTooltip]="'plan.undo' | transloco"
+        [disabled]="busy() || !editor.canUndo()"
+        (click)="editor.step(-1)">
+        <ng-icon name="lucideUndo" aria-hidden="true" />
+      </button>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        size="icon"
+        class="border-border bg-card hover:bg-muted hover:text-card-foreground"
+        [attr.aria-label]="'plan.redo' | transloco"
+        [hlmTooltip]="'plan.redo' | transloco"
+        [disabled]="busy() || !editor.canRedo()"
+        (click)="editor.step(1)">
+        <ng-icon name="lucideRedo" aria-hidden="true" />
+      </button>
+      <span aria-hidden="true" class="h-6 border-l border-border"></span>
+      @if (segments().length) {
+        @let reverseLabel = 'plan.reverse' | transloco;
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="icon"
+          class="border-border bg-card hover:bg-muted hover:text-card-foreground"
+          [attr.aria-label]="reverseLabel"
+          [hlmTooltip]="reverseLabel"
+          [disabled]="busy()"
+          (click)="editor.reverseRoute()">
+          <ng-icon name="lucideArrowRightLeft" aria-hidden="true" />
+        </button>
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="icon"
+          class="border-border bg-card hover:bg-muted hover:text-card-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+          [attr.aria-label]="'plan.showRoute' | transloco"
+          [attr.aria-pressed]="!routeHidden()"
+          [hlmTooltip]="(routeHidden() ? 'plan.showRoute' : 'plan.hideRoute') | transloco"
+          (click)="routeHidden.set(!routeHidden())">
+          <ng-icon [name]="routeHidden() ? 'lucideEyeOff' : 'lucideEye'" aria-hidden="true" />
+        </button>
+      }
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        size="icon"
+        class="border-border bg-card hover:bg-muted hover:text-card-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+        [attr.aria-label]="'plan.activities' | transloco"
+        [disabled]="settings.savingPlanActivities()"
+        [attr.aria-pressed]="settings.showPlanActivities()"
+        [hlmTooltip]="(settings.showPlanActivities() ? 'plan.hideActivities' : 'plan.showActivities') | transloco"
+        (click)="settings.savePlanActivities(!settings.showPlanActivities())">
+        <ng-icon name="lucideRoad" aria-hidden="true" />
+      </button>
+      <span aria-hidden="true" class="h-6 border-l border-border"></span>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        size="icon"
+        [attr.aria-label]="'plan.clear' | transloco"
+        [hlmTooltip]="'plan.clear' | transloco"
+        class="border-border bg-card hover:bg-muted hover:text-card-foreground"
+        [disabled]="busy() || !points().length"
+        (click)="editor.clearRoute()">
+        <ng-icon name="lucideTrash" aria-hidden="true" />
+      </button>
+    </div>
+    <footer class="save-footer sticky bottom-0 z-10 -mx-5 shrink-0 px-5 pb-5">
+      <hr class="mb-5 border-border-light" />
+      <button hlmBtn type="button" class="w-full" [disabled]="!canSave()" (click)="requestSave()">
+        {{ (saved() ? 'plan.update' : 'plan.save') | transloco }}
+      </button>
+    </footer>
+  </section>
+  @if (drive(); as trip) {
+    <section class="map-sidebar-card shrink-0 gap-4 overflow-visible! text-sm" aria-labelledby="drive-title">
+      <header class="flex items-center justify-between gap-2">
+        <h2 id="drive-title" class="font-semibold">{{ 'plan.drive' | transloco }}</h2>
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="icon"
+          class="border-border bg-card hover:bg-muted hover:text-card-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground max-lg:size-8"
+          [attr.aria-label]="'plan.drive' | transloco"
+          [attr.aria-pressed]="showDrive()"
+          [hlmTooltip]="(showDrive() ? 'plan.hideDrive' : 'plan.showDrive') | transloco"
+          [disabled]="trip === 'loading' || trip === 'error'"
+          (click)="showDrive.set(!showDrive())">
+          <ng-icon name="lucideCar" aria-hidden="true" />
+        </button>
+      </header>
+      <div aria-live="polite">
+        @if (trip === 'loading' || trip === 'error') {
+          <p class="text-muted-foreground" [class.animate-pulse]="trip === 'loading'">{{ (trip === 'loading' ? 'map.loadingRoute' : 'plan.driveError') | transloco }}</p>
+        } @else {
+          <dl class="grid grid-cols-2 divide-x divide-border-light">
+            <div>
+              <dt class="text-xs text-muted-foreground">{{ 'common.distance' | transloco }}</dt>
+              <dd class="text-lg font-semibold tabular-nums">{{ driveDistance() }} km</dd>
+            </div>
+            <div class="pl-4">
+              <dt class="text-xs text-muted-foreground">{{ 'common.duration' | transloco }}</dt>
+              <dd class="text-lg font-semibold tabular-nums">{{ trip.seconds | activityDuration }}</dd>
+            </div>
+          </dl>
+        }
+      </div>
+    </section>
+  }
+</div>
+
+<hlm-dialog [state]="saveOpen() ? 'open' : 'closed'" [closeOnOutsidePointerEvents]="false" [disableClose]="saving()" (closed)="saveOpen.set(false)">
+  <hlm-dialog-content *hlmDialogPortal [showCloseButton]="false">
+    <hlm-dialog-header>
+      <h2 hlmDialogTitle>{{ 'plan.saveTitle' | transloco }}</h2>
+    </hlm-dialog-header>
+    <form class="grid gap-5" (submit)="$event.preventDefault(); saveAdventure()">
+      <div class="grid gap-2">
+        <label for="adventure-name" class="text-sm font-medium">{{ 'plan.name' | transloco }}</label>
+        <input #nameInput hlmInput id="adventure-name" required [disabled]="saving()" [value]="adventureName()" (input)="adventureName.set(nameInput.value)" />
+      </div>
+      <hlm-dialog-footer>
+        <button hlmBtn hlmDialogClose type="button" variant="outline" [disabled]="saving()">{{ 'common.cancel' | transloco }}</button>
+        <button hlmBtn type="submit" [disabled]="saving() || !adventureName().trim()">{{ 'plan.save' | transloco }}</button>
+      </hlm-dialog-footer>
+    </form>
+  </hlm-dialog-content>
+</hlm-dialog>
+
+<hlm-alert-dialog #confirmLeave="hlmAlertDialog">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal>
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>{{ 'plan.confirmLeave' | transloco }}</h2>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel>{{ 'common.cancel' | transloco }}</button>
+      <button hlmAlertDialogAction (click)="confirmLeave.close(true)">{{ 'plan.leave' | transloco }}</button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

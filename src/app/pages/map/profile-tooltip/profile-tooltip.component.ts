@@ -3,7 +3,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClock, lucideGauge, lucideHeartPulse, lucideMountain, lucideRoute } from '@ng-icons/lucide';
 import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
-import type { ElevationPoint } from '../elevation-profile/elevation-profile';
+import type { ChartPoint, ElevationPoint } from '../elevation-profile/elevation-profile';
 
 @Component({
   selector: 'app-profile-tooltip',
@@ -17,7 +17,7 @@ import type { ElevationPoint } from '../elevation-profile/elevation-profile';
   styleUrl: './profile-tooltip.component.css',
 })
 export class ProfileTooltipComponent {
-  readonly point = input.required<ElevationPoint | null>();
+  readonly point = input.required<ElevationPoint | (ChartPoint & { elapsedTime: number }) | null>();
   protected readonly speedFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   protected readonly round = Math.round;
 

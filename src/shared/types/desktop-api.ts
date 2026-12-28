@@ -1,12 +1,36 @@
+import type { Drive, AdventurePlan, AdventureSummary, SavedAdventure, Waypoint, Profile, RouteResult, RoutingError } from './planning';
 import type { GarminImportResult, FileImportResult } from './activity-import';
 import type { ActivityRoute, UniqueSections } from './activity-route';
-import type { AppTheme, Language, MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
+import type { AppTheme, DrivePreferences, Language, MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
 import type { ActivityWithRouteJson } from './activity-list-item';
 
 export type DesktopApi = {
   readonly isMac: boolean;
+  planning: {
+    list: (page: number) => Promise<{ items: AdventureSummary[]; total: number }>;
+    delete: (id: number) => Promise<void>;
+    exportGpx: (id: number) => Promise<boolean>;
+    get: (id: number) => Promise<SavedAdventure | null>;
+    rename: (id: number, name: string) => Promise<void>;
+    save: (name: string, plan: AdventurePlan, id?: number) => Promise<number>;
+    drive: (home: Waypoint, start: Waypoint, preferences: DrivePreferences) => Promise<Drive | RoutingError>;
+    route: (profile: Profile, locations: Waypoint[]) => Promise<RouteResult>;
+  };
   settings: {
-    list: () => Promise<{ appTheme: AppTheme; hasGarminApiKey: boolean; language: Language; mapTheme: MapTheme; showUniqueSections: boolean; remoteConfig: RemoteConfig }>;
+    list: () => Promise<{
+      homePoint: Waypoint | null;
+      drivePreferences: DrivePreferences;
+      appTheme: AppTheme;
+      hasGarminApiKey: boolean;
+      language: Language;
+      mapTheme: MapTheme;
+      showPlanActivities: boolean;
+      showUniqueSections: boolean;
+      remoteConfig: RemoteConfig;
+    }>;
+    saveHomePoint: (point: Waypoint | null) => Promise<void>;
+    saveDrivePreferences: (preferences: DrivePreferences) => Promise<void>;
+    savePlanActivities: (enabled: boolean) => Promise<void>;
     saveUniqueSections: (enabled: boolean) => Promise<void>;
     saveLanguage: (language: Language) => Promise<void>;
     saveAppTheme: (theme: AppTheme) => Promise<void>;

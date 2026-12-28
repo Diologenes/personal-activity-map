@@ -4,14 +4,26 @@
   </app-component-page-header>
 
   <div class="flex flex-col gap-8 md:flex-row md:items-start">
-    <nav [attr.aria-label]="'common.settings' | transloco" class="flex flex-col gap-1 md:w-52 md:shrink-0 md:border-r md:border-border md:pr-8">
-      @for (page of pages; track page.path) {
+    <nav [attr.aria-label]="'common.settings' | transloco" class="flex flex-col gap-1 md:w-60 md:shrink-0 md:border-r md:border-border md:pr-8">
+      @for (page of pages(); track page.path) {
         <a
           [routerLink]="page.path"
           routerLinkActive
           ariaCurrentWhenActive="page"
-          class="rounded-xl px-3 py-2 font-medium text-muted-foreground no-underline transition-colors hover:bg-muted/50 hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground">
+          [hlmTooltip]="page.status && !page.status.ok ? (page.status.hint | transloco) : null"
+          [tooltipDisabled]="page.status?.ok !== false"
+          position="right"
+          class="flex items-center justify-between gap-2 rounded-xl px-3 py-2 font-medium text-muted-foreground no-underline transition-colors hover:bg-muted/50 hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-primary">
           {{ page.label | transloco }}
+          @if (page.status; as status) {
+            <ng-icon
+              [name]="status.ok ? 'lucideCircleCheck' : 'lucideCircleAlert'"
+              size="16"
+              class="shrink-0"
+              [class.text-success]="status.ok"
+              [class.text-alert-destructive]="!status.ok"
+              aria-hidden="true" />
+          }
         </a>
       }
     </nav>

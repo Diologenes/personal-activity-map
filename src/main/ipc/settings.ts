@@ -1,16 +1,20 @@
 import { ipcMain, shell } from 'electron';
 import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
-import { AppThemeSchema, LanguageSchema, MapThemeSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
+import { AppThemeSchema, DrivePreferencesSchema, LanguageSchema, MapThemeSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
+import { WaypointSchema } from '../../shared/schemas/planning.schema';
 import { getSettings, updateSettings } from '../settings/settings.repository';
 import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
   ipcMain.handle('settings:list', async () => {
-    const { appTheme, garminApiKey, language, mapTheme, showUniqueSections } = await getSettings();
-    return { appTheme, hasGarminApiKey: Boolean(garminApiKey.trim()), language, mapTheme, showUniqueSections, remoteConfig };
+    const { appTheme, drivePreferences, garminApiKey, homePoint, language, mapTheme, showPlanActivities, showUniqueSections } = await getSettings();
+    return { appTheme, drivePreferences, hasGarminApiKey: Boolean(garminApiKey.trim()), homePoint, language, mapTheme, showPlanActivities, showUniqueSections, remoteConfig };
   });
 
+  ipcMain.handle('settings:save-home-point', (_, point: unknown) => updateSettings({ homePoint: WaypointSchema.nullable().parse(point) }));
+  ipcMain.handle('settings:save-drive-preferences', (_, preferences: unknown) => updateSettings({ drivePreferences: DrivePreferencesSchema.parse(preferences) }));
+  ipcMain.handle('settings:save-plan-activities', (_event, enabled: unknown) => updateSettings({ showPlanActivities: z.boolean().parse(enabled) }));
   ipcMain.handle('settings:save-unique-sections', (_event, enabled: unknown) => updateSettings({ showUniqueSections: z.boolean().parse(enabled) }));
 
   ipcMain.handle('settings:save-language', (_event, language: unknown) => updateSettings({ language: LanguageSchema.parse(language) }));

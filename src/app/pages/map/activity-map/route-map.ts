@@ -1,5 +1,5 @@
 import type { FeatureCollection, MultiLineString } from 'geojson';
-import { LngLatBounds, Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl, type ExpressionSpecification, type FilterSpecification } from 'maplibre-gl';
+import { LngLatBounds, Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl, type ExpressionSpecification, type FilterSpecification, type LngLat } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { addRouteEndpointLabels, type EndpointElements } from './route-endpoint-labels';
@@ -24,10 +24,11 @@ export abstract class RouteMap {
   protected activeTheme: MapThemeConfig = mapThemes[defaultMapDesign.theme];
   #lineWidth = defaultMapDesign.routeWeight;
 
+  readonly #profileMarker?: Marker;
   #endpointLabels: Marker[] = [];
-  readonly #elements: EndpointElements;
+  readonly #elements: EndpointElements | null;
 
-  protected constructor(container: HTMLElement, elements: EndpointElements, zoomPosition: 'top-left' | 'top-right') {
+  protected constructor(container: HTMLElement, elements: EndpointElements | null, zoomPosition: 'top-left' | 'top-right', tooltip?: HTMLElement) {
     this.#elements = elements;
     // At the same scale MapLibre's 512px tiles are one zoom level below 256px tiles.
     this.map = new MapLibreMap({
@@ -43,6 +44,8 @@ export abstract class RouteMap {
     this.map.touchZoomRotate.disableRotation();
     this.map.keyboard.disableRotation();
     this.map.addControl(new NavigationControl({ showCompass: false }), zoomPosition);
+
+    if (tooltip) this.#profileMarker = new Marker({ element: tooltip, anchor: 'bottom', offset: [0, -12] }).setLngLat(this.map.getCenter()).addTo(this.map);
 
     this.map.on('style.load', () => {
       this.map.addSource('routes', { type: 'geojson', data: this.routes });
@@ -63,10 +66,15 @@ export abstract class RouteMap {
 
   protected setEndpoints(route: MultiLineString | null): void {
     for (const label of this.#endpointLabels) label.remove();
-    this.#endpointLabels = route ? addRouteEndpointLabels(this.map, route, this.#elements) : [];
+    this.#endpointLabels = route && this.#elements ? addRouteEndpointLabels(this.map, route, this.#elements) : [];
+  }
+
+  setProfilePosition(position: LngLat): void {
+    this.#profileMarker?.setLngLat(position);
   }
 
   destroy(): void {
+    this.#profileMarker?.remove();
     this.setEndpoints(null);
     this.map.remove();
   }
