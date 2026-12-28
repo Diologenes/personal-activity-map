@@ -78,8 +78,10 @@
 
   /* Default map */
   --map-past-activity-default: var(--color-neutral-500);
-  --map-route-default: var(--color-orchid-800);
+  --map-route-default: var(--color-orchid-700);
   --map-route-hover-default: var(--color-orchid-400);
+  --map-planned-route-default: var(--color-orange-400);
+  --map-planned-route-hover-default: var(--color-orange-500);
   --map-route-unique-default: var(--color-orchid-500);
   --map-explorer-tile-fill-default: var(--color-orchid-800);
   --map-explorer-tile-fill-opacity-default: 0.3;
@@ -92,7 +94,9 @@
   /* Dark map */
   --map-past-activity-dark: var(--color-neutral-400);
   --map-route-dark: var(--color-amber-200);
-  --map-route-hover-dark: var(--color-orchid-400);
+  --map-route-hover-dark: var(--color-amber-100);
+  --map-planned-route-dark: var(--color-orange-400);
+  --map-planned-route-hover-dark: var(--color-orange-300);
   --map-route-unique-dark: var(--color-orchid-500);
   --map-explorer-tile-fill-dark: var(--color-amber-200);
   --map-explorer-tile-fill-opacity-dark: 0.2;

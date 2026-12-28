@@ -50,4 +50,10 @@
       </p>
     }
   </div>
+  @if (planningEnabled()) {
+    <div class="flex items-center justify-between gap-2">
+      <label for="planned-adventures" class="text-sm font-medium">{{ 'map.plannedAdventures' | transloco }}</label>
+      <hlm-switch class="transition-colors" inputId="planned-adventures" [(checked)]="showPlanned" />
+    </div>
+  }
 </aside>

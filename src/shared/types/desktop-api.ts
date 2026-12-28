@@ -1,4 +1,4 @@
-import type { Drive, AdventurePlan, AdventureSummary, SavedAdventure, Waypoint, Profile, RouteResult, RoutingError } from './planning';
+import type { Drive, AdventurePlan, AdventureRoute, AdventureSummary, SavedAdventure, Waypoint, Profile, RouteResult, RoutingError } from './planning';
 import type { GarminImportResult, FileImportResult } from './activity-import';
 import type { ActivityRoute, UniqueSections } from './activity-route';
 import type { AppTheme, DrivePreferences, Language, MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
@@ -7,6 +7,7 @@ import type { ActivityWithRouteJson } from './activity-list-item';
 export type DesktopApi = {
   readonly isMac: boolean;
   planning: {
+    routes: () => Promise<AdventureRoute[]>;
     list: (page: number) => Promise<{ items: AdventureSummary[]; total: number }>;
     delete: (id: number) => Promise<void>;
     exportGpx: (id: number) => Promise<boolean>;

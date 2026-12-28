@@ -13,6 +13,8 @@ function mapTheme(theme: MapTheme, style: StyleSpecification) {
   return {
     layers: style.layers,
     routeColorVariable: `--map-route-${theme}`,
+    plannedRouteColorVariable: `--map-planned-route-${theme}`,
+    plannedRouteHoverColorVariable: `--map-planned-route-hover-${theme}`,
     pastActivityColorVariable: `--map-past-activity-${theme}`,
     routeHoverColorVariable: `--map-route-hover-${theme}`,
     routeUniqueColorVariable: `--map-route-unique-${theme}`,

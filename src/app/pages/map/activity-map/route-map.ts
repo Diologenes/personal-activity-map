@@ -60,7 +60,9 @@ export abstract class RouteMap {
       this.activeTheme = theme;
       if (this.map.getSource('routes')) this.#applyTheme();
     } else if (this.map.getLayer('routes')) {
-      this.map.setPaintProperty('routes', 'line-width', this.#routeWidth());
+      for (const id of ['routes', 'planned-routes']) {
+        if (this.map.getLayer(id)) this.map.setPaintProperty(id, 'line-width', this.#routeWidth());
+      }
     }
   }
 
@@ -85,22 +87,25 @@ export abstract class RouteMap {
     const theme = this.activeTheme;
     for (const layer of theme.layers) this.map.addLayer(layer);
 
+    this.addRouteLayer('routes', theme.routeColorVariable, theme.routeHoverColorVariable, this.routeFilter);
+    this.addOverlays();
+  }
+
+  protected addRouteLayer(id: string, colorVariable: string, hoverVariable: string, filter: FilterSpecification = true): void {
     const styles = getComputedStyle(this.map.getContainer());
-    const color = styles.getPropertyValue(theme.routeColorVariable).trim();
-    const hoverColor = styles.getPropertyValue(theme.routeHoverColorVariable).trim();
-    const layout = { 'line-cap': 'round', 'line-join': 'round' } as const;
+    const color = styles.getPropertyValue(colorVariable).trim();
+    const hoverColor = styles.getPropertyValue(hoverVariable).trim();
     this.map.addLayer({
-      id: 'routes',
+      id,
       type: 'line',
-      source: 'routes',
-      filter: this.routeFilter,
-      layout,
+      source: id,
+      filter,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': ['case', isHovered, hoverColor, color],
         'line-width': this.#routeWidth(),
       },
     });
-    this.addOverlays();
   }
 
   protected abstract addOverlays(): void;
