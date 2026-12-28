@@ -20,6 +20,8 @@ export class FilterComponent {
   readonly #mapTheme = inject(SettingsService).mapTheme;
   protected readonly tileColor = computed(() => `var(${mapThemes[this.#mapTheme()].explorerTileColorVariable})`);
   protected readonly tileOpacity = computed(() => `var(${mapThemes[this.#mapTheme()].explorerTileOpacityVariable})`);
+  readonly planningEnabled = input.required<boolean>();
+  readonly showPlanned = model(false);
   readonly showTiles = model(false);
   readonly tileCount = input(0);
   readonly filteredActivitiesChange = output<readonly ActivityListItem[]>();

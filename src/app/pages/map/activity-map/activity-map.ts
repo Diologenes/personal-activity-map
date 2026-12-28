@@ -1,17 +1,21 @@
-import type { FeatureCollection, Polygon } from 'geojson';
+import type { FeatureCollection, MultiLineString, Polygon } from 'geojson';
 import { LngLatBounds, type GeoJSONSource, type LngLat, type Point } from 'maplibre-gl';
 import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
+import type { AdventureRoute } from '../../../../shared/types/planning';
 import { activityRoutes } from './activity-routes';
 import { ExplorerOverlay } from './explorer-overlay';
 import type { EndpointElements } from './route-endpoint-labels';
 import { getRouteBounds, RouteMap } from './route-map';
 import { WaypointPopup } from './waypoint-popup';
 
+type RouteHit = { source: string; id: number };
+
 export class ActivityMap extends RouteMap {
   readonly #routeBounds = new Map<number, LngLatBounds>();
   readonly #explorer = new ExplorerOverlay(this.map);
   readonly #startPopup = new WaypointPopup();
-  #hoveredId?: number;
+  #plannedRoutes?: FeatureCollection<MultiLineString>;
+  #hovered?: RouteHit;
   #hasSingleRoute = false;
 
   constructor(
@@ -19,6 +23,7 @@ export class ActivityMap extends RouteMap {
     elements: EndpointElements,
     onLoad: () => void,
     onRouteClick: (activityId: number) => void,
+    onAdventureClick: (id: number) => void,
     createStartPopup: (location: LngLat, popup: WaypointPopup) => HTMLElement | undefined,
   ) {
     super(container, elements, 'top-right');
@@ -27,8 +32,9 @@ export class ActivityMap extends RouteMap {
     this.map.on('mouseout', () => this.#hoverRoute(undefined));
     this.map.on('click', ({ point, lngLat, originalEvent }) => {
       this.closeStartPopup();
-      const id = this.#routeAt(point);
-      if (id !== undefined) onRouteClick(id);
+      const route = this.#routeAt(point);
+      if (route?.source === 'planned-routes') onAdventureClick(route.id);
+      else if (route) onRouteClick(route.id);
       else if (originalEvent.detail <= 1) {
         const content = createStartPopup(lngLat.wrap(), this.#startPopup);
         if (content) this.#startPopup.showPreview(this.map, lngLat, content);
@@ -51,6 +57,36 @@ export class ActivityMap extends RouteMap {
 
   protected override addOverlays(): void {
     this.#explorer.addLayer(this.activeTheme);
+    this.#addPlannedLayer();
+  }
+
+  setPlannedRoutes(routes: readonly AdventureRoute[]): void {
+    if (this.#hovered?.source === 'planned-routes') this.#hoverRoute(undefined);
+    if (!routes.length) {
+      this.#plannedRoutes = undefined;
+      if (this.map.getLayer('planned-routes')) this.map.removeLayer('planned-routes');
+      if (this.map.getSource('planned-routes')) this.map.removeSource('planned-routes');
+      return;
+    }
+    this.#plannedRoutes = {
+      type: 'FeatureCollection',
+      features: routes.map(({ id, coordinates }) => ({
+        type: 'Feature',
+        id,
+        properties: {},
+        geometry: { type: 'MultiLineString', coordinates },
+      })),
+    };
+    if (!this.map.getLayer('routes')) return;
+    const source = this.map.getSource<GeoJSONSource>('planned-routes');
+    if (source) void source.setData(this.#plannedRoutes);
+    else this.#addPlannedLayer();
+  }
+
+  #addPlannedLayer(): void {
+    if (!this.#plannedRoutes) return;
+    if (!this.map.getSource('planned-routes')) this.map.addSource('planned-routes', { type: 'geojson', data: this.#plannedRoutes });
+    this.addRouteLayer('planned-routes', this.activeTheme.plannedRouteColorVariable, this.activeTheme.plannedRouteHoverColorVariable);
   }
 
   setRoutes(activities: readonly ActivityListItem[]): void {
@@ -96,25 +132,24 @@ export class ActivityMap extends RouteMap {
     this.fitRoutes(bounds, this.#hasSingleRoute ? 40 : 24, leftInset, bottomInset);
   }
 
-  #routeAt({ x, y }: Point): number | undefined {
+  #routeAt({ x, y }: Point): RouteHit | undefined {
     if (!this.map.getLayer('routes')) return;
     const [route] = this.map.queryRenderedFeatures(
       [
         [x - 5, y - 5],
         [x + 5, y + 5],
       ],
-      { layers: ['routes'] },
+      { layers: this.#plannedRoutes ? ['planned-routes', 'routes'] : ['routes'] },
     );
-    return typeof route?.id === 'number' ? route.id : undefined;
+    return typeof route?.id === 'number' ? { source: route.source, id: route.id } : undefined;
   }
 
-  #hoverRoute(id: number | undefined): void {
-    if (this.#hoveredId === id) return;
-    if (!this.#hasSingleRoute) {
-      if (this.#hoveredId !== undefined) this.map.removeFeatureState({ source: 'routes', id: this.#hoveredId }, 'hover');
-      if (id !== undefined) this.map.setFeatureState({ source: 'routes', id }, { hover: true });
-    }
-    this.#hoveredId = id;
-    this.map.getCanvas().style.cursor = id === undefined ? '' : 'pointer';
+  #hoverRoute(route: RouteHit | undefined): void {
+    const previous = this.#hovered;
+    if (previous?.id === route?.id && previous?.source === route?.source) return;
+    if (previous && (!this.#hasSingleRoute || previous.source === 'planned-routes')) this.map.removeFeatureState(previous, 'hover');
+    if (route && (!this.#hasSingleRoute || route.source === 'planned-routes')) this.map.setFeatureState(route, { hover: true });
+    this.#hovered = route;
+    this.map.getCanvas().style.cursor = route ? 'pointer' : '';
   }
 }

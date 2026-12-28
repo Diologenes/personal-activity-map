@@ -1,6 +1,7 @@
-import { afterRenderEffect, Component, computed, ElementRef, inject, input, signal, viewChild, ViewContainerRef } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, inject, input, resource, signal, viewChild, ViewContainerRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { TranslocoPipe } from '@jsverse/transloco';
+import { translate, TranslocoPipe } from '@jsverse/transloco';
+import { toast } from '@spartan-ng/brain/sonner';
 import { HlmDialog, HlmDialogContent, HlmDialogPortal } from '@spartan-ng/helm/dialog';
 import type { ActivityListItem } from '../../../shared/types/activity-list-item';
 import { AppStore } from '../../app.store';
@@ -57,6 +58,13 @@ export class MapComponent {
   readonly #settings = inject(SettingsService);
   protected readonly mapTheme = this.#settings.mapTheme;
 
+  protected readonly planningEnabled = computed(() => this.#settings.remoteConfig().valhallaEnabled);
+  protected readonly showPlanned = signal(false);
+  readonly #plannedRoutes = resource({
+    params: () => (this.planningEnabled() && this.showPlanned() ? true : undefined),
+    loader: () => window.desktopApi.planning.routes(),
+  });
+
   protected openActivity(activity: number): void {
     this.#activityMap()?.closeStartPopup();
     void this.#router.navigate(['/'], { queryParams: { activity } });
@@ -79,8 +87,9 @@ export class MapComponent {
         labels.elements,
         () => this.mapReady.set(true),
         (id) => this.openActivity(id),
+        (id) => void this.#router.navigate(['/plan', id]),
         (location, popup) => {
-          if (this.activityId() || !this.#settings.remoteConfig().valhallaEnabled) return;
+          if (this.activityId() || !this.planningEnabled()) return;
           const ref = this.popupHost().createComponent(StartAdventurePopupComponent);
           ref.instance.start.subscribe(() => {
             popup.remove();
@@ -107,6 +116,14 @@ export class MapComponent {
       activityMap.showRoutes(this.activitiesWithRoutes(), this.mapControls().nativeElement, this.routeDetails()?.nativeElement);
     });
 
+    afterRenderEffect(() => {
+      if (this.#plannedRoutes.error()) {
+        toast.error(translate('nav.loadFailed'));
+        this.showPlanned.set(false);
+        return;
+      }
+      this.#activityMap()?.setPlannedRoutes(this.#plannedRoutes.value() ?? []);
+    });
     afterRenderEffect(() => this.#activityMap()?.setTiles(this.tiles()));
     afterRenderEffect(() => this.#activityMap()?.setDesign({ theme: this.mapTheme(), routeWeight: this.filter().routeWeight() }));
   }

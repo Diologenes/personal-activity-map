@@ -14,6 +14,7 @@ const invokeImport = async <Result>(channel: string, onStatus: (status: string) 
 export const desktopApi: DesktopApi = {
   isMac: process.platform === 'darwin',
   planning: {
+    routes: () => ipcRenderer.invoke('plan:routes'),
     list: (page) => ipcRenderer.invoke('plan:list', page),
     delete: (id) => ipcRenderer.invoke('plan:delete', id),
     exportGpx: (id) => ipcRenderer.invoke('plan:export-gpx', id),

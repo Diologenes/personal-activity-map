@@ -3,7 +3,7 @@ import { BrowserWindow, dialog, ipcMain } from 'electron';
 import { z } from 'zod';
 import { DrivePreferencesSchema } from '../../shared/schemas/app-settings.schema';
 import { AdventurePlanSchema, ProfileSchema, WaypointSchema } from '../../shared/schemas/planning.schema';
-import { deleteAdventure, getAdventure, listAdventures, renameAdventure, saveAdventure } from '../planning/adventures.repository';
+import { deleteAdventure, getAdventure, listAdventureRoutes, listAdventures, renameAdventure, saveAdventure } from '../planning/adventures.repository';
 import { gpxFilename, planGpx } from '../planning/plan-gpx';
 import { getDrive, getRoute } from '../valhalla/valhalla-client';
 
@@ -13,6 +13,7 @@ const adventureName = z.string().trim().min(1);
 const locationsSchema = z.array(WaypointSchema).min(2).max(3);
 
 export function registerPlanningIpc() {
+  ipcMain.handle('plan:routes', () => listAdventureRoutes());
   ipcMain.handle('plan:list', (_, page: unknown) => listAdventures(pageNumber.parse(page)));
   ipcMain.handle('plan:delete', (_, id: unknown) => deleteAdventure(adventureId.parse(id)));
   ipcMain.handle('plan:get', (_, id: unknown) => getAdventure(adventureId.parse(id)));

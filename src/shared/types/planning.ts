@@ -8,6 +8,7 @@ export type AdventurePlan = z.infer<typeof AdventurePlanSchema>;
 export type RoutingError = 'limited' | 'failed';
 export type RouteResult = Segment[] | RoutingError;
 export type Drive = { coordinates: [number, number][]; kilometers: number; seconds: number };
+export type AdventureRoute = { id: number; coordinates: [number, number][][] };
 export type SavedAdventure = { id: number; name: string; plan: AdventurePlan };
 export const plannedActivitiesPerPage = 60;
 

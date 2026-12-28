@@ -1,6 +1,6 @@
 import { desc, eq, sql } from 'drizzle-orm';
 import { planDistance, planElevationGain } from '../../shared/plan-metrics';
-import { plannedActivitiesPerPage, type AdventurePlan, type AdventureSummary, type SavedAdventure } from '../../shared/types/planning';
+import { plannedActivitiesPerPage, type AdventurePlan, type AdventureRoute, type AdventureSummary, type SavedAdventure } from '../../shared/types/planning';
 import { withDatabase } from '../db/database';
 import { adventures } from '../db/schema.mts';
 
@@ -24,6 +24,17 @@ export function listAdventures(page: number): Promise<{ items: AdventureSummary[
       .offset((page - 1) * plannedActivitiesPerPage);
     return { items, total };
   });
+}
+
+export function listAdventureRoutes(): Promise<AdventureRoute[]> {
+  return withDatabase(async (db) =>
+    db
+      .select({
+        id: adventures.id,
+        coordinates: sql<AdventureRoute['coordinates']>`jsonb_path_query_array(${adventures.plan}, 'strict $.segments[*].geometry.coordinates')`,
+      })
+      .from(adventures),
+  );
 }
 
 export function getAdventure(id: number): Promise<SavedAdventure | null> {
