@@ -1,5 +1,5 @@
 import type { FeatureCollection, Polygon } from 'geojson';
-import { LngLatBounds, type Popup, type GeoJSONSource, type LngLat, type Point } from 'maplibre-gl';
+import { LngLatBounds, type GeoJSONSource, type LngLat, type Point } from 'maplibre-gl';
 import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
 import { activityRoutes } from './activity-routes';
 import { ExplorerOverlay } from './explorer-overlay';
@@ -19,7 +19,7 @@ export class ActivityMap extends RouteMap {
     elements: EndpointElements,
     onLoad: () => void,
     onRouteClick: (activityId: number) => void,
-    createStartPopup: (location: LngLat, popup: Popup) => HTMLElement | undefined,
+    createStartPopup: (location: LngLat, popup: WaypointPopup) => HTMLElement | undefined,
   ) {
     super(container, elements, 'top-right');
     this.map.once('load', onLoad);

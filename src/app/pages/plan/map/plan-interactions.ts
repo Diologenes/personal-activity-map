@@ -1,7 +1,7 @@
 import { inputBinding, type Signal, type ViewContainerRef } from '@angular/core';
 import { translate } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
-import type { Popup } from 'maplibre-gl';
+import type { WaypointPopup } from '../../map/activity-map/waypoint-popup';
 import type { Waypoint } from '../../../../shared/types/planning';
 import { AddPointPopupComponent } from '../add-point-popup/add-point-popup.component';
 import type { RouteEditor } from '../route-editor';
@@ -18,7 +18,7 @@ export function planInteractions(host: ViewContainerRef, editor: RouteEditor, sp
       await editor.move(point, index);
       return editor.points()[index];
     },
-    onChoice(point: Waypoint, index: number, popup: Popup, hit?: RouteHit): HTMLElement | undefined {
+    onChoice(point: Waypoint, index: number, popup: WaypointPopup, hit?: RouteHit): HTMLElement | undefined {
       const points = editor.points();
       const canPrepend = !editor.roundTrip() && index === 0 && withinLimit([point, points[0]], 'prepend');
       const canExtend = !editor.roundTrip() && withinLimit([points[points.length - 1], point], 'add');
@@ -35,7 +35,6 @@ export function planInteractions(host: ViewContainerRef, editor: RouteEditor, sp
       ref.setInput('roundTrip', editor.roundTrip());
       ref.setInput('index', index);
       ref.setInput('last', editor.segments().length);
-      ref.instance.dismiss.subscribe(() => popup.remove());
       ref.instance.choose.subscribe((choice) => {
         popup.remove();
         if (hit) editor.splitAt(hit, choice === 'start');
@@ -43,22 +42,17 @@ export function planInteractions(host: ViewContainerRef, editor: RouteEditor, sp
         else if (choice === 'insert') void editor.insert(point, index + 1);
         else void editor.append(point);
       });
-      popup.once('close', () => ref.destroy());
-      ref.changeDetectorRef.detectChanges();
-      return ref.location.nativeElement;
+      return popup.render(ref);
     },
-    onSelect(index: number, popup: Popup): HTMLElement {
+    onSelect(index: number, popup: WaypointPopup): HTMLElement {
       const ref = host.createComponent(WaypointPopupComponent, {
         bindings: [inputBinding('speed', speed), inputBinding('roundTrip', editor.roundTrip), inputBinding('index', () => index), inputBinding('segments', editor.segments)],
       });
-      ref.instance.dismiss.subscribe(() => popup.remove());
       ref.instance.remove.subscribe(() => {
         popup.remove();
         void editor.deletePoint(index);
       });
-      popup.once('close', () => ref.destroy());
-      ref.changeDetectorRef.detectChanges();
-      return ref.location.nativeElement;
+      return popup.render(ref);
     },
   };
 }

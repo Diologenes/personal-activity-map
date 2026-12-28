@@ -12,15 +12,13 @@ import { StatusBoxComponent } from '../../../components/status-box/status-box.co
 import { SettingsService } from '../../../services/settings.service';
 import { ActivityService } from '../../../services/activity.service';
 import { ActivityDetailMap } from '../activity-map/activity-detail-map';
-import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
-import { ActivityDurationPipe } from '../../../pipes/activity-duration.pipe';
+import { ActivityMetricsComponent } from '../../../components/activity-metrics/activity-metrics.component';
 import { PropertyValueComponent } from '../../../components/property-value/property-value.component';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
 import { ProfileTooltipComponent } from '../profile-tooltip/profile-tooltip.component';
 import { buildElevationProfile, type ElevationPoint } from '../elevation-profile/elevation-profile';
 import { ElevationProfileComponent } from '../elevation-profile/elevation-profile.component';
 import { dialogRouteWeight, mapThemes, type MapTheme } from '../themes/map-themes';
-
 import { RouteEndpointLabelsComponent } from '../route-endpoint-labels/route-endpoint-labels.component';
 
 @Component({
@@ -30,8 +28,7 @@ import { RouteEndpointLabelsComponent } from '../route-endpoint-labels/route-end
     RouteEndpointLabelsComponent,
     TranslocoPipe,
     NgIcon,
-    ActivityDistancePipe,
-    ActivityDurationPipe,
+    ActivityMetricsComponent,
     PropertyValueComponent,
     ActivityStartPipe,
     ElevationProfileComponent,
@@ -47,9 +44,6 @@ import { RouteEndpointLabelsComponent } from '../route-endpoint-labels/route-end
 })
 export class ActivityDetailsComponent {
   readonly activity = input.required<ActivityListItem>();
-
-  protected readonly speedFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  protected readonly round = Math.round;
   readonly theme = input.required<MapTheme>();
 
   readonly #activityService = inject(ActivityService);

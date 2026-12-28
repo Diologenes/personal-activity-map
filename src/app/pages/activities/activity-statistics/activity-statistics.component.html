@@ -13,15 +13,15 @@
               </div>
               <div class="mt-6 grid min-w-0 gap-2 md:grid-cols-2 md:gap-6">
                 <div class="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3">
-                  <app-statistic-type-total-distance [activities]="activityYear.activities" />
-                  <app-statistic-type-total-duration [activities]="activityYear.activities" />
-                  <app-statistic-type-activity-count [activities]="activityYear.activities" />
-                  <app-statistic-type-average-distance [activities]="activityYear.activities" />
-                  <app-statistic-type-average-duration [activities]="activityYear.activities" />
-                  <app-statistic-type-longest-distance [activities]="activityYear.activities" />
-                  <app-statistic-type-longest-duration [activities]="activityYear.activities" />
+                  <app-statistic-card [label]="'common.distance' | transloco" [value]="activityYear.roundedDistance | activityDistance" />
+                  <app-statistic-card [label]="'common.duration' | transloco" [value]="activityYear.totalDuration | activityDuration" />
+                  <app-statistic-card [label]="'common.activities' | transloco" [value]="activityYear.activityCount" />
+                  <app-statistic-card [label]="'activities.avgDistance' | transloco" [value]="activityYear.averageDistance | activityDistance" />
+                  <app-statistic-card [label]="'activities.avgDuration' | transloco" [value]="activityYear.averageDuration | activityDuration" />
+                  <app-statistic-card [label]="'activities.longestDistance' | transloco" [value]="activityYear.longestDistance | activityDistance" />
+                  <app-statistic-card [label]="'activities.longestActivity' | transloco" [value]="activityYear.longestDuration | activityDuration" />
                 </div>
-                <app-statistic-type-monthly-distance-chart [monthlyTotals]="activityYear.monthlyTotals" [chartMax]="activityStatistics.chartMax" />
+                <app-monthly-distance-chart [monthlyTotals]="activityYear.monthlyTotals" [chartMax]="activityStatistics.chartMax" />
               </div>
             </div>
           </hlm-carousel-item>

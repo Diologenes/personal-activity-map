@@ -1,7 +1,6 @@
-import { interpolateCoordinate, vertexDistances } from '../../../../shared/segment-geometry';
+import { interpolateCoordinate, interpolateElevation, vertexDistances, type Coordinate } from '../../../../shared/segment-geometry';
 import type { Segment } from '../../../../shared/types/planning';
 
-type Coordinate = [number, number];
 type Pixel = { x: number; y: number };
 export type RouteHit = { index: number; edge: number; fraction: number; gap: number };
 
@@ -49,9 +48,7 @@ export function splitSegment(segment: Segment, { edge, fraction }: RouteHit) {
   const start = beforeCut.at(-1);
   const end = afterCut[0];
   if (start && end && start.distance < offset && offset < end.distance) {
-    const ratio = (offset - start.distance) / (end.distance - start.distance);
-    const elevation = start.elevation == null || end.elevation == null ? null : start.elevation + ratio * (end.elevation - start.elevation);
-    const boundary = { distance: offset, elevation };
+    const boundary = { distance: offset, elevation: interpolateElevation(start, end, offset) };
     beforeCut.push(boundary);
     afterCut.unshift(boundary);
   }
