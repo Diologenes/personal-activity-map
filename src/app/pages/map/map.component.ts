@@ -82,14 +82,11 @@ export class MapComponent {
         (location, popup) => {
           if (this.activityId() || !this.#settings.remoteConfig().valhallaEnabled) return;
           const ref = this.popupHost().createComponent(StartAdventurePopupComponent);
-          ref.instance.dismiss.subscribe(() => popup.remove());
           ref.instance.start.subscribe(() => {
             popup.remove();
             void this.#router.navigate(['/plan'], { info: location });
           });
-          popup.once('close', () => ref.destroy());
-          ref.changeDetectorRef.detectChanges();
-          return ref.location.nativeElement;
+          return popup.render(ref);
         },
       );
       this.#activityMap.set(activityMap);

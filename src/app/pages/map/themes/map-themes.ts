@@ -9,36 +9,27 @@ const darkStyle = darkStyleJson as StyleSpecification;
 // Both themes use the same vector tiles and fonts. Only their layers change.
 export const baseMapStyle: StyleSpecification = { ...defaultStyle, layers: [] };
 
+function mapTheme(theme: MapTheme, style: StyleSpecification) {
+  return {
+    layers: style.layers,
+    routeColorVariable: `--map-route-${theme}`,
+    pastActivityColorVariable: `--map-past-activity-${theme}`,
+    routeHoverColorVariable: `--map-route-hover-${theme}`,
+    routeUniqueColorVariable: `--map-route-unique-${theme}`,
+    explorerTileColorVariable: `--map-explorer-tile-fill-${theme}`,
+    explorerTileOpacityVariable: `--map-explorer-tile-fill-opacity-${theme}`,
+    radiusFillVariable: `--map-radius-fill-${theme}`,
+    radiusFillOpacityVariable: `--map-radius-fill-opacity-${theme}`,
+    radiusOutlineVariable: `--map-radius-outline-${theme}`,
+    radiusOutlineOpacityVariable: `--map-radius-outline-opacity-${theme}`,
+    radiusOutlineWidthVariable: `--map-radius-outline-width-${theme}`,
+  } as const;
+}
+
 export const mapThemes = {
-  default: {
-    layers: defaultStyle.layers,
-    routeColorVariable: '--map-route-default',
-    pastActivityColorVariable: '--map-past-activity-default',
-    routeHoverColorVariable: '--map-route-hover-default',
-    routeUniqueColorVariable: '--map-route-unique-default',
-    explorerTileColorVariable: '--map-explorer-tile-fill-default',
-    explorerTileOpacityVariable: '--map-explorer-tile-fill-opacity-default',
-    radiusFillVariable: '--map-radius-fill-default',
-    radiusFillOpacityVariable: '--map-radius-fill-opacity-default',
-    radiusOutlineVariable: '--map-radius-outline-default',
-    radiusOutlineOpacityVariable: '--map-radius-outline-opacity-default',
-    radiusOutlineWidthVariable: '--map-radius-outline-width-default',
-  },
-  dark: {
-    layers: darkStyle.layers,
-    routeColorVariable: '--map-route-dark',
-    pastActivityColorVariable: '--map-past-activity-dark',
-    routeHoverColorVariable: '--map-route-hover-dark',
-    routeUniqueColorVariable: '--map-route-unique-dark',
-    explorerTileColorVariable: '--map-explorer-tile-fill-dark',
-    explorerTileOpacityVariable: '--map-explorer-tile-fill-opacity-dark',
-    radiusFillVariable: '--map-radius-fill-dark',
-    radiusFillOpacityVariable: '--map-radius-fill-opacity-dark',
-    radiusOutlineVariable: '--map-radius-outline-dark',
-    radiusOutlineOpacityVariable: '--map-radius-outline-opacity-dark',
-    radiusOutlineWidthVariable: '--map-radius-outline-width-dark',
-  },
-} as const satisfies Record<MapTheme, unknown>;
+  default: mapTheme('default', defaultStyle),
+  dark: mapTheme('dark', darkStyle),
+};
 
 export type { MapTheme };
 export type MapThemeConfig = (typeof mapThemes)[MapTheme];

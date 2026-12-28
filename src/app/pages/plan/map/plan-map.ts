@@ -61,8 +61,7 @@ export class PlanMap extends RouteMap {
   #showActions(marker: Marker, index: number) {
     this.#popup.remove();
     const content = this.interactions.onSelect(index, this.#popup);
-    this.#popup.setLngLat(marker.getLngLat()).setDOMContent(content).addTo(this.map);
-    content.focus({ preventScroll: true });
+    this.#popup.show(this.map, marker.getLngLat(), content);
   }
 
   #showRadius(area?: ReturnType<typeof waypointRadius>) {

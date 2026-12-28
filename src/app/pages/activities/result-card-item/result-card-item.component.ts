@@ -1,6 +1,4 @@
-import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
-import { ActivityDurationPipe } from '../../../pipes/activity-duration.pipe';
-import { PropertyValueComponent } from '../../../components/property-value/property-value.component';
+import { ActivityMetricsComponent } from '../../../components/activity-metrics/activity-metrics.component';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { Component, computed, inject, input } from '@angular/core';
@@ -17,21 +15,7 @@ import { toast } from '@spartan-ng/brain/sonner';
 
 @Component({
   selector: 'app-activities-result-card-item',
-  imports: [
-    ActivityDistancePipe,
-    ActivityDurationPipe,
-    PropertyValueComponent,
-    RouterLink,
-    TranslocoPipe,
-    ActivityStartPipe,
-    HlmButton,
-    HlmCard,
-    HlmCardAction,
-    HlmCardContent,
-    HlmToggle,
-    NgIcon,
-    UpperCasePipe,
-  ],
+  imports: [ActivityMetricsComponent, RouterLink, TranslocoPipe, ActivityStartPipe, HlmButton, HlmCard, HlmCardAction, HlmCardContent, HlmToggle, NgIcon, UpperCasePipe],
   host: { class: 'flex flex-1' },
   providers: [provideIcons({ lucideBox, lucideTrash, lucideEyeOff, lucideEye })],
   templateUrl: './result-card-item.component.html',
@@ -42,9 +26,6 @@ export class ResultCardItemComponent {
   readonly index = input.required<number>();
   readonly actionsDisabled = input.required<boolean>();
   readonly activity = input.required<ActivityListItem>();
-
-  protected readonly speedFormat = new Intl.NumberFormat(undefined, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  protected readonly round = Math.round;
 
   protected readonly device = computed(() => {
     const { deviceManufacturer, deviceName } = this.activity();

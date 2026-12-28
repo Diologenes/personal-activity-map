@@ -1,4 +1,4 @@
-import { vertexDistances } from '../../shared/segment-geometry';
+import { interpolateElevation, vertexDistances, type Coordinate } from '../../shared/segment-geometry';
 import type { SavedAdventure, Segment } from '../../shared/types/planning';
 
 export function gpxFilename(name: string) {
@@ -20,8 +20,7 @@ function vertexElevations(segment: Segment) {
     const right = samples[end];
     if (!right || right.distance === target) return right?.elevation;
     const left = samples[end - 1];
-    if (left?.elevation == null || right.elevation == null) return null;
-    return left.elevation + ((target - left.distance) / (right.distance - left.distance)) * (right.elevation - left.elevation);
+    return left ? interpolateElevation(left, right, target) : null;
   });
 }
 
@@ -37,7 +36,7 @@ export function planGpx({ name, plan }: SavedAdventure) {
     `  <metadata><name>${title}</name></metadata>`,
     `  <trk><name>${title}</name><trkseg>`,
   ];
-  let previous: [number, number] | undefined;
+  let previous: Coordinate | undefined;
   for (const segment of plan.segments) {
     const heights = vertexElevations(segment);
     segment.geometry.coordinates.forEach(([lon, lat], index) => {

@@ -23,20 +23,12 @@
       </h2>
     </div>
 
-    <dl class="grid grid-cols-2 gap-x-3 gap-y-3 text-sm tabular-nums sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-2" [class.hidden]="isHidden">
-      <div appPropertyValue="common.distance" [value]="element.distance | activityDistance"></div>
-      <div appPropertyValue="common.duration" [value]="element.duration | activityDuration"></div>
-      <div appPropertyValue="activities.averageSpeed" [value]="element.averageSpeed === null ? null : speedFormat.format(element.averageSpeed * 3.6) + ' km/h'"></div>
-      <div appPropertyValue="map.elevationGain" [value]="element.elevationGain === null ? null : ('units.meters' | transloco: { value: round(element.elevationGain) })"></div>
-      <div appPropertyValue="activities.avgHeartRate" [value]="element.avgHeartRate === null ? null : element.avgHeartRate + ' bpm'"></div>
-      <div appPropertyValue="activities.maxHeartRate" [value]="element.maxHeartRate === null ? null : element.maxHeartRate + ' bpm'"></div>
-      <div appPropertyValue="activities.calories" [value]="element.calories === null ? null : round(element.calories) + ' kcal'"></div>
-    </dl>
+    <dl [appActivityMetrics]="element" class="grid grid-cols-2 gap-x-3 gap-y-3 text-sm tabular-nums sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-2" [class.hidden]="isHidden"></dl>
 
     <div hlmCardAction class="flex items-center gap-2 self-end-safe">
-      <button hlmToggle variant="outline" size="sm" [disabled]="actionsDisabled()" [state]="element.hideActivity ? 'on' : 'off'" (stateChange)="setActivityHidden($event)">
-        <ng-icon [name]="!element.hideActivity ? 'lucideEye' : 'lucideEyeOff'" />
-        {{ !element.hideActivity ? ('activities.hideActivity' | transloco) : ('activities.activityIsHidden' | transloco) }}
+      <button hlmToggle variant="outline" size="sm" [disabled]="actionsDisabled()" [state]="isHidden ? 'on' : 'off'" (stateChange)="setActivityHidden($event)">
+        <ng-icon [name]="!isHidden ? 'lucideEye' : 'lucideEyeOff'" />
+        {{ !isHidden ? ('activities.hideActivity' | transloco) : ('activities.activityIsHidden' | transloco) }}
       </button>
       <button hlmBtn size="icon-sm" variant="outline" [disabled]="actionsDisabled()" (click)="deleteActivity()">
         <ng-icon name="lucideTrash" />
