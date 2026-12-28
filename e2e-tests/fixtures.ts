@@ -1,0 +1,120 @@
+import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { _electron as electron } from 'playwright';
+import { build, normalizePath, type Plugin } from 'vite';
+import { openDatabase } from '../src/main/db/open-database.mts';
+import { insertNewActivities } from '../src/main/activities/activities.repository.mts';
+
+import { activities, plans } from './activities.ts';
+import { test as base, expect, type Page } from 'playwright/test';
+export { expect };
+
+const output = resolve('out/screenshots');
+
+// Replace the client before bundling. Playwright page routes cannot intercept main-process requests.
+const blockValhalla: Plugin = {
+  name: 'e2e-block-valhalla',
+  enforce: 'pre',
+  load(id) {
+    if (normalizePath(id) === normalizePath(resolve('src/main/valhalla/valhalla-client.ts'))) {
+      return `
+        export function getRoute() { throw new Error('Valhalla disabled in E2E'); }
+        export const getDrive = getRoute;
+      `;
+    }
+  },
+  generateBundle(_, bundle) {
+    if (!Object.values(bundle).some((chunk) => chunk.type === 'chunk' && chunk.code.includes('Valhalla disabled in E2E'))) {
+      this.error('Missing Valhalla stub in the E2E main process.');
+    }
+    for (const chunk of Object.values(bundle)) {
+      if (chunk.type === 'chunk' && chunk.code.includes('valhalla1.openstreetmap.de')) {
+        this.error('The real Valhalla endpoint is present in the E2E build.');
+      }
+    }
+  },
+};
+
+async function buildApp(directory: string) {
+  await build({ configFile: 'vite.renderer.config.mts', base: './', logLevel: 'warn', build: { outDir: join(directory, 'renderer/main_window') } });
+  for (const entry of ['main', 'preload']) {
+    await build({
+      configFile: 'vite.' + entry + '.config.mts',
+      plugins: entry === 'main' ? [blockValhalla] : [],
+      logLevel: 'warn',
+      define: { MAIN_WINDOW_VITE_DEV_SERVER_URL: 'undefined', MAIN_WINDOW_VITE_NAME: JSON.stringify('main_window') },
+      build: {
+        ssr: 'src/' + entry + '.ts',
+        outDir: join(directory, 'build'),
+        emptyOutDir: false,
+        rollupOptions: { external: ['electron'], output: { format: 'cjs', entryFileNames: entry + '.cjs' } },
+      },
+    });
+  }
+}
+
+async function launch(directory: string, use: (page: Page) => Promise<void>) {
+  const db = await openDatabase(join(directory, 'PersonalActivityMap/LocalAppData/pglite'), resolve('drizzle'));
+  try {
+    await insertNewActivities(db, activities);
+  } finally {
+    await db.$client.close();
+  }
+  const app = await electron.launch({ args: [resolve('e2e-tests/app.cjs')], env: { ...process.env, E2E_DIRECTORY: directory } });
+  try {
+    const page = await app.firstWindow();
+    page.on('pageerror', console.error);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForSelector('app-root > *');
+    await page.evaluate(async (tours) => {
+      await window.desktopApi.settings.savePlanActivities(true);
+      for (const { name, plan } of tours) {
+        await window.desktopApi.planning.save(name, plan);
+      }
+    }, plans);
+    await use(page);
+  } finally {
+    await app.close();
+  }
+}
+
+export const test = base.extend<{ activityCount: number; open: (route: string) => Promise<void>; capture: (name: string) => Promise<void> }, { desktop: Page }>({
+  desktop: [
+    // oxlint-disable-next-line no-empty-pattern -- Playwright requires fixture destructuring.
+    async ({}, use) => {
+      await mkdir(output, { recursive: true });
+      const directory = await mkdtemp(join(output, 'run-'));
+      try {
+        await buildApp(directory);
+        await launch(directory, use);
+      } finally {
+        await rm(directory, { recursive: true, force: true });
+      }
+    },
+    { scope: 'worker', timeout: 90000 },
+  ],
+  activityCount: activities.length,
+  page: async ({ desktop: page }, use) => {
+    await use(page);
+  },
+  open: async ({ page }, use) => {
+    await use(async (route) => {
+      // Reload directly on the requested route so the previous map cannot start tile requests.
+      await page.evaluate((route) => history.replaceState(null, '', '#/' + route), route);
+      await page.reload();
+      await page.waitForSelector('app-root > *');
+    });
+  },
+  capture: async ({ page }, use, testInfo) => {
+    await use(async (name) => {
+      if (await page.locator('canvas.maplibregl-canvas').count()) await page.waitForLoadState('networkidle');
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+      });
+      const path = join(output, name + '.png');
+      await page.screenshot({ path, animations: 'disabled', scale: 'css' });
+      await testInfo.attach(name, { path, contentType: 'image/png' });
+      await expect(page).toHaveScreenshot(name + '.png');
+    });
+  },
+});

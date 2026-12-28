@@ -100,6 +100,12 @@ The [PGlite PostGIS extension](https://www.npmjs.com/package/@electric-sql/pglit
 | `npm run package`     | Package the Electron app.                                     |
 | `npm run make`        | Build distributables using the project's Forge configuration. |
 
+### Electron end-to-end tests and screenshots
+
+Run `npm run e2e` to build the app and run all Playwright tests. Run `npm run e2e:ui` to open Playwright UI Mode. Use `npm run e2e -- map.spec.ts` for one file or `npm run e2e -- --list` to list tests. Each UI capture saves an unmasked 1440 × 900 PNG in `out/screenshots/` and separately checks a visual baseline with map content hidden. See the [visual regression guide](e2e-tests/README.md#visual-regression-tests) for platform baselines and updates. Map backgrounds need internet access.
+
+The [E2E suite](e2e-tests/README.md) uses a temporary Electron profile with 171 completed activities and nine planned tours. Completed tracks use modified GPS coordinates and simulated measurements. Eight planned tours use data from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) under the [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
 ### Load-test the map
 
 Quit the app before seeding. Only one process can use a PGlite directory at a time. The seed script creates the database if needed.

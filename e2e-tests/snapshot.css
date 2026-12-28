@@ -1,0 +1,6 @@
+/* Hide map content beneath the controls and panels without covering them. */
+.activity-map .maplibregl-canvas-container,
+.activity-map .maplibregl-popup,
+app-planned-activity-card time {
+  visibility: hidden !important;
+}
