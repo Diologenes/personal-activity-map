@@ -7,6 +7,7 @@
   padding-left: 96px;
 }
 
-.mac-titlebar a {
+.mac-titlebar a,
+.mac-titlebar button {
   -webkit-app-region: no-drag;
 }

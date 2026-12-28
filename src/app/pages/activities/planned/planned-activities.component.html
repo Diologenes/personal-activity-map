@@ -1,0 +1,28 @@
+<section class="mx-auto flex w-full max-w-(--page-max-width) flex-col">
+  @let total = plans.hasValue() ? plans.value().total : 0;
+  <app-component-page-header>
+    <app-component-page-title [title]="'nav.planned' | transloco" [description]="'activities.plannedDescription' | transloco" />
+    <button hlmBtn type="button" routerLink="/plan">
+      <ng-icon name="lucidePlus" aria-hidden="true" />
+      {{ 'plan.new' | transloco }}
+    </button>
+  </app-component-page-header>
+
+  @if (plans.isLoading()) {
+    <app-component-status-box role="status" icon="spinner" [title]="'ui.loading' | transloco" />
+  } @else if (plans.error()) {
+    <p role="alert">{{ 'nav.loadFailed' | transloco }}</p>
+  } @else if (plans.hasValue() && total > 0) {
+    @let firstNumber = total - (currentPage() - 1) * itemsPerPage;
+    <div class="grid auto-rows-fr grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+      @for (plan of plans.value().items; track plan.id) {
+        <app-planned-activity-card [plan]="plan" [index]="firstNumber - $index" [deleting]="deleting()" (deleteRequested)="deleteAdventure(plan.id)" />
+      }
+    </div>
+    @if (total > itemsPerPage) {
+      <hlm-numbered-pagination class="mt-4" [(currentPage)]="currentPage" [itemsPerPage]="itemsPerPage" [showPageSize]="false" [showEdges]="false" [totalItems]="total" />
+    }
+  } @else {
+    <app-component-status-box icon="lucidePersonEllipse" [title]="'nav.empty' | transloco" [description]="'nav.newDescription' | transloco" />
+  }
+</section>

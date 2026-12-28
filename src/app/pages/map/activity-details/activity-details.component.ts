@@ -17,7 +17,7 @@ import { ActivityDurationPipe } from '../../../pipes/activity-duration.pipe';
 import { PropertyValueComponent } from '../../../components/property-value/property-value.component';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
 import { ProfileTooltipComponent } from '../profile-tooltip/profile-tooltip.component';
-import type { ElevationPoint } from '../elevation-profile/elevation-profile';
+import { buildElevationProfile, type ElevationPoint } from '../elevation-profile/elevation-profile';
 import { ElevationProfileComponent } from '../elevation-profile/elevation-profile.component';
 import { dialogRouteWeight, mapThemes, type MapTheme } from '../themes/map-themes';
 
@@ -62,6 +62,11 @@ export class ActivityDetailsComponent {
     params: () => this.activity().id,
     loader: ({ params }) => this.#activityService.getRoute(params),
     defaultValue: null,
+  });
+
+  protected readonly elevationProfile = computed(() => {
+    const route = this.route.value();
+    return route ? buildElevationProfile(route) : null;
   });
 
   protected readonly hoveredPoint = linkedSignal({ source: this.route.value, computation: (): ElevationPoint | null => null });

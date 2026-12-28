@@ -1,3 +1,5 @@
+<ng-template #popupHost />
+
 @let hasActivities = filteredActivities().length > 0;
 @let state = loadingState();
 @let loading = state === 'loading' || (hasActivities && !mapReady());
@@ -5,7 +7,7 @@
 
 <div
   [class.invisible]="loading"
-  class="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(18rem,1fr)_auto] sm:min-h-96 sm:grid-rows-[minmax(0,1fr)_auto] sm:[--map-sidebar-width:16rem] lg:[--map-sidebar-width:calc(18rem+20px)]">
+  class="relative grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(18rem,1fr)_auto] map-sidebar-layout sm:min-h-96 sm:grid-rows-[minmax(0,1fr)_auto]">
   @if (loading) {
     <app-component-status-box class="visible absolute inset-0 content-center" icon="spinner" [title]="'map.loadingMap' | transloco" />
   }
@@ -13,12 +15,11 @@
   <div
     #mapControls
     [hidden]="!hasActivities"
-    class="z-10 col-start-1 row-start-1 p-4 sm:max-h-full sm:min-h-0 sm:w-[calc(var(--map-sidebar-width)+2rem)] sm:self-start sm:overflow-y-auto">
+    class="z-10 col-start-1 row-start-1 p-4 sm:flex sm:max-h-full sm:min-h-0 sm:w-[calc(var(--map-sidebar-width)+2rem)] sm:flex-col sm:self-start">
     <app-filter
       [(showTiles)]="showTiles"
       [tileCount]="tiles()?.features.length ?? 0"
       [activityId]="activityId() ?? ''"
-      class="sm:w-(--map-sidebar-width)"
       (filteredActivitiesChange)="filteredActivities.set($event)" />
   </div>
 

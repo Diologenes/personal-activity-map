@@ -1,7 +1,8 @@
 import { translate, TranslocoService } from '@jsverse/transloco';
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { defaultRemoteConfig, type AppTheme, type Language, type MapTheme } from '../../shared/schemas/app-settings.schema';
+import { inject, Injectable, signal } from '@angular/core';
+import { defaultRemoteConfig, DrivePreferencesSchema, type AppTheme, type DrivePreferences, type Language, type MapTheme } from '../../shared/schemas/app-settings.schema';
 import { toast } from '@spartan-ng/brain/sonner';
+import type { Waypoint } from '../../shared/types/planning';
 import { AppStore } from '../app.store';
 
 @Injectable({ providedIn: 'root' })
@@ -11,7 +12,16 @@ export class SettingsService {
   readonly language = this.#language.asReadonly();
   readonly #appStore = inject(AppStore);
 
+  readonly #homePoint = signal<Waypoint | null>(null);
+  readonly homePoint = this.#homePoint.asReadonly();
+  readonly #drivePreferences = signal(DrivePreferencesSchema.parse({}));
+  readonly drivePreferences = this.#drivePreferences.asReadonly();
+  readonly savingDrivePreferences = signal(false);
+
+  readonly savingPlanActivities = signal(false);
+  readonly #showPlanActivities = signal(true);
   readonly #showUniqueSections = signal(false);
+  readonly showPlanActivities = this.#showPlanActivities.asReadonly();
   readonly showUniqueSections = this.#showUniqueSections.asReadonly();
 
   readonly #appTheme = signal<AppTheme>('dark');
@@ -22,7 +32,6 @@ export class SettingsService {
 
   readonly #remoteConfig = signal(defaultRemoteConfig);
   readonly remoteConfig = this.#remoteConfig.asReadonly();
-  readonly valhallaEnabled = computed(() => this.remoteConfig().enabled && this.remoteConfig().valhallaEnabled);
 
   #applyTheme(theme: AppTheme) {
     document.documentElement.setAttribute('data-theme', theme);
@@ -30,17 +39,58 @@ export class SettingsService {
 
   async loadSettings() {
     try {
-      const { appTheme, hasGarminApiKey, language, mapTheme, showUniqueSections, remoteConfig } = await window.desktopApi.settings.list();
+      const { appTheme, drivePreferences, hasGarminApiKey, homePoint, language, mapTheme, showPlanActivities, showUniqueSections, remoteConfig } =
+        await window.desktopApi.settings.list();
+      this.#homePoint.set(homePoint);
+      this.#drivePreferences.set(drivePreferences);
       this.#applyLanguage(language);
       this.#appTheme.set(appTheme);
       this.#applyTheme(appTheme);
       this.#theme.set(mapTheme);
+      this.#showPlanActivities.set(showPlanActivities);
       this.#showUniqueSections.set(showUniqueSections);
       this.#remoteConfig.set(remoteConfig);
       this.#appStore.setGarminKeyStatus(hasGarminApiKey ? 'configured' : 'missing');
     } catch (error) {
       this.#appStore.setGarminKeyStatus('error');
       console.error('Could not load settings.', error);
+    }
+  }
+
+  async saveDrivePreference(key: keyof DrivePreferences, enabled: boolean) {
+    if (this.savingDrivePreferences()) return;
+    const previous = this.drivePreferences();
+    const next = { ...previous, [key]: enabled };
+    this.savingDrivePreferences.set(true);
+    this.#drivePreferences.set(next);
+    try {
+      await window.desktopApi.settings.saveDrivePreferences(next);
+    } catch {
+      this.#drivePreferences.set(previous);
+      toast.error(translate('settings.driveSaveFailed'));
+    } finally {
+      this.savingDrivePreferences.set(false);
+    }
+  }
+
+  async saveHomePoint(point: Waypoint | null) {
+    await window.desktopApi.settings.saveHomePoint(point);
+    this.#homePoint.set(point);
+  }
+
+  async savePlanActivities(enabled: boolean) {
+    if (this.savingPlanActivities()) return;
+    const previous = this.showPlanActivities();
+    this.savingPlanActivities.set(true);
+    this.#showPlanActivities.set(enabled);
+    try {
+      await window.desktopApi.settings.savePlanActivities(enabled);
+    } catch (error) {
+      this.#showPlanActivities.set(previous);
+      console.error('Could not save plan activities preference.', error);
+      toast.error(translate('settings.planActivitiesSaveFailed'));
+    } finally {
+      this.savingPlanActivities.set(false);
     }
   }
 

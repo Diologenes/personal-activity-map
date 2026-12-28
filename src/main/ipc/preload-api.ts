@@ -13,8 +13,21 @@ const invokeImport = async <Result>(channel: string, onStatus: (status: string) 
 
 export const desktopApi: DesktopApi = {
   isMac: process.platform === 'darwin',
+  planning: {
+    list: (page) => ipcRenderer.invoke('plan:list', page),
+    delete: (id) => ipcRenderer.invoke('plan:delete', id),
+    exportGpx: (id) => ipcRenderer.invoke('plan:export-gpx', id),
+    get: (id) => ipcRenderer.invoke('plan:get', id),
+    rename: (id, name) => ipcRenderer.invoke('plan:rename', id, name),
+    save: (name, plan, id) => ipcRenderer.invoke('plan:save', name, plan, id),
+    drive: (home, start, preferences) => ipcRenderer.invoke('plan:drive', home, start, preferences),
+    route: (profile, locations) => ipcRenderer.invoke('plan:route', profile, locations),
+  },
   settings: {
     list: () => ipcRenderer.invoke('settings:list'),
+    saveHomePoint: (point) => ipcRenderer.invoke('settings:save-home-point', point),
+    saveDrivePreferences: (preferences) => ipcRenderer.invoke('settings:save-drive-preferences', preferences),
+    savePlanActivities: (enabled) => ipcRenderer.invoke('settings:save-plan-activities', enabled),
     saveUniqueSections: (enabled) => ipcRenderer.invoke('settings:save-unique-sections', enabled),
     saveLanguage: (language) => ipcRenderer.invoke('settings:save-language', language),
     saveAppTheme: (theme) => ipcRenderer.invoke('settings:save-app-theme', theme),

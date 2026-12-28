@@ -1,8 +1,9 @@
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, computed, inject } from '@angular/core';
-import { isActive, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { isActive, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideMap, lucidePersonEllipse, lucideSettings } from '@ng-icons/lucide';
+import { lucideMap, lucidePlus, lucidePersonEllipse, lucideSettings } from '@ng-icons/lucide';
+import { HlmNavigationMenuImports } from '@spartan-ng/helm/navigation-menu';
 import { HlmToaster } from '@spartan-ng/helm/sonner';
 import { AppStore } from './app.store';
 import { ImportScannerComponent } from './components/import-scanner/import-scanner.component';
@@ -10,8 +11,8 @@ import { SettingsService } from './services/settings.service';
 
 @Component({
   selector: 'app-root',
-  imports: [TranslocoPipe, RouterLink, RouterLinkActive, RouterOutlet, NgIcon, HlmToaster, ImportScannerComponent],
-  providers: [provideIcons({ lucideMap, lucideSettings, lucidePersonEllipse })],
+  imports: [TranslocoPipe, RouterLink, RouterOutlet, NgIcon, ...HlmNavigationMenuImports, HlmToaster, ImportScannerComponent],
+  providers: [provideIcons({ lucideMap, lucidePlus, lucideSettings, lucidePersonEllipse })],
   styleUrl: './app.component.css',
   template: `
     <div class="flex h-dvh flex-col overflow-hidden bg-background bg-app-glow">
@@ -23,25 +24,56 @@ import { SettingsService } from './services/settings.service';
               <div class="mt-1 block text-[10px] font-medium tracking-[40%] text-muted-foreground uppercase">{{ 'common.forGarminConnect' | transloco }}</div>
             </div>
           </a>
-          <nav class="-mb-px flex shrink-0 gap-1">
-            @for (link of navigationLinks; track link.path) {
-              <a
-                [routerLink]="link.path"
-                routerLinkActive
-                [routerLinkActiveOptions]="{ paths: link.exact ? 'exact' : 'subset', queryParams: 'ignored', fragment: 'ignored', matrixParams: 'ignored' }"
-                ariaCurrentWhenActive="page"
-                class="flex min-h-10 items-center gap-2 border-b-3 border-transparent px-4 text-[12px] font-semibold tracking-wider text-muted-foreground uppercase no-underline hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring aria-[current=page]:border-primary aria-[current=page]:text-primary max-[600px]:px-3">
-                <ng-icon [name]="link.icon" size="14" />
-                {{ link.label | transloco }}
-              </a>
-            }
+          <nav hlmNavigationMenu openOn="click" #menu="hlmNavigationMenu" [attr.aria-label]="'nav.main' | transloco">
+            <ul hlmNavigationMenuList>
+              <li hlmNavigationMenuItem>
+                <a hlmNavigationMenuLink routerLink="/" [active]="isHomeActive()" (click)="menu.close()">
+                  <ng-icon name="lucideMap" size="20" aria-hidden="true" />
+                  <span data-nav-label>{{ 'common.map' | transloco }}</span>
+                </a>
+              </li>
+              <li hlmNavigationMenuItem>
+                @if (remoteConfig().valhallaEnabled) {
+                  <button hlmNavigationMenuTrigger type="button" align="center" [attr.data-active]="completedActive() || plannedActive() || planActive()">
+                    <ng-icon name="lucidePersonEllipse" size="20" aria-hidden="true" />
+                    <span data-nav-label>{{ 'common.activities' | transloco }}</span>
+                  </button>
+                  <hlm-navigation-menu-content *hlmNavigationMenuPortal>
+                    <a hlmNavigationMenuLink data-featured routerLink="/plan" [active]="planActive()" (click)="menu.close()">
+                      <ng-icon name="lucidePlus" size="30" aria-hidden="true" />
+                      <span>{{ 'plan.new' | transloco }}</span>
+                      <small>{{ 'nav.newDescription' | transloco }}</small>
+                    </a>
+                    <a hlmNavigationMenuLink routerLink="/activities" [active]="completedActive()" (click)="menu.close()">
+                      <span>{{ 'nav.completed' | transloco }}</span>
+                      <small>{{ 'nav.completedDescription' | transloco }}</small>
+                    </a>
+                    <a hlmNavigationMenuLink routerLink="/activities/planned" [active]="plannedActive()" (click)="menu.close()">
+                      <span>{{ 'nav.planned' | transloco }}</span>
+                      <small>{{ 'nav.plannedDescription' | transloco }}</small>
+                    </a>
+                  </hlm-navigation-menu-content>
+                } @else {
+                  <a hlmNavigationMenuLink routerLink="/activities" [active]="completedActive()" (click)="menu.close()">
+                    <ng-icon name="lucidePersonEllipse" size="20" aria-hidden="true" />
+                    <span data-nav-label>{{ 'common.activities' | transloco }}</span>
+                  </a>
+                }
+              </li>
+              <li hlmNavigationMenuItem>
+                <a hlmNavigationMenuLink routerLink="/settings" [active]="settingsActive()" (click)="menu.close()">
+                  <ng-icon name="lucideSettings" size="20" aria-hidden="true" />
+                  <span data-nav-label>{{ 'common.settings' | transloco }}</span>
+                </a>
+              </li>
+            </ul>
           </nav>
         </div>
         @if (isImporting()) {
           <app-import-scanner />
         }
       </header>
-      <main #content class="relative min-h-0 flex-1 overflow-auto" [class]="isHomeActive() ? 'flex flex-col' : 'px-4 pt-10 pb-16 md:px-8 md:pt-12'">
+      <main #content class="relative min-h-0 flex-1 overflow-auto" [class]="isMapPage() ? 'flex flex-col' : 'px-4 pt-10 pb-16 md:px-8 md:pt-12'">
         <router-outlet (activate)="content.scrollTo(0, 0)" />
       </main>
     </div>
@@ -54,12 +86,15 @@ export class AppComponent {
   protected readonly isMac = window.desktopApi.isMac;
   protected readonly isImporting = inject(AppStore).isImporting;
 
+  protected readonly remoteConfig = this.#settings.remoteConfig;
   protected readonly toasterTheme = computed(() => (this.#settings.appTheme() === 'dark' ? 'dark' : 'light'));
 
-  protected readonly navigationLinks = [
-    { path: '/', label: 'common.map', exact: true, icon: 'lucideMap' },
-    { path: '/activities', label: 'common.activities', exact: true, icon: 'lucidePersonEllipse' },
-    { path: '/settings', label: 'common.settings', exact: false, icon: 'lucideSettings' },
-  ];
+  protected readonly completedActive = isActive('/activities', this.#router, { paths: 'exact', queryParams: 'ignored' });
+  readonly #planner = isActive('/plan', this.#router, { paths: 'subset', queryParams: 'ignored' });
+  readonly #plannedList = isActive('/activities/planned', this.#router, { paths: 'exact', queryParams: 'ignored' });
+  protected readonly settingsActive = isActive('/settings', this.#router, { paths: 'subset', queryParams: 'ignored' });
+  protected readonly planActive = isActive('/plan', this.#router, { paths: 'exact', queryParams: 'ignored' });
+  protected readonly plannedActive = computed(() => this.#plannedList() || (this.#planner() && !this.planActive()));
+  protected readonly isMapPage = computed(() => this.isHomeActive() || this.#planner());
   protected readonly isHomeActive = isActive('/', this.#router, { paths: 'exact', queryParams: 'ignored' });
 }

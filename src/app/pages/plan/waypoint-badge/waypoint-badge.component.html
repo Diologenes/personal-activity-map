@@ -1,0 +1,12 @@
+<span class="sr-only">{{ title() | transloco: { label: index() } }}</span>
+@switch (title()) {
+  @case ('plan.origin') {
+    <ng-icon name="lucideArrowUpFromDot" [size]="compact() ? '15' : '19'" aria-hidden="true" />
+  }
+  @case ('plan.destination') {
+    <ng-icon name="lucideArrowDownToDot" [size]="compact() ? '15' : '19'" aria-hidden="true" />
+  }
+  @default {
+    <span aria-hidden="true">{{ index() }}</span>
+  }
+}

@@ -1,17 +1,21 @@
 @if (profile(); as chart) {
   <section [attr.aria-label]="'map.elevationProfile' | transloco" class="grid grid-cols-1">
-    <figure class="grid grid-cols-[auto_1fr] grid-rows-[1fr_auto] gap-x-0 gap-y-1 pt-1.5 lg:gap-x-3">
-      <div aria-hidden="true" class="-my-1.5 flex flex-col justify-between text-right text-xs leading-3 text-subtle-foreground tabular-nums">
-        <span class="hidden lg:block">{{ 'units.meters' | transloco: { value: (chart.top | number) } }}</span>
-        <span class="hidden lg:block">{{ 'units.meters' | transloco: { value: ((chart.top + chart.bottom) / 2 | number) } }}</span>
-        <span class="hidden lg:block">{{ 'units.meters' | transloco: { value: (chart.bottom | number) } }}</span>
-      </div>
-      <div class="relative min-w-0">
-        <div aria-hidden="true" class="absolute inset-0 hidden flex-col justify-between lg:flex">
-          <div class="border-t border-border"></div>
-          <div class="border-t border-border"></div>
-          <div class="border-t border-border"></div>
+    <figure class="grid pt-1.5" [class]="showAxes() ? 'grid-cols-[auto_1fr] grid-rows-[1fr_auto] gap-y-1 lg:gap-x-3' : 'grid-cols-1'">
+      @if (showAxes()) {
+        <div aria-hidden="true" class="-my-1.5 flex flex-col justify-between text-right text-xs leading-3 text-subtle-foreground tabular-nums">
+          <span class="hidden lg:block">{{ 'units.meters' | transloco: { value: (chart.top | number) } }}</span>
+          <span class="hidden lg:block">{{ 'units.meters' | transloco: { value: ((chart.top + chart.bottom) / 2 | number) } }}</span>
+          <span class="hidden lg:block">{{ 'units.meters' | transloco: { value: (chart.bottom | number) } }}</span>
         </div>
+      }
+      <div class="relative min-w-0">
+        @if (showAxes()) {
+          <div aria-hidden="true" class="absolute inset-0 hidden flex-col justify-between lg:flex">
+            <div class="border-t border-border"></div>
+            <div class="border-t border-border"></div>
+            <div class="border-t border-border"></div>
+          </div>
+        }
         <canvas
           #chartCanvas
           class="absolute inset-0 block h-full w-full cursor-crosshair text-primary"
@@ -30,11 +34,13 @@
           </div>
         }
       </div>
-      <div aria-hidden="true" class="col-start-2 grid grid-cols-3 text-xs text-subtle-foreground tabular-nums">
-        <span>{{ 'units.km' | transloco: { value: 0 } }}</span>
-        <span class="hidden text-center sm:block">{{ 'units.km' | transloco: { value: (chart.distance / 2000 | number: '1.0-2') } }}</span>
-        <span class="col-start-3 text-right">{{ 'units.km' | transloco: { value: (chart.distance / 1000 | number: '1.0-2') } }}</span>
-      </div>
+      @if (showAxes()) {
+        <div aria-hidden="true" class="col-start-2 grid grid-cols-3 text-xs text-subtle-foreground tabular-nums">
+          <span>{{ 'units.km' | transloco: { value: 0 } }}</span>
+          <span class="hidden text-center sm:block">{{ 'units.km' | transloco: { value: (chart.distance / 2000 | number: '1.0-2') } }}</span>
+          <span class="col-start-3 text-right">{{ 'units.km' | transloco: { value: (chart.distance / 1000 | number: '1.0-2') } }}</span>
+        </div>
+      }
     </figure>
   </section>
 }

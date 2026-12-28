@@ -346,16 +346,19 @@
       "source-layer": "transportation",
       "filter": ["all", ["==", "$type", "LineString"], ["in", "class", "path", "track"]],
       "layout": {
-        "line-cap": "square",
+        "line-cap": "butt",
         "line-join": "bevel"
       },
       "paint": {
-        "line-color": "#536373",
-        "line-dasharray": [1, 1],
+        "line-color": "#8496a7",
+        "line-dasharray": [2, 1.5],
         "line-width": {
           "base": 1.55,
           "stops": [
-            [4, 0.25],
+            [10, 0.8],
+            [12, 1.15],
+            [14, 1.55],
+            [17, 3],
             [20, 10]
           ]
         }
@@ -366,18 +369,21 @@
       "type": "line",
       "source": "openmaptiles",
       "source-layer": "transportation",
-      "minzoom": 13,
+      "minzoom": 10,
       "filter": ["all", ["==", "$type", "LineString"], ["in", "class", "minor", "service"]],
       "layout": {
         "line-cap": "round",
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#454f61",
+        "line-color": "#65758b",
         "line-width": {
           "base": 1.55,
           "stops": [
-            [4, 0.25],
+            [10, 0.9],
+            [12, 1.45],
+            [14, 2.4],
+            [17, 8.5],
             [20, 30]
           ]
         }

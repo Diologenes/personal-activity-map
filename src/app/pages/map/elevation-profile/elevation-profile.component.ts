@@ -1,8 +1,7 @@
 import { TranslocoPipe } from '@jsverse/transloco';
 import { DecimalPipe } from '@angular/common';
-import { afterRenderEffect, Component, computed, ElementRef, input, model, viewChild } from '@angular/core';
-import type { ActivityRoute } from '../../../../shared/types/activity-route';
-import { buildElevationProfile, findElevationPoint, type ElevationPoint } from './elevation-profile';
+import { afterRenderEffect, Component, ElementRef, input, model, viewChild } from '@angular/core';
+import { type createProfile, findElevationPoint, type ChartPoint } from './elevation-profile';
 
 @Component({
   selector: 'app-elevation-profile',
@@ -13,12 +12,12 @@ import { buildElevationProfile, findElevationPoint, type ElevationPoint } from '
   },
   templateUrl: './elevation-profile.component.html',
 })
-export class ElevationProfileComponent {
-  readonly route = input.required<ActivityRoute>();
+export class ElevationProfileComponent<T extends ChartPoint> {
+  readonly showAxes = input(true);
+  readonly profile = input.required<ReturnType<typeof createProfile<T>>>();
 
   private readonly canvas = viewChild<ElementRef<HTMLCanvasElement>>('chartCanvas');
-  protected readonly profile = computed(() => buildElevationProfile(this.route()));
-  readonly hoveredPoint = model<ElevationPoint | null>(null);
+  readonly hoveredPoint = model<T | null>(null);
 
   constructor() {
     afterRenderEffect((onCleanup) => {
@@ -43,7 +42,7 @@ export class ElevationProfileComponent {
     this.hoveredPoint.set(findElevationPoint(profile.segments, progress * profile.distance));
   }
 
-  #drawProfile(canvas: HTMLCanvasElement, { segments, distance, bottom, top }: NonNullable<ReturnType<typeof buildElevationProfile>>): void {
+  #drawProfile(canvas: HTMLCanvasElement, { segments, distance, bottom, top }: NonNullable<ReturnType<typeof createProfile<T>>>): void {
     const context = canvas.getContext('2d');
     const { width, height } = canvas.getBoundingClientRect();
     if (!context || width <= 2 || height <= 2) return;

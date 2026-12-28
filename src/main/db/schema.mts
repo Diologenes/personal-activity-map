@@ -1,6 +1,7 @@
 import { sql } from 'drizzle-orm';
 import { bigint, boolean, customType, doublePrecision, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
 import type { RouteMeasurements } from '../../shared/types/activity-route';
+import type { AdventurePlan, AdventureSummary } from '../../shared/types/planning';
 
 // One recording leg's timestamps, speeds and heart rates, plus elevation in metres.
 // A missing reading stays null so later values still line up with the GPS points.
@@ -60,3 +61,10 @@ export const routeParts = pgTable(
   },
   (table) => [index('route_parts_activity_idx').on(table.activityId), index('route_parts_gist').using('gist', table.path)],
 );
+
+export const adventures = pgTable('adventures', {
+  id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+  name: text('name').notNull(),
+  plan: jsonb('plan').$type<AdventurePlan & Pick<AdventureSummary, 'meters' | 'elevationGain'>>().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});

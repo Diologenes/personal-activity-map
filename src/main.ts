@@ -2,6 +2,7 @@ import { app, BrowserWindow, dialog, shell } from 'electron';
 import squirrelStartup from 'electron-squirrel-startup';
 import path from 'node:path';
 import { registerActivitiesIpc } from './main/ipc/activities';
+import { registerPlanningIpc } from './main/ipc/planning';
 import { registerSettingsIpc } from './main/ipc/settings';
 import { loadRemoteConfig } from './main/settings/remote-config';
 import { logger } from './main/utils/logger';
@@ -36,7 +37,9 @@ const showUpdateNotice = async (updateUrl?: string) => {
 const createWindow = () => {
   const mainWindow = new BrowserWindow({
     width: 800,
+    minWidth: 600,
     height: 600,
+    minHeight: 600,
     icon: appIconPath,
     show: false,
     ...(process.platform === 'darwin' && {
@@ -116,6 +119,7 @@ if (!squirrelStartup && !app.requestSingleInstanceLock()) {
     }
 
     registerSettingsIpc(remoteConfig);
+    registerPlanningIpc();
     registerActivitiesIpc();
     createWindow();
 
