@@ -1,15 +1,26 @@
 import { ipcMain, shell } from 'electron';
 import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
-import { AppThemeSchema, DrivePreferencesSchema, LanguageSchema, MapThemeSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
+import { AppThemeSchema, DrivePreferencesSchema, HillshadeSchema, LanguageSchema, MapThemeSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
 import { WaypointSchema } from '../../shared/schemas/planning.schema';
 import { getSettings, updateSettings } from '../settings/settings.repository';
 import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
   ipcMain.handle('settings:list', async () => {
-    const { appTheme, drivePreferences, garminApiKey, homePoint, language, mapTheme, showPlanActivities, showUniqueSections } = await getSettings();
-    return { appTheme, drivePreferences, hasGarminApiKey: Boolean(garminApiKey.trim()), homePoint, language, mapTheme, showPlanActivities, showUniqueSections, remoteConfig };
+    const { appTheme, drivePreferences, garminApiKey, homePoint, hillshade, language, mapTheme, showPlanActivities, showUniqueSections } = await getSettings();
+    return {
+      appTheme,
+      drivePreferences,
+      hasGarminApiKey: Boolean(garminApiKey.trim()),
+      homePoint,
+      hillshade,
+      language,
+      mapTheme,
+      showPlanActivities,
+      showUniqueSections,
+      remoteConfig,
+    };
   });
 
   ipcMain.handle('settings:save-home-point', (_, point: unknown) => updateSettings({ homePoint: WaypointSchema.nullable().parse(point) }));
@@ -21,6 +32,7 @@ export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
 
   ipcMain.handle('settings:save-app-theme', (_event, theme: unknown) => updateSettings({ appTheme: AppThemeSchema.parse(theme) }));
 
+  ipcMain.handle('settings:save-hillshade', (_event, value: unknown) => updateSettings({ hillshade: HillshadeSchema.parse(value) }));
   ipcMain.handle('settings:save-map-theme', (_event, theme: unknown) => updateSettings({ mapTheme: MapThemeSchema.parse(theme) }));
 
   ipcMain.handle('settings:save-garmin-api-key', async (_event, apiKey: unknown) => {

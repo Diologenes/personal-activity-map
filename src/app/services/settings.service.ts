@@ -1,6 +1,15 @@
 import { translate, TranslocoService } from '@jsverse/transloco';
 import { inject, Injectable, signal } from '@angular/core';
-import { defaultRemoteConfig, DrivePreferencesSchema, type AppTheme, type DrivePreferences, type Language, type MapTheme } from '../../shared/schemas/app-settings.schema';
+import {
+  defaultRemoteConfig,
+  HillshadeSchema,
+  type Hillshade,
+  DrivePreferencesSchema,
+  type AppTheme,
+  type DrivePreferences,
+  type Language,
+  type MapTheme,
+} from '../../shared/schemas/app-settings.schema';
 import { toast } from '@spartan-ng/brain/sonner';
 import type { Waypoint } from '../../shared/types/planning';
 import { AppStore } from '../app.store';
@@ -27,6 +36,10 @@ export class SettingsService {
   readonly #appTheme = signal<AppTheme>('dark');
   readonly appTheme = this.#appTheme.asReadonly();
 
+  readonly #hillshade = signal(HillshadeSchema.parse({}));
+  readonly hillshade = this.#hillshade.asReadonly();
+  readonly savingHillshade = signal(false);
+
   readonly #theme = signal<MapTheme>('default');
   readonly mapTheme = this.#theme.asReadonly();
 
@@ -39,7 +52,7 @@ export class SettingsService {
 
   async loadSettings() {
     try {
-      const { appTheme, drivePreferences, hasGarminApiKey, homePoint, language, mapTheme, showPlanActivities, showUniqueSections, remoteConfig } =
+      const { appTheme, drivePreferences, hasGarminApiKey, homePoint, hillshade, language, mapTheme, showPlanActivities, showUniqueSections, remoteConfig } =
         await window.desktopApi.settings.list();
       this.#homePoint.set(homePoint);
       this.#drivePreferences.set(drivePreferences);
@@ -47,6 +60,7 @@ export class SettingsService {
       this.#appTheme.set(appTheme);
       this.#applyTheme(appTheme);
       this.#theme.set(mapTheme);
+      this.#hillshade.set(hillshade);
       this.#showPlanActivities.set(showPlanActivities);
       this.#showUniqueSections.set(showUniqueSections);
       this.#remoteConfig.set(remoteConfig);
@@ -70,6 +84,27 @@ export class SettingsService {
       toast.error(translate('settings.driveSaveFailed'));
     } finally {
       this.savingDrivePreferences.set(false);
+    }
+  }
+
+  async saveHillshade(changes: Partial<Hillshade>) {
+    let saved = this.hillshade();
+    this.#hillshade.set({ ...saved, ...changes });
+    if (this.savingHillshade()) return;
+    this.savingHillshade.set(true);
+    try {
+      // The slider can move again while a write is pending. Save the latest position.
+      while (saved !== this.hillshade()) {
+        const next = this.hillshade();
+        await window.desktopApi.settings.saveHillshade(next);
+        saved = next;
+      }
+    } catch (error) {
+      this.#hillshade.set(saved);
+      toast.error(translate('settings.themeSaveFailed'));
+      console.error(error);
+    } finally {
+      this.savingHillshade.set(false);
     }
   }
 

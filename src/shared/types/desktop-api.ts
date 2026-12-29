@@ -1,7 +1,7 @@
 import type { Drive, AdventurePlan, AdventureRoute, AdventureSummary, SavedAdventure, Waypoint, Profile, RouteResult, RoutingError } from './planning';
 import type { GarminImportResult, FileImportResult } from './activity-import';
 import type { ActivityRoute, UniqueSections } from './activity-route';
-import type { AppTheme, DrivePreferences, Language, MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
+import type { AppTheme, DrivePreferences, Hillshade, Language, MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
 import type { ActivityWithRouteJson } from './activity-list-item';
 
 export type DesktopApi = {
@@ -24,6 +24,7 @@ export type DesktopApi = {
       appTheme: AppTheme;
       hasGarminApiKey: boolean;
       language: Language;
+      hillshade: Hillshade;
       mapTheme: MapTheme;
       showPlanActivities: boolean;
       showUniqueSections: boolean;
@@ -35,6 +36,7 @@ export type DesktopApi = {
     saveUniqueSections: (enabled: boolean) => Promise<void>;
     saveLanguage: (language: Language) => Promise<void>;
     saveAppTheme: (theme: AppTheme) => Promise<void>;
+    saveHillshade: (value: Hillshade) => Promise<void>;
     saveMapTheme: (theme: MapTheme) => Promise<void>;
     saveGarminApiKey: (apiKey: string) => Promise<{ ok: true } | { ok: false; message: string }>;
     openLicenses: () => Promise<void>;

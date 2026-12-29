@@ -30,3 +30,24 @@ test('home point displays a map and drive preferences', async ({ page, open, cap
   await expect(page.locator('#drive-options')).toBeVisible();
   await capture('settings-home-point');
 });
+
+test('hillshade preferences persist independently of 3D', async ({ page, open }) => {
+  await open('settings/appearance');
+  const strength = page.getByRole('slider');
+  await expect(strength).toHaveAttribute('aria-valuenow', '30');
+  for (const value of [15, 30, 45, 60, 75]) {
+    await strength.press(value === 15 ? 'Home' : 'ArrowRight');
+    await expect.poll(() => page.evaluate(async () => (await window.desktopApi.settings.list()).hillshade.strength)).toBe(value);
+    await expect(strength).toBeEnabled();
+  }
+  await strength.press('ArrowRight');
+  await expect(strength).toHaveAttribute('aria-valuenow', '75');
+  await page.locator('label[for="hillshade"]').click();
+  await expect(strength).toHaveCount(0);
+  await open('');
+  await expect(page.getByRole('button', { name: '3D', exact: true })).toBeVisible();
+  await expect(page.locator('a[href="https://mapterhorn.com/attribution/"]')).toHaveCount(0);
+  await open('settings/appearance');
+  await page.locator('label[for="hillshade"]').click();
+  await expect(strength).toHaveAttribute('aria-valuenow', '75');
+});

@@ -17,6 +17,19 @@ export const DrivePreferencesSchema = z.object({
 });
 export type DrivePreferences = z.infer<typeof DrivePreferencesSchema>;
 
+export const HillshadeSchema = z.object({
+  enabled: z.boolean().default(true),
+  // Snap values saved by the former 1–100 slider to the nearest supported step.
+  strength: z
+    .number()
+    .int()
+    .min(1)
+    .max(100)
+    .transform((value) => Math.min(75, Math.max(15, Math.round(value / 15) * 15)))
+    .default(30),
+});
+export type Hillshade = z.infer<typeof HillshadeSchema>;
+
 export const AppSettingsSchema = z.looseObject({
   homePoint: WaypointSchema.nullable().catch(null),
   drivePreferences: DrivePreferencesSchema.prefault({}),
@@ -24,6 +37,7 @@ export const AppSettingsSchema = z.looseObject({
   showPlanActivities: z.boolean().default(true),
   showUniqueSections: z.boolean().default(false),
   appTheme: AppThemeSchema.default('dark'),
+  hillshade: HillshadeSchema.prefault({}),
   mapTheme: MapThemeSchema.default('default'),
   garminApiKey: z.string().default(''),
 });
