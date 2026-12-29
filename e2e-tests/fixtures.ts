@@ -81,12 +81,17 @@ async function launch(directory: string, use: (page: Page) => Promise<void>) {
 export const test = base.extend<{ activityCount: number; open: (route: string) => Promise<void>; capture: (name: string) => Promise<void> }, { desktop: Page }>({
   desktop: [
     // oxlint-disable-next-line no-empty-pattern -- Playwright requires fixture destructuring.
-    async ({}, use) => {
+    async ({}, use, workerInfo) => {
       await mkdir(output, { recursive: true });
       const directory = await mkdtemp(join(output, 'run-'));
       try {
         await buildApp(directory);
-        await launch(directory, use);
+        await launch(directory, async (page) => {
+          if (workerInfo.project.name === 'light') {
+            await page.evaluate(() => window.desktopApi.settings.saveAppTheme('light'));
+          }
+          await use(page);
+        });
       } finally {
         await rm(directory, { recursive: true, force: true });
       }
@@ -97,12 +102,13 @@ export const test = base.extend<{ activityCount: number; open: (route: string) =
   page: async ({ desktop: page }, use) => {
     await use(page);
   },
-  open: async ({ page }, use) => {
+  open: async ({ page }, use, testInfo) => {
     await use(async (route) => {
       // Reload directly on the requested route so the previous map cannot start tile requests.
       await page.evaluate((route) => history.replaceState(null, '', '#/' + route), route);
       await page.reload();
       await page.waitForSelector('app-root > *');
+      await expect(page.locator('html')).toHaveAttribute('data-theme', testInfo.project.name);
     });
   },
   capture: async ({ page }, use, testInfo) => {
@@ -111,7 +117,7 @@ export const test = base.extend<{ activityCount: number; open: (route: string) =
       await page.evaluate(async () => {
         await document.fonts.ready;
       });
-      const path = join(output, name + '.png');
+      const path = join(output, testInfo.project.name === 'light' ? 'light' : '', name + '.png');
       await page.screenshot({ path, animations: 'disabled', scale: 'css' });
       await testInfo.attach(name, { path, contentType: 'image/png' });
       await expect(page).toHaveScreenshot(name + '.png');

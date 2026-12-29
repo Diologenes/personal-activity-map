@@ -1,16 +1,5 @@
-import type { IControl, Map as MapLibreMap, RasterDEMSourceSpecification } from 'maplibre-gl';
-
-// MapLibre recommends separate DEM sources for hillshade and 3D terrain.
-export function demSource(): RasterDEMSourceSpecification {
-  return {
-    type: 'raster-dem',
-    tiles: ['https://tiles.mapterhorn.com/{z}/{x}/{y}.webp'],
-    tileSize: 512,
-    maxzoom: 17,
-    encoding: 'terrarium',
-    attribution: '<a href="https://mapterhorn.com/attribution/" target="_blank">Terrain sources (Mapterhorn)</a>',
-  };
-}
+import type { IControl, Map as MapLibreMap } from 'maplibre-gl';
+import { demSource } from './mapterhorn';
 
 export class TerrainControl implements IControl {
   readonly #container = document.createElement('div');

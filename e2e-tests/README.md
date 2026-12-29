@@ -16,6 +16,8 @@ After installation, run `npm run e2e` whenever you want to test the app. The sui
 | Task                                            | Command                                |
 | ----------------------------------------------- | -------------------------------------- |
 | Run all tests and capture screenshots           | `npm run e2e`                          |
+| Run only the light theme                        | `npm run e2e -- --project=light`       |
+| Run only the dark theme                         | `npm run e2e -- --project=dark`        |
 | List tests without launching Electron           | `npm run e2e -- --list`                |
 | Run only the route planner tests                | `npm run e2e -- plan.spec.ts`          |
 | Select a test by title                          | `npm run e2e -- -g "saved tour opens"` |
@@ -27,12 +29,16 @@ In UI Mode, select a test in the sidebar and click ▶ to run it. Playwright dis
 
 ## Tests and screenshots
 
-| File                                           | Coverage                                                          | PNG files in `out/screenshots/`                                      |
-| ---------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [activities.spec.ts](specs/activities.spec.ts) | Completed activities, pagination, route details and planned tours | `activities.png`, `activity-details.png`, `planned.png`              |
-| [map.spec.ts](specs/map.spec.ts)               | Map overview and activity selection                               | `map.png`                                                            |
-| [plan.spec.ts](specs/plan.spec.ts)             | New plan and saved tour                                           | `plan.png`, `saved-plan.png`                                         |
-| [settings.spec.ts](specs/settings.spec.ts)     | General, appearance, local files and home point                   | `general.png`, `appearance.png`, `local-files.png`, `home-point.png` |
+The same tests run in two Playwright projects, each with a separate Electron profile. The dark project uses the app default. The light project saves the light app theme before the first test. Each call to `open` checks the active theme after reloading. The map theme stays unchanged.
+
+Dark screenshots go to `out/screenshots/` and light screenshots to `out/screenshots/light/`.
+
+| File                                           | Coverage                                                          | PNG files per theme                                                                                      |
+| ---------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| [activities.spec.ts](specs/activities.spec.ts) | Completed activities, pagination, route details and planned tours | `activities-activities.png`, `activities-details.png`, `activities-planned.png`                          |
+| [map.spec.ts](specs/map.spec.ts)               | Map overview and activity selection                               | `map-map.png`                                                                                            |
+| [plan.spec.ts](specs/plan.spec.ts)             | New plan and saved tour                                           | `plan-plan.png`, `plan-saved-plan.png`                                                                   |
+| [settings.spec.ts](specs/settings.spec.ts)     | General, appearance, local files and home point                   | `settings-general.png`, `settings-appearance.png`, `settings-local-files.png`, `settings-home-point.png` |
 
 On macOS, run `open out/screenshots` to open the folder in Finder. Each call to `capture(name)` replaces the PNG with that name and attaches a copy to the test result. Playwright stores test results in `out/test-results/`. Older PNGs can remain in the screenshot folder if you run only part of the suite or a test fails before capturing its screenshot.
 
@@ -40,8 +46,9 @@ On macOS, run `open out/screenshots` to open the folder in Finder. Each call to 
 
 Each `capture(name)` first saves the unmasked README image in `out/screenshots/`. It then calls `expect(page).toHaveScreenshot()` with the same filename. Only the comparison uses [snapshot.css](snapshot.css) to hide MapLibre canvases, markers, popups and the changing creation times on planned activity cards. Controls, sidebars and elevation profiles remain visible. Map backgrounds require internet access for the README images.
 
-Playwright compares against `e2e-tests/snapshots/<platform>/`. The initial baselines are for macOS (`darwin`). A normal run fails on missing or different images. Inspect the expected, actual and diff images in `out/test-results/` before accepting a change.
+Playwright stores baselines in `e2e-tests/snapshots/<platform>/<theme>/`. The theme folder matches the Playwright project name, currently `dark` or `light`. The initial baselines are for macOS (`darwin`). A normal run fails on missing or different images. Inspect the expected, actual and diff images in `out/test-results/` before accepting a change.
 
+- Update only light baselines with `npm run e2e -- --project=light --update-snapshots`.
 - Update one spec with `npm run e2e -- plan.spec.ts --update-snapshots`.
 - Generate or refresh all baselines for the current platform with `npm run e2e -- --update-snapshots`.
 

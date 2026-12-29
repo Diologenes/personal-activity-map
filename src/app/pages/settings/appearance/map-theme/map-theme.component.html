@@ -30,3 +30,7 @@
       (valueChange)="settingsService.saveHillshade({ strength: $event[0] })" />
   </div>
 }
+<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+  <label class="font-medium" for="contours">{{ 'settings.contours' | transloco }}</label>
+  <hlm-switch inputId="contours" [checked]="settingsService.contours()" [disabled]="settingsService.savingContours()" (checkedChange)="settingsService.saveContours($event)" />
+</div>

@@ -2,7 +2,9 @@ import type { FeatureCollection, MultiLineString } from 'geojson';
 import { LngLatBounds, Map as MapLibreMap, Marker, NavigationControl, setWorkerUrl, type ExpressionSpecification, type FilterSpecification, type LngLat } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { demSource, TerrainControl } from './terrain';
+import { applyContours } from './contours';
+import { applyHillshade } from './hillshade';
+import { TerrainControl } from './terrain';
 import { addRouteEndpointLabels, type EndpointElements } from './route-endpoint-labels';
 import { baseMapStyle, defaultMapDesign, mapThemes, type MapDesign, type MapThemeConfig } from '../themes/map-themes';
 
@@ -23,8 +25,7 @@ export abstract class RouteMap {
   protected routes: FeatureCollection<MultiLineString> = { type: 'FeatureCollection', features: [] };
   protected routeFilter: FilterSpecification = true;
   protected activeTheme: MapThemeConfig = mapThemes[defaultMapDesign.theme];
-  #hillshade = defaultMapDesign.hillshade;
-  #lineWidth = defaultMapDesign.routeWeight;
+  #design = defaultMapDesign;
 
   readonly #profileMarker?: Marker;
   #endpointLabels: Marker[] = [];
@@ -58,14 +59,14 @@ export abstract class RouteMap {
 
   setDesign(design: MapDesign): void {
     const theme = mapThemes[design.theme];
-    const shadeChanged = this.#hillshade !== design.hillshade;
-    this.#hillshade = design.hillshade;
-    this.#lineWidth = design.routeWeight;
+    const previous = this.#design;
+    this.#design = design;
     if (this.activeTheme !== theme) {
       this.activeTheme = theme;
       if (this.map.getSource('routes')) this.#applyTheme();
     } else if (this.map.getLayer('routes')) {
-      if (shadeChanged) this.#applyHillshade();
+      if (previous.hillshade !== design.hillshade) applyHillshade(this.map, theme, design.hillshade);
+      if (previous.contours !== design.contours) applyContours(this.map, theme, design.contours);
       for (const id of ['routes', 'planned-routes']) {
         if (this.map.getLayer(id)) this.map.setPaintProperty(id, 'line-width', this.#routeWidth());
       }
@@ -93,34 +94,10 @@ export abstract class RouteMap {
     const theme = this.activeTheme;
     for (const layer of theme.layers) this.map.addLayer(layer);
 
-    this.#applyHillshade();
+    applyHillshade(this.map, theme, this.#design.hillshade);
+    applyContours(this.map, theme, this.#design.contours);
     this.addRouteLayer('routes', theme.routeColorVariable, theme.routeHoverColorVariable, this.routeFilter);
     this.addOverlays();
-  }
-
-  #applyHillshade(): void {
-    if (this.map.getLayer('hillshade')) this.map.removeLayer('hillshade');
-    if (!this.#hillshade.enabled) {
-      if (this.map.getSource('relief')) this.map.removeSource('relief');
-      return;
-    }
-    const styles = getComputedStyle(this.map.getContainer());
-    if (!this.map.getSource('relief')) this.map.addSource('relief', demSource());
-    this.map.addLayer(
-      {
-        id: 'hillshade',
-        type: 'hillshade',
-        source: 'relief',
-        paint: {
-          'hillshade-shadow-color': styles.getPropertyValue(this.activeTheme.hillshadeShadowColorVariable).trim(),
-          'hillshade-highlight-color': styles.getPropertyValue(this.activeTheme.hillshadeHighlightColorVariable).trim(),
-          'hillshade-accent-color': styles.getPropertyValue(this.activeTheme.hillshadeAccentColorVariable).trim(),
-          'hillshade-exaggeration': this.#hillshade.strength / 100,
-          'hillshade-illumination-direction': 315,
-        },
-      },
-      'waterway-tunnel',
-    );
   }
 
   protected addRouteLayer(id: string, colorVariable: string, hoverVariable: string, filter: FilterSpecification = true): void {
@@ -143,7 +120,7 @@ export abstract class RouteMap {
   protected abstract addOverlays(): void;
 
   #routeWidth(): ExpressionSpecification {
-    return ['case', isHovered, this.#lineWidth + 2, this.#lineWidth];
+    return ['case', isHovered, this.#design.routeWeight + 2, this.#design.routeWeight];
   }
 
   protected fitRoutes(bounds: LngLatBounds, horizontalPadding: number, leftInset = 0, bottomInset = 0): void {

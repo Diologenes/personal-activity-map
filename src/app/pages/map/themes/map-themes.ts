@@ -12,6 +12,8 @@ export const baseMapStyle: StyleSpecification = { ...defaultStyle, layers: [] };
 function mapTheme(theme: MapTheme, style: StyleSpecification) {
   return {
     layers: style.layers,
+    contourColorVariable: `--map-contour-${theme}`,
+    contourHaloColorVariable: `--map-contour-halo-${theme}`,
     hillshadeShadowColorVariable: `--map-hillshade-shadow-${theme}`,
     hillshadeHighlightColorVariable: `--map-hillshade-highlight-${theme}`,
     hillshadeAccentColorVariable: `--map-hillshade-accent-${theme}`,
@@ -39,8 +41,8 @@ export const mapThemes = {
 export type { MapTheme };
 export type MapThemeConfig = (typeof mapThemes)[MapTheme];
 
-export type MapDesign = { theme: MapTheme; hillshade: Hillshade; routeWeight: number };
+export type MapDesign = { theme: MapTheme; contours: boolean; hillshade: Hillshade; routeWeight: number };
 
-export const defaultMapDesign: MapDesign = { theme: 'default', hillshade: HillshadeSchema.parse({}), routeWeight: 2 };
+export const defaultMapDesign: MapDesign = { theme: 'default', contours: false, hillshade: HillshadeSchema.parse({}), routeWeight: 2 };
 export const dialogRouteWeight = 3;
 export const dialogUniqueRouteWeight = 3;

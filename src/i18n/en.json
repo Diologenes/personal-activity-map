@@ -207,6 +207,7 @@
   "settings.garminConnectPersonalApiKey": "Garmin Connect Personal API Key",
   "settings.settingsSaved": "Settings saved. You can now go to activities to import/update your Garmin activities.",
   "settings.couldNotSaveSettings": "Could not save settings.",
+  "settings.contours": "Contour lines",
   "settings.hillshade": "Hillshade",
   "settings.hillshadeStrength": "Hillshade strength",
   "settings.mapTheme": "Map theme",
