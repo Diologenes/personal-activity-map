@@ -1,9 +1,9 @@
 import { Marker, type GeoJSONSource, type LngLat } from 'maplibre-gl';
 import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
 import type { AdventurePlan, Drive, Segment, Waypoint } from '../../../../shared/types/planning';
-import { activityRoutes } from '../../map/activity-map/activity-routes';
-import { getRouteBounds, RouteMap } from '../../map/activity-map/route-map';
-import { WaypointPopup } from '../../map/activity-map/waypoint-popup';
+import { activityRoutes } from '../../../map/activity-routes';
+import { getRouteBounds, RouteMap } from '../../../map/route-map';
+import { WaypointPopup } from '../../../map/waypoint-popup';
 import type { PlanInteractions } from './plan-interactions';
 import { nearestEdge } from './segment-split';
 import { WaypointPlaces } from './waypoint-places';

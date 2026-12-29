@@ -1,8 +1,10 @@
 import type { MultiLineString } from 'geojson';
 import { type GeoJSONSource } from 'maplibre-gl';
-import type { EndpointElements } from './route-endpoint-labels';
-import { dialogUniqueRouteWeight } from '../themes/map-themes';
-import { getRouteBounds, RouteMap } from './route-map';
+import type { EndpointElements } from '../../../map/route-endpoint-labels';
+import { getRouteBounds, RouteMap } from '../../../map/route-map';
+
+export const dialogRouteWeight = 3;
+const dialogUniqueRouteWeight = 3;
 
 export class ActivityDetailMap extends RouteMap {
   #uniqueSections: MultiLineString | null = null;

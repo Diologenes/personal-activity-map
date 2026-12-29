@@ -42,9 +42,10 @@ import { AppStore } from '../../app.store';
 import { ActivityDurationPipe } from '../../pipes/activity-duration.pipe';
 import { PlanDurationPipe } from '../../pipes/plan-duration.pipe';
 import { SettingsService } from '../../services/settings.service';
-import { ElevationProfileComponent } from '../map/elevation-profile/elevation-profile.component';
-import { HomePointMarkerComponent } from '../map/home-point-marker/home-point-marker.component';
-import { ProfileTooltipComponent } from '../map/profile-tooltip/profile-tooltip.component';
+import { ElevationProfileComponent } from '../../components/elevation-profile/elevation-profile.component';
+import { HomePointMarkerComponent } from '../../components/home-point-marker/home-point-marker.component';
+import { MapStyleControlComponent } from '../../components/map-style-control/map-style-control.component';
+import { ProfileTooltipComponent } from '../../components/profile-tooltip/profile-tooltip.component';
 import { driveToStart } from './drive-to-start';
 import { planElevation, type PlanElevationPoint } from './map/plan-elevation';
 import { planInteractions } from './map/plan-interactions';
@@ -85,6 +86,7 @@ import { WaypointBadgeComponent } from './waypoint-badge/waypoint-badge.componen
     HlmButtonGroup,
     BrnToggleGroupImports,
     ElevationProfileComponent,
+    MapStyleControlComponent,
     ProfileTooltipComponent,
     HlmSlider,
     HlmSwitch,
@@ -199,7 +201,7 @@ export class PlanComponent {
     afterRenderEffect(() => this.#map()?.setActivitiesVisible(this.settings.showPlanActivities()));
     afterRenderEffect(() => this.#map()?.setLocked(this.busy()));
     afterRenderEffect(() => this.#map()?.setRouteHidden(this.routeHidden()));
-    afterRenderEffect(() => this.#map()?.setDesign({ contours: this.settings.contours(), hillshade: this.settings.hillshade(), theme: this.settings.mapTheme(), routeWeight: 5 }));
+    afterRenderEffect(() => this.#map()?.setDesign(this.settings.mapDesign(5)));
     afterRenderEffect(() =>
       this.#map()?.draw(
         this.points(),

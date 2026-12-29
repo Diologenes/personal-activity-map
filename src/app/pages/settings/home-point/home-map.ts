@@ -1,11 +1,13 @@
 import { Marker } from 'maplibre-gl';
 import type { Waypoint } from '../../../../shared/types/planning';
-import { RouteMap } from '../../map/activity-map/route-map';
+import { defaultMapDesign } from '../../../map/map-design';
+import { RouteMap } from '../../../map/route-map';
 
 export class HomeMap extends RouteMap {
   readonly #marker: Marker;
   constructor(container: HTMLElement, element: HTMLElement, select: (point: Waypoint) => void) {
     super(container, null, 'top-right');
+    this.setDesign({ ...defaultMapDesign, routeWeight: 4, contours: false, hillshade: { ...defaultMapDesign.hillshade, enabled: false } });
     this.#marker = new Marker({ element });
     this.map.getCanvas().style.cursor = 'crosshair';
     this.map.doubleClickZoom.disable();

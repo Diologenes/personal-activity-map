@@ -1,0 +1,108 @@
+import type { Locator } from 'playwright/test';
+import { test as base, expect } from '../fixtures.ts';
+
+// Restore map preferences after each test in the shared Electron profile.
+const test = base.extend<{ trigger: Locator; panel: Locator }>({
+  trigger: async ({ page }, use) => use(page.getByRole('button', { name: 'Map theme', exact: true })),
+  panel: async ({ page }, use) => use(page.locator('#map-style')),
+  page: async ({ page }, use) => {
+    const previous = await page.evaluate(async () => {
+      const { contours, hillshade, mapTheme } = await window.desktopApi.settings.list();
+      return { contours, hillshade, mapTheme };
+    });
+    try {
+      await use(page);
+    } finally {
+      await page.evaluate(async ({ contours, hillshade, mapTheme }) => {
+        await window.desktopApi.settings.saveMapTheme(mapTheme);
+        await window.desktopApi.settings.saveContours(contours);
+        await window.desktopApi.settings.saveHillshade(hillshade);
+      }, previous);
+    }
+  },
+});
+
+test('planner and editor share the style and keep waypoints on a live change', async ({ page, open, trigger, panel }) => {
+  await open('plan');
+  await trigger.click();
+  await panel.getByRole('button', { name: 'Dark' }).click();
+  await expect(page.locator('app-plan')).toHaveAttribute('data-map-theme', 'dark');
+  await open('activities/planned');
+  await page.getByRole('link', { name: 'Würzburg Tour' }).click();
+  await expect(page.locator('app-waypoint-badge')).toHaveCount(10);
+  await expect(page.locator('app-plan')).toHaveAttribute('data-map-theme', 'dark');
+  await trigger.click();
+  const buttonBounds = await trigger.boundingBox();
+  const panelBounds = await panel.boundingBox();
+  if (!buttonBounds || !panelBounds) throw new Error('Map style control is not visible');
+  expect(panelBounds.x + panelBounds.width).toBeCloseTo(buttonBounds.x + buttonBounds.width);
+  expect(panelBounds.y + panelBounds.height).toBeLessThan(buttonBounds.y);
+  await panel.getByRole('button', { name: 'Satellite' }).click();
+  await expect(page.locator('app-plan')).toHaveAttribute('data-map-theme', 'satellite');
+  await expect(page.locator('app-waypoint-badge')).toHaveCount(10);
+  await page.getByRole('heading', { name: 'Würzburg Tour' }).click();
+  await expect(panel).toBeHidden();
+});
+
+test('hillshade strength persists when toggled off and on', async ({ page, open, trigger, panel }) => {
+  await open('');
+  await trigger.click();
+  const strength = panel.getByRole('slider');
+  await expect(strength).toHaveAttribute('aria-valuenow', '30');
+  for (const value of [15, 30, 45, 60, 75]) {
+    await strength.press(value === 15 ? 'Home' : 'ArrowRight');
+    await expect.poll(() => page.evaluate(async () => (await window.desktopApi.settings.list()).hillshade.strength)).toBe(value);
+    await expect(strength).toBeEnabled();
+  }
+  await strength.press('ArrowRight');
+  await expect(strength).toHaveAttribute('aria-valuenow', '75');
+  await panel.locator('label[for="hillshade"]').click();
+  await expect(strength).toHaveCount(0);
+  await open('');
+  await expect(page.locator('app-map canvas.maplibregl-canvas')).toBeVisible();
+  await expect(page.locator('a[href="https://mapterhorn.com/attribution/"]')).toHaveCount(0);
+  await trigger.click();
+  await panel.locator('label[for="hillshade"]').click();
+  await expect(strength).toHaveAttribute('aria-valuenow', '75');
+});
+
+test('contours work without hillshade', async ({ page, open, trigger, panel }) => {
+  await page.evaluate(() => window.desktopApi.settings.saveHillshade({ enabled: false, strength: 30 }));
+  await open('');
+  await trigger.click();
+  const toggle = panel.locator('label[for="contours"]');
+  await toggle.click();
+  await expect.poll(() => page.evaluate(async () => (await window.desktopApi.settings.list()).contours)).toBe(true);
+  await open('');
+  const attribution = page.locator('a[href="https://mapterhorn.com/attribution/"]');
+  await expect(attribution).toHaveCount(1);
+  await trigger.click();
+  await toggle.click();
+  await expect.poll(() => page.evaluate(async () => (await window.desktopApi.settings.list()).contours)).toBe(false);
+  await open('');
+  await expect(page.locator('app-map canvas.maplibregl-canvas')).toBeVisible();
+  await expect(attribution).toHaveCount(0);
+});
+
+test('satellite imagery persists after reload and is removed when switching back to light', async ({ page, open, trigger, panel }) => {
+  await open('');
+  await trigger.click();
+  await expect(panel.getByRole('button')).toHaveCount(3);
+  await panel.getByRole('button', { name: 'Satellite' }).click();
+  await expect(page.locator('app-map')).toHaveAttribute('data-map-theme', 'satellite');
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect.poll(() => page.evaluate(async () => (await window.desktopApi.settings.list()).mapTheme)).toBe('satellite');
+
+  await Promise.all([page.waitForRequest('https://tiles.mapterhorn.com/imagery/**/*.webp'), open('')]);
+  await expect(page.locator('app-map')).toHaveAttribute('data-map-theme', 'satellite');
+  const imageryAttribution = page.getByRole('link', { name: 'Imagery sources (Mapterhorn)', includeHidden: true });
+  await expect(imageryAttribution).toHaveCount(1);
+
+  await trigger.click();
+  await expect(panel.getByRole('button', { name: 'Satellite' })).toHaveAttribute('aria-pressed', 'true');
+  await panel.getByRole('button', { name: 'Light' }).click();
+  await expect(page.locator('app-map')).toHaveAttribute('data-map-theme', 'default');
+  await expect(imageryAttribution).toHaveCount(0);
+});

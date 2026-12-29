@@ -11,14 +11,15 @@ import type { ActivityListItem } from '../../../../shared/types/activity-list-it
 import { StatusBoxComponent } from '../../../components/status-box/status-box.component';
 import { SettingsService } from '../../../services/settings.service';
 import { ActivityService } from '../../../services/activity.service';
-import { ActivityDetailMap } from '../activity-map/activity-detail-map';
+import { ActivityDetailMap, dialogRouteWeight } from '../activity-map/activity-detail-map';
 import { ActivityMetricsComponent } from '../../../components/activity-metrics/activity-metrics.component';
 import { PropertyValueComponent } from '../../../components/property-value/property-value.component';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
-import { ProfileTooltipComponent } from '../profile-tooltip/profile-tooltip.component';
-import { buildElevationProfile, type ElevationPoint } from '../elevation-profile/elevation-profile';
-import { ElevationProfileComponent } from '../elevation-profile/elevation-profile.component';
-import { dialogRouteWeight, mapThemes, type MapTheme } from '../themes/map-themes';
+import { ProfileTooltipComponent } from '../../../components/profile-tooltip/profile-tooltip.component';
+import { buildElevationProfile, type ElevationPoint } from '../../../components/elevation-profile/elevation-profile';
+import { ElevationProfileComponent } from '../../../components/elevation-profile/elevation-profile.component';
+import type { MapTheme } from '../../../../shared/schemas/app-settings.schema';
+import { mapThemes } from '../../../map/themes/map-themes';
 import { RouteEndpointLabelsComponent } from '../route-endpoint-labels/route-endpoint-labels.component';
 
 @Component({
@@ -96,9 +97,7 @@ export class ActivityDetailsComponent {
       });
     });
 
-    afterRenderEffect(() =>
-      this.#map()?.setDesign({ contours: this.settings.contours(), hillshade: this.settings.hillshade(), theme: this.theme(), routeWeight: dialogRouteWeight }),
-    );
+    afterRenderEffect(() => this.#map()?.setDesign(this.settings.mapDesign(dialogRouteWeight, this.theme())));
     afterRenderEffect(() => this.#map()?.setUniqueSections(this.sections.hasValue() ? this.sections.value().geometry : null));
     afterRenderEffect(() => {
       const point = this.hoveredPoint();

@@ -1,6 +1,6 @@
 import type { FeatureCollection, Polygon } from 'geojson';
 import type { GeoJSONSource, Map as MapLibreMap } from 'maplibre-gl';
-import type { MapThemeConfig } from '../themes/map-themes';
+import type { MapThemeConfig } from '../../../map/themes/map-themes';
 
 export class ExplorerOverlay {
   readonly #map: MapLibreMap;

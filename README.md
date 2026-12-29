@@ -19,11 +19,11 @@ Personal Activity Map brings your Garmin Connect activities and local FIT and GP
 
 ### Map
 
-Explore all your GPS tracks on one map or filter by year and activity. The summary shows the number of selected routes, their total distance, and the time you spent on them.
+Explore all your GPS tracks on one map or filter by year and activity.
 
 [![Default map showing routes around Hanover and the Deister hills](docs/images/map-1-monitor.png)](docs/images/map-1.png)
 
-Zoom in to see how your routes connect. Use **Line width** to distinguish overlapping tracks. You can switch between the **Default** and **Dark** maps under **Settings → Appearance**.
+Zoom in to see how your routes connect. Use **Line width** to distinguish overlapping tracks. Open **Map theme** in the bottom right of the map to switch between **Light**, **Dark** and **Satellite**. The map and route planner share this choice, along with your hillshade and contour settings.
 
 [![Dark map with yellow routes around Lake Maschsee and southern Hanover](docs/images/map-2-monitor.png)](docs/images/map-2.png)
 
@@ -69,7 +69,7 @@ Each GPX file becomes one activity. It needs a track segment with at least two p
 
 The app keeps imported activities, GPS tracks, and Garmin downloads on this device. An internet connection is needed to import from Garmin Connect and load the OpenStreetMap basemap from OpenFreeMap.
 
-Hillshade, contour lines and 3D terrain load elevation tiles from [Mapterhorn](https://mapterhorn.com/attribution/). Requests reveal your IP address and the map area in view (see the [privacy policy](https://mapterhorn.com/privacy-policy/)). To avoid these requests, turn off hillshade and contour lines under Settings → Appearance and leave the map in 2D.
+The Satellite map theme loads imagery from [Mapterhorn](https://mapterhorn.com/attribution/). Hillshade and contour lines use elevation tiles from the same provider. Requests reveal your IP address and the map area in view (see the [privacy policy](https://mapterhorn.com/privacy-policy/)). To avoid these requests, open **Map theme** in the bottom right of the map, choose **Light** or **Dark** and turn off **Hillshade** and **Contour lines**.
 
 To open the folder from the app, go to **Settings → Local data → Open data folder**. You can also find `PersonalActivityMap/LocalAppData` inside the application data folder for your system.
 

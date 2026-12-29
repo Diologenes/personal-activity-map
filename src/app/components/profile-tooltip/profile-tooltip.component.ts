@@ -2,8 +2,8 @@ import { Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideClock, lucideGauge, lucideHeartPulse, lucideMountain, lucideRoute } from '@ng-icons/lucide';
-import { ActivitySpeedPipe } from '../../../pipes/activity-speed.pipe';
-import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
+import { ActivitySpeedPipe } from '../../pipes/activity-speed.pipe';
+import { ActivityDistancePipe } from '../../pipes/activity-distance.pipe';
 import type { ChartPoint, ElevationPoint } from '../elevation-profile/elevation-profile';
 
 @Component({

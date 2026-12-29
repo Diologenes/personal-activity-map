@@ -5,9 +5,9 @@ import { toast } from '@spartan-ng/brain/sonner';
 import { HlmDialog, HlmDialogContent, HlmDialogPortal } from '@spartan-ng/helm/dialog';
 import type { ActivityListItem } from '../../../shared/types/activity-list-item';
 import { AppStore } from '../../app.store';
+import { MapStyleControlComponent } from '../../components/map-style-control/map-style-control.component';
 import { StatusBoxComponent } from '../../components/status-box/status-box.component';
 import { SettingsService } from '../../services/settings.service';
-import { ActivitiesSummaryComponent } from './activities-summary/activities-summary.component';
 import { ActivityDetailsComponent } from './activity-details/activity-details.component';
 import { ActivityMap } from './activity-map/activity-map';
 import { explorerTiles } from './activity-map/explorer-tiles';
@@ -21,8 +21,8 @@ import { StartAdventurePopupComponent } from './start-adventure-popup/start-adve
   imports: [
     RouteEndpointLabelsComponent,
     TranslocoPipe,
+    MapStyleControlComponent,
     FilterComponent,
-    ActivitiesSummaryComponent,
     ActivitySummaryComponent,
     StatusBoxComponent,
     HlmDialog,
@@ -125,13 +125,6 @@ export class MapComponent {
       this.#activityMap()?.setPlannedRoutes(this.#plannedRoutes.value() ?? []);
     });
     afterRenderEffect(() => this.#activityMap()?.setTiles(this.tiles()));
-    afterRenderEffect(() =>
-      this.#activityMap()?.setDesign({
-        contours: this.#settings.contours(),
-        hillshade: this.#settings.hillshade(),
-        theme: this.mapTheme(),
-        routeWeight: this.filter().routeWeight(),
-      }),
-    );
+    afterRenderEffect(() => this.#activityMap()?.setDesign(this.#settings.mapDesign(this.filter().routeWeight())));
   }
 }

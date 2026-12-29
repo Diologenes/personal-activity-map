@@ -9,7 +9,7 @@ import { HlmSwitch } from '@spartan-ng/helm/switch';
 import type { Waypoint } from '../../../../shared/types/planning';
 import { SectionHeaderComponent } from '../../../components/section-header/section-header.component';
 import { SettingsService } from '../../../services/settings.service';
-import { HomePointMarkerComponent } from '../../map/home-point-marker/home-point-marker.component';
+import { HomePointMarkerComponent } from '../../../components/home-point-marker/home-point-marker.component';
 import { HomeMap } from './home-map';
 
 @Component({
@@ -30,7 +30,6 @@ export class HomePointComponent {
     afterRenderEffect((cleanup) => {
       const map = new HomeMap(this.mapContainer().nativeElement, this.homeMarker().nativeElement, (point) => void this.save(point));
       this.map = map;
-      map.setDesign({ contours: this.settings.contours(), hillshade: this.settings.hillshade(), theme: this.settings.mapTheme(), routeWeight: 4 });
       map.show(untracked(this.settings.homePoint), true);
       cleanup(() => {
         this.map = undefined;

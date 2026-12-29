@@ -7,7 +7,7 @@ import { SettingsService } from '../../services/settings.service';
 
 const MIN_DRIVE_DISTANCE_METERS = 5_000;
 const DRIVE_DELAY_MS = 400;
-type DriveState = Drive | 'loading' | 'error' | null;
+type DriveState = Drive | 'unreachable' | 'loading' | 'error' | null;
 
 export function driveToStart(points: Signal<Waypoint[]>) {
   const settings = inject(SettingsService);
@@ -29,7 +29,7 @@ export function driveToStart(points: Signal<Waypoint[]>) {
         const { home, target, preferences } = params;
         return timer(DRIVE_DELAY_MS).pipe(
           switchMap(() => window.desktopApi.planning.drive(home, target, preferences)),
-          map((result): DriveState => (typeof result === 'string' ? 'error' : result)),
+          map((result): DriveState => (result === 'failed' || result === 'limited' ? 'error' : result)),
           startWith('loading' as const),
           catchError(() => of('error' as const)),
         );

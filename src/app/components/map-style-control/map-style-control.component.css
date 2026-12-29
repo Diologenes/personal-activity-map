@@ -1,0 +1,13 @@
+[popovertarget] {
+  anchor-name: --map-style-button;
+}
+
+[popover] {
+  position: fixed;
+  position-anchor: --map-style-button;
+  inset: auto;
+  right: anchor(right);
+  bottom: calc(anchor(top) + 0.75rem);
+  max-height: calc(100dvh - 8rem);
+  margin: 0;
+}

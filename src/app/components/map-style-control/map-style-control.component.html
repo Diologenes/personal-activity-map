@@ -1,0 +1,57 @@
+<button hlmBtn type="button" variant="outline" size="icon" class="rounded-xl bg-background shadow-lg" popovertarget="map-style" [attr.aria-label]="'settings.mapTheme' | transloco">
+  <ng-icon name="lucideLayers" aria-hidden="true" />
+</button>
+<section
+  id="map-style"
+  popover="auto"
+  aria-labelledby="map-style-title"
+  class="w-80 max-w-[calc(100vw-2rem)] overflow-auto rounded-2xl border border-border bg-card p-4 text-sm text-card-foreground shadow-lg">
+  <h2 id="map-style-title" class="mb-3 font-semibold">{{ 'settings.mapTheme' | transloco }}</h2>
+  <div class="grid grid-cols-3 gap-3">
+    @for (theme of themes; track theme.value) {
+      @let selected = settings.mapTheme() === theme.value;
+      <button
+        type="button"
+        class="group grid cursor-pointer gap-1.5 rounded-lg text-xs font-medium focus-visible:outline-ring"
+        [attr.aria-pressed]="selected"
+        (click)="saveTheme(theme.value)">
+        <span class="relative rounded-xl group-hover:ring-2 group-hover:ring-ring group-aria-pressed:ring-2 group-aria-pressed:ring-primary">
+          <img class="aspect-square w-full rounded-xl" [src]="theme.preview" alt="" />
+          @if (selected) {
+            <span class="absolute right-1 bottom-1 grid size-5 place-items-center rounded-full bg-primary text-primary-foreground">
+              <ng-icon name="lucideCheck" aria-hidden="true" />
+            </span>
+          }
+        </span>
+        {{ theme.label | transloco }}
+      </button>
+    }
+  </div>
+  <div class="mt-4 grid gap-4 border-t border-border pt-4">
+    <div class="flex items-center justify-between gap-2">
+      <label class="font-medium" for="hillshade">{{ 'settings.hillshade' | transloco }}</label>
+      <hlm-switch
+        inputId="hillshade"
+        [checked]="settings.hillshade().enabled"
+        [disabled]="settings.savingHillshade()"
+        (checkedChange)="settings.saveHillshade({ enabled: $event })" />
+    </div>
+    @if (settings.hillshade().enabled) {
+      <div class="grid gap-2">
+        <span class="font-medium" id="hillshade-strength">{{ 'settings.hillshadeStrength' | transloco }}</span>
+        <hlm-slider
+          aria-labelledby="hillshade-strength"
+          class="w-full"
+          [min]="strength.min"
+          [max]="strength.max"
+          [step]="strength.step"
+          [value]="[settings.hillshade().strength]"
+          (valueChange)="settings.saveHillshade({ strength: $event[0] })" />
+      </div>
+    }
+    <div class="flex items-center justify-between gap-2">
+      <label class="font-medium" for="contours">{{ 'settings.contours' | transloco }}</label>
+      <hlm-switch inputId="contours" [checked]="settings.contours()" [disabled]="settings.savingContours()" (checkedChange)="settings.saveContours($event)" />
+    </div>
+  </div>
+</section>

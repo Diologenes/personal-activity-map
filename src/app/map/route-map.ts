@@ -4,9 +4,9 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { applyContours } from './contours';
 import { applyHillshade } from './hillshade';
-import { TerrainControl } from './terrain';
 import { addRouteEndpointLabels, type EndpointElements } from './route-endpoint-labels';
-import { baseMapStyle, defaultMapDesign, mapThemes, type MapDesign, type MapThemeConfig } from '../themes/map-themes';
+import { defaultMapDesign, type MapDesign } from './map-design';
+import { baseMapStyle, mapThemes, resolveLayerColors, type MapThemeConfig } from './themes/map-themes';
 
 setWorkerUrl(workerUrl);
 
@@ -24,7 +24,6 @@ export abstract class RouteMap {
   protected readonly map: MapLibreMap;
   protected routes: FeatureCollection<MultiLineString> = { type: 'FeatureCollection', features: [] };
   protected routeFilter: FilterSpecification = true;
-  protected activeTheme: MapThemeConfig = mapThemes[defaultMapDesign.theme];
   #design = defaultMapDesign;
 
   readonly #profileMarker?: Marker;
@@ -53,23 +52,27 @@ export abstract class RouteMap {
     this.map.on('style.load', () => {
       this.map.addSource('routes', { type: 'geojson', data: this.routes });
       this.#applyTheme();
-      this.map.addControl(new TerrainControl(), zoomPosition);
     });
   }
 
+  protected get activeTheme(): MapThemeConfig {
+    return mapThemes[this.#design.theme];
+  }
+
   setDesign(design: MapDesign): void {
-    const theme = mapThemes[design.theme];
     const previous = this.#design;
     this.#design = design;
-    if (this.activeTheme !== theme) {
-      this.activeTheme = theme;
-      if (this.map.getSource('routes')) this.#applyTheme();
-    } else if (this.map.getLayer('routes')) {
-      if (previous.hillshade !== design.hillshade) applyHillshade(this.map, theme, design.hillshade);
-      if (previous.contours !== design.contours) applyContours(this.map, theme, design.contours);
-      for (const id of ['routes', 'planned-routes']) {
-        if (this.map.getLayer(id)) this.map.setPaintProperty(id, 'line-width', this.#routeWidth());
-      }
+    if (previous.theme !== design.theme) {
+      if (this.map.getSource('routes')) this.#applyTheme(mapThemes[previous.theme]);
+      return;
+    }
+    if (!this.map.getLayer('routes')) return;
+
+    if (previous.hillshade !== design.hillshade) applyHillshade(this.map, this.activeTheme, design.hillshade);
+    if (previous.contours !== design.contours) applyContours(this.map, this.activeTheme, design.contours);
+    if (previous.routeWeight === design.routeWeight) return;
+    for (const id of ['routes', 'planned-routes']) {
+      if (this.map.getLayer(id)) this.map.setPaintProperty(id, 'line-width', this.#routeWidth());
     }
   }
 
@@ -88,11 +91,19 @@ export abstract class RouteMap {
     this.map.remove();
   }
 
-  #applyTheme(): void {
+  #applyTheme(previous?: MapThemeConfig): void {
     // Replacing the whole style would send every GPS point back to the worker.
     for (const id of this.map.getLayersOrder()) this.map.removeLayer(id);
     const theme = this.activeTheme;
-    for (const layer of theme.layers) this.map.addLayer(layer);
+    for (const id of Object.keys(previous?.sources ?? {})) {
+      if (!(id in theme.sources)) this.map.removeSource(id);
+    }
+    for (const [id, source] of Object.entries(theme.sources)) {
+      if (!this.map.getSource(id)) this.map.addSource(id, source);
+    }
+
+    const styles = getComputedStyle(this.map.getContainer());
+    for (const layer of theme.layers) this.map.addLayer(resolveLayerColors(layer, styles));
 
     applyHillshade(this.map, theme, this.#design.hillshade);
     applyContours(this.map, theme, this.#design.contours);

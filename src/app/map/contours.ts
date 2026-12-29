@@ -1,10 +1,9 @@
 import { addProtocol, type Map as MapLibreMap } from 'maplibre-gl';
 import mlcontour from 'maplibre-contour';
-import type { MapThemeConfig } from '../themes/map-themes';
+import type { MapThemeConfig } from './themes/map-themes';
 import { mapterhorn } from './mapterhorn';
 
 const minZoom = 10;
-const beforeLayer = 'waterway-tunnel';
 let tileUrl: string | undefined;
 
 // Protocols are global. Share one worker and tile cache across all map instances.
@@ -59,7 +58,7 @@ export function applyContours(map: MapLibreMap, theme: MapThemeConfig, enabled: 
         'line-width': ['match', ['get', 'level'], 1, 1, 0.5],
       },
     },
-    beforeLayer,
+    theme.terrainBeforeLayer,
   );
   map.addLayer(
     {
@@ -76,6 +75,6 @@ export function applyContours(map: MapLibreMap, theme: MapThemeConfig, enabled: 
       },
       paint: { 'text-color': color, 'text-halo-color': halo, 'text-halo-width': 1 },
     },
-    beforeLayer,
+    theme.terrainBeforeLayer,
   );
 }
