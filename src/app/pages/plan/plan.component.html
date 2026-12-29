@@ -1,5 +1,6 @@
 <div class="hidden"><app-home-point-marker class="bg-neutral-500/85! text-white!" /></div>
 <div #container class="activity-map absolute inset-0 z-0"></div>
+<app-map-style-control />
 <app-profile-tooltip [point]="tooltipPoint()" />
 <ng-container #popupHost />
 <!-- MapLibre positions these Angular buttons on its canvas. -->
@@ -227,7 +228,7 @@
           [attr.aria-label]="'plan.drive' | transloco"
           [attr.aria-pressed]="showDrive()"
           [hlmTooltip]="(showDrive() ? 'plan.hideDrive' : 'plan.showDrive') | transloco"
-          [disabled]="trip === 'loading' || trip === 'error'"
+          [disabled]="typeof trip === 'string'"
           (click)="showDrive.set(!showDrive())">
           <ng-icon name="lucideCar" aria-hidden="true" />
         </button>
@@ -235,6 +236,8 @@
       <div aria-live="polite">
         @if (trip === 'loading' || trip === 'error') {
           <p class="text-muted-foreground" [class.animate-pulse]="trip === 'loading'">{{ (trip === 'loading' ? 'map.loadingRoute' : 'plan.driveError') | transloco }}</p>
+        } @else if (trip === 'unreachable') {
+          <p class="text-muted-foreground">{{ 'plan.driveRestricted' | transloco }}</p>
         } @else {
           <dl class="grid grid-cols-2 divide-x divide-border-light">
             <div>
@@ -246,6 +249,9 @@
               <dd class="text-lg font-semibold tabular-nums">{{ trip.seconds | activityDuration }}</dd>
             </div>
           </dl>
+          @if (trip.truncated) {
+            <p class="mt-3 border-t border-border-light pt-3 text-muted-foreground">{{ 'plan.driveRestricted' | transloco }}</p>
+          }
         }
       </div>
     </section>

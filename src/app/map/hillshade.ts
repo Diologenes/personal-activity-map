@@ -1,15 +1,19 @@
 import type { Map as MapLibreMap } from 'maplibre-gl';
-import type { MapDesign, MapThemeConfig } from '../themes/map-themes';
-import { demSource } from './mapterhorn';
+import type { Hillshade } from '../../shared/schemas/app-settings.schema';
+import type { MapThemeConfig } from './themes/map-themes';
+import { mapterhorn } from './mapterhorn';
 
-export function applyHillshade(map: MapLibreMap, theme: MapThemeConfig, hillshade: MapDesign['hillshade']): void {
+export function applyHillshade(map: MapLibreMap, theme: MapThemeConfig, hillshade: Hillshade): void {
   if (map.getLayer('hillshade')) map.removeLayer('hillshade');
   if (!hillshade.enabled) {
     if (map.getSource('relief')) map.removeSource('relief');
     return;
   }
   const styles = getComputedStyle(map.getContainer());
-  if (!map.getSource('relief')) map.addSource('relief', demSource());
+  if (!map.getSource('relief')) {
+    const { url, maxzoom, encoding, attribution } = mapterhorn;
+    map.addSource('relief', { type: 'raster-dem', tiles: [url], tileSize: 512, maxzoom, encoding, attribution });
+  }
   map.addLayer(
     {
       id: 'hillshade',
@@ -23,6 +27,6 @@ export function applyHillshade(map: MapLibreMap, theme: MapThemeConfig, hillshad
         'hillshade-illumination-direction': 315,
       },
     },
-    'waterway-tunnel',
+    map.getLayer('contour-lines')?.id ?? theme.terrainBeforeLayer,
   );
 }

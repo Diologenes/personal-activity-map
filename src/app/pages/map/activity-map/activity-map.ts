@@ -2,11 +2,11 @@ import type { FeatureCollection, MultiLineString, Polygon } from 'geojson';
 import { LngLatBounds, type GeoJSONSource, type LngLat, type Point } from 'maplibre-gl';
 import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
 import type { AdventureRoute } from '../../../../shared/types/planning';
-import { activityRoutes } from './activity-routes';
+import { activityRoutes } from '../../../map/activity-routes';
+import type { EndpointElements } from '../../../map/route-endpoint-labels';
+import { getRouteBounds, RouteMap } from '../../../map/route-map';
+import { WaypointPopup } from '../../../map/waypoint-popup';
 import { ExplorerOverlay } from './explorer-overlay';
-import type { EndpointElements } from './route-endpoint-labels';
-import { getRouteBounds, RouteMap } from './route-map';
-import { WaypointPopup } from './waypoint-popup';
 
 type RouteHit = { source: string; id: number };
 

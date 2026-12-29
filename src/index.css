@@ -76,7 +76,27 @@
   --page-max-width: 64rem;
   --radius: 0.5rem;
 
+  /* Map label palette */
+  --color-map-label-house: #8c98ab;
+  --color-map-label-water: #93d9ef;
+  --color-map-label-water-halo: #102a38;
+  --color-map-label-poi: #9ca9bb;
+  --color-map-label-halo: #283344;
+  --color-map-label-place: #a5b1c3;
+  --color-map-label-major: #bfcbdb;
+
   /* Default map */
+  --map-label-major-default: var(--color-black);
+  --map-label-house-default: rgba(212, 177, 146, 1);
+  --map-label-water-default: #12576e;
+  --map-label-water-halo-default: #e7f7fa;
+  --map-label-poi-default: #666;
+  --map-label-halo-default: rgba(255, 255, 255, 0.75);
+  --map-label-place-default: hsl(0, 0%, 25%);
+  --map-label-country-default: hsl(0, 0%, 13%);
+  --map-path-default: var(--color-orange-50);
+  --map-path-dash-default: var(--color-stone-700);
+  --map-path-edge-default: var(--color-stone-600);
   --map-contour-default: var(--color-stone-600);
   --map-contour-halo-default: var(--color-stone-50);
   --map-hillshade-shadow-default: var(--color-neutral-600);
@@ -97,6 +117,9 @@
   --map-radius-outline-width-default: 2;
 
   /* Dark map */
+  --map-path-dark: var(--color-slate-300);
+  --map-path-dash-dark: var(--color-slate-800);
+  --map-path-edge-dark: var(--color-slate-950);
   --map-contour-dark: var(--color-slate-300);
   --map-contour-halo-dark: var(--color-slate-900);
   --map-hillshade-shadow-dark: var(--color-slate-950);
@@ -115,6 +138,26 @@
   --map-radius-outline-dark: var(--color-orchid-400);
   --map-radius-outline-opacity-dark: 0.2;
   --map-radius-outline-width-dark: 2;
+
+  /* Satellite map */
+  --map-contour-satellite: var(--color-slate-300);
+  --map-contour-halo-satellite: var(--color-slate-900);
+  --map-hillshade-shadow-satellite: var(--color-slate-950);
+  --map-hillshade-highlight-satellite: var(--color-slate-400);
+  --map-hillshade-accent-satellite: var(--color-slate-700);
+  --map-past-activity-satellite: var(--color-neutral-200);
+  --map-route-satellite: var(--color-amber-300);
+  --map-route-hover-satellite: var(--color-amber-200);
+  --map-planned-route-satellite: var(--color-orange-400);
+  --map-planned-route-hover-satellite: var(--color-orange-300);
+  --map-route-unique-satellite: var(--color-orchid-500);
+  --map-explorer-tile-fill-satellite: var(--color-amber-300);
+  --map-explorer-tile-fill-opacity-satellite: 0.4;
+  --map-radius-fill-satellite: var(--color-orchid-400);
+  --map-radius-fill-opacity-satellite: 0.2;
+  --map-radius-outline-satellite: var(--color-orchid-400);
+  --map-radius-outline-opacity-satellite: 0.8;
+  --map-radius-outline-width-satellite: 2;
 }
 
 /* ── Dark Theme (default) ── */

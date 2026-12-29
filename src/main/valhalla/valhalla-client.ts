@@ -1,9 +1,13 @@
 import { z } from 'zod';
 import type { DrivePreferences } from '../../shared/schemas/app-settings.schema';
-import type { Profile, RouteResult, Segment, Waypoint } from '../../shared/types/planning';
+import type { DriveResult, Profile, RouteResult, Segment, Waypoint } from '../../shared/types/planning';
+import { decodeShape } from './decode-shape';
+import { driveAccessRequest, trimDrive } from './drive-access';
 import { fetchValhalla } from './fetch-request';
 
-const ROUTE_ENDPOINT = 'https://valhalla1.openstreetmap.de/route';
+const VALHALLA_URL = 'https://valhalla1.openstreetmap.de';
+const ROUTE_ENDPOINT = `${VALHALLA_URL}/route`;
+const TRACE_ENDPOINT = `${VALHALLA_URL}/trace_attributes`;
 const bicycleOptions = {
   bicycle_type: 'mountain',
   avoid_bad_surfaces: 0,
@@ -24,7 +28,7 @@ export function getRoute(costing: Profile, locations: Waypoint[]): Promise<Route
   return fetchValhalla(ROUTE_ENDPOINT, body, (data) => parseRoute(data, costing, locations.length - 1));
 }
 
-export function getDrive(home: Waypoint, start: Waypoint, preferences: DrivePreferences) {
+export async function getDrive(home: Waypoint, start: Waypoint, preferences: DrivePreferences): Promise<DriveResult> {
   const body = {
     locations: [home, start],
     costing: 'auto',
@@ -38,10 +42,10 @@ export function getDrive(home: Waypoint, start: Waypoint, preferences: DrivePref
     units: 'kilometers',
     shape_format: 'polyline6',
   };
-  return fetchValhalla(ROUTE_ENDPOINT, body, (data) => {
-    const { trip } = z.object({ trip: z.object({ legs: z.tuple([leg]), summary: z.object({ time: z.number().nonnegative() }) }) }).parse(data);
-    return { coordinates: decodeShape(trip.legs[0].shape), kilometers: trip.legs[0].summary.length, seconds: trip.summary.time };
-  });
+  const route = await fetchValhalla(ROUTE_ENDPOINT, body, parseDrive);
+  if (typeof route === 'string') return route;
+
+  return fetchValhalla(TRACE_ENDPOINT, driveAccessRequest(route.shape), (data) => trimDrive(route, data));
 }
 
 const leg = z.object({
@@ -51,30 +55,17 @@ const leg = z.object({
   elevation_interval: z.number().positive().optional().catch(undefined),
 });
 
-// Native Valhalla JSON encodes latitude first, as signed deltas in millionths of a degree.
-function decodeShape(shape: string): [number, number][] {
-  let index = 0;
-  function delta() {
-    let value = 0;
-    for (let shift = 0; shift <= 30 && index < shape.length; shift += 5) {
-      const chunk = shape.charCodeAt(index++) - 63;
-      if (chunk < 0 || chunk > 63) break;
-      value += (chunk & 31) * 2 ** shift;
-      if (chunk < 32) return value % 2 ? -(value + 1) / 2 : value / 2;
-    }
-    throw new Error('Invalid polyline');
-  }
-  let lat = 0;
-  let lon = 0;
-  const coordinates: [number, number][] = [];
-  while (index < shape.length) {
-    lat += delta();
-    lon += delta();
-    if (Math.abs(lat) > 90e6 || Math.abs(lon) > 180e6) throw new Error('Invalid route coordinate');
-    coordinates.push([lon / 1e6, lat / 1e6]);
-  }
-  if (coordinates.length < 2) throw new Error('Empty route leg');
-  return coordinates;
+const driveSchema = z.object({
+  trip: z.object({
+    legs: z.tuple([leg]),
+    summary: z.object({ time: z.number().nonnegative() }),
+  }),
+});
+
+function parseDrive(data: unknown) {
+  const { trip } = driveSchema.parse(data);
+  const [drive] = trip.legs;
+  return { shape: drive.shape, kilometers: drive.summary.length, seconds: trip.summary.time };
 }
 
 function parseRoute(data: unknown, profile: Profile, count: number): Segment[] {

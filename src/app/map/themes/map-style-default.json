@@ -1,6 +1,6 @@
 {
   "version": 8,
-  "name": "Dark Style",
+  "name": "Default Style",
   "sources": {
     "openmaptiles": {
       "type": "vector",
@@ -13,9 +13,8 @@
       "id": "background",
       "type": "background",
       "paint": {
-        "background-color": "#283344"
-      },
-      "minzoom": 0
+        "background-color": "hsl(47, 26%, 88%)"
+      }
     },
     {
       "id": "landuse-residential",
@@ -27,7 +26,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "fill-color": "#374358",
+        "fill-color": "hsl(47, 13%, 86%)",
         "fill-opacity": 0.7
       }
     },
@@ -38,8 +37,8 @@
       "source-layer": "landcover",
       "filter": ["==", "class", "grass"],
       "paint": {
-        "fill-color": "rgba(37, 255, 196, 0.21)",
-        "fill-opacity": 0.6
+        "fill-color": "#a0bd6f",
+        "fill-opacity": 0.45
       }
     },
     {
@@ -49,7 +48,7 @@
       "source-layer": "landcover",
       "filter": ["==", "class", "wood"],
       "paint": {
-        "fill-color": "rgba(37, 255, 196, 0.21)",
+        "fill-color": "#a0bd6f",
         "fill-opacity": {
           "base": 1,
           "stops": [
@@ -68,7 +67,7 @@
       "layout": {
         "visibility": "visible"
       },
-      "paint": { "fill-color": "#396796" }
+      "paint": { "fill-color": "#75b8c5" }
     },
     {
       "id": "water_intermittent",
@@ -80,7 +79,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "fill-color": "#203f59",
+        "fill-color": "hsl(205, 56%, 73%)",
         "fill-opacity": 0.7
       }
     },
@@ -94,7 +93,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "fill-color": "#4c5f74",
+        "fill-color": "hsl(47, 26%, 88%)",
         "fill-opacity": 0.8
       }
     },
@@ -108,7 +107,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "fill-color": "#50657a",
+        "fill-color": "hsl(47, 22%, 94%)",
         "fill-opacity": {
           "base": 1,
           "stops": [
@@ -127,7 +126,7 @@
       "filter": ["all", ["in", "class", "sand"]],
       "paint": {
         "fill-antialias": false,
-        "fill-color": "#75664f",
+        "fill-color": "rgba(232, 214, 38, 1)",
         "fill-opacity": 0.3
       }
     },
@@ -140,7 +139,7 @@
       "layout": {
         "visibility": "visible"
       },
-      "paint": { "fill-color": "#3b453e" }
+      "paint": { "fill-color": "#eae0d0" }
     },
     {
       "id": "landuse_overlay_national_park",
@@ -149,7 +148,7 @@
       "source-layer": "landcover",
       "filter": ["==", "class", "national_park"],
       "paint": {
-        "fill-color": "#354b3c",
+        "fill-color": "#E1EBB0",
         "fill-opacity": {
           "base": 1,
           "stops": [
@@ -169,7 +168,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#375771",
+        "line-color": "hsl(205, 56%, 73%)",
         "line-dasharray": [3, 3],
         "line-gap-width": {
           "stops": [
@@ -197,7 +196,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#375771",
+        "line-color": "#75B8C5",
         "line-opacity": 1,
         "line-width": {
           "base": 1.4,
@@ -218,7 +217,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#375771",
+        "line-color": "hsl(205, 56%, 73%)",
         "line-dasharray": [2, 1],
         "line-opacity": 1,
         "line-width": {
@@ -242,7 +241,7 @@
         "line-join": "miter"
       },
       "paint": {
-        "line-color": "#555866",
+        "line-color": "hsl(34, 12%, 66%)",
         "line-dasharray": [3, 3],
         "line-opacity": {
           "base": 1,
@@ -260,7 +259,7 @@
       "source-layer": "building",
       "paint": {
         "fill-antialias": true,
-        "fill-color": "#394657",
+        "fill-color": "#c5bca0",
         "fill-opacity": {
           "base": 1,
           "stops": [
@@ -270,8 +269,8 @@
         },
         "fill-outline-color": {
           "stops": [
-            [15, "rgba(21, 29, 42, 0)"],
-            [16, "rgba(21, 29, 42, 0.5)"]
+            [15, "rgba(212, 177, 146, 0)"],
+            [16, "rgba(167, 118, 75, 0.5)"]
           ]
         }
       }
@@ -288,7 +287,9 @@
         "text-font": ["Noto Sans Regular"],
         "text-size": 10
       },
-      "paint": { "text-color": "#8c98ab" }
+      "paint": {
+        "text-color": "var(--map-label-house-default)"
+      }
     },
     {
       "id": "road_area_pier",
@@ -302,7 +303,7 @@
       },
       "paint": {
         "fill-antialias": true,
-        "fill-color": "#485568"
+        "fill-color": "hsl(47, 26%, 88%)"
       }
     },
     {
@@ -317,7 +318,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#485568",
+        "line-color": "hsl(47, 26%, 88%)",
         "line-width": {
           "base": 1.2,
           "stops": [
@@ -335,8 +336,71 @@
       "filter": ["all", ["==", "$type", "Polygon"], ["in", "brunnel", "bridge"]],
       "layout": {},
       "paint": {
-        "fill-color": "#485568",
+        "fill-color": "hsl(47, 26%, 88%)",
         "fill-opacity": 0.5
+      }
+    },
+    {
+      "id": "road_path_trail",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": ["all", ["==", "$type", "LineString"], ["==", "class", "path"], ["!=", "subclass", "cycleway"], ["!=", "bicycle", "designated"]],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "var(--map-path-default)",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 12, 1.7, 14, 2.5, 16, 4, 18, 5.5]
+      }
+    },
+    {
+      "id": "road_path_dashes",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": ["all", ["==", "$type", "LineString"], ["==", "class", "path"], ["!=", "subclass", "cycleway"], ["!=", "bicycle", "designated"]],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "var(--map-path-dash-default)",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 14, 1, 18, 1.8],
+        "line-opacity": 0.55,
+        "line-dasharray": [1.5, 2.5]
+      }
+    },
+    {
+      "id": "road_path_edge",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["==", "$type", "LineString"],
+        ["any", ["==", "class", "track"], ["all", ["==", "class", "path"], ["any", ["==", "subclass", "cycleway"], ["==", "bicycle", "designated"]]]],
+        [
+          "none",
+          [
+            "all",
+            ["==", "$type", "LineString"],
+            ["==", "class", "track"],
+            ["==", "surface", "unpaved"],
+            ["!=", "bicycle", "designated"],
+            ["!=", "subclass", "cycleway"],
+            ["!has", "name"]
+          ]
+        ]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "var(--map-path-edge-default)",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.1, 12, 2.6, 14, 3.4, 16, 4.9, 18, 6.4]
       }
     },
     {
@@ -344,24 +408,73 @@
       "type": "line",
       "source": "openmaptiles",
       "source-layer": "transportation",
-      "filter": ["all", ["==", "$type", "LineString"], ["in", "class", "path", "track"]],
+      "filter": [
+        "all",
+        ["==", "$type", "LineString"],
+        ["any", ["==", "class", "track"], ["all", ["==", "class", "path"], ["any", ["==", "subclass", "cycleway"], ["==", "bicycle", "designated"]]]]
+      ],
       "layout": {
-        "line-cap": "butt",
-        "line-join": "bevel"
+        "line-cap": "round",
+        "line-join": "round"
       },
       "paint": {
-        "line-color": "#8496a7",
-        "line-dasharray": [2, 1.5],
-        "line-width": {
-          "base": 1.55,
-          "stops": [
-            [10, 0.8],
-            [12, 1.15],
-            [14, 1.55],
-            [17, 3],
-            [20, 10]
-          ]
-        }
+        "line-color": "var(--map-path-default)",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.7, 12, 1.2, 14, 2, 16, 3.5, 18, 5]
+      }
+    },
+    {
+      "id": "road_path_unpaved",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "filter": [
+        "all",
+        ["==", "$type", "LineString"],
+        ["==", "class", "track"],
+        ["==", "surface", "unpaved"],
+        ["!=", "bicycle", "designated"],
+        ["!=", "subclass", "cycleway"],
+        ["!has", "name"]
+      ],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "var(--map-path-dash-default)",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 14, 1, 18, 2.1],
+        "line-dasharray": [3.5, 3],
+        "line-opacity": 0.72
+      }
+    },
+    {
+      "id": "road_path_named_edge",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation_name",
+      "filter": ["all", ["==", "$type", "LineString"], ["==", "class", "track"], ["has", "name"]],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "var(--map-path-edge-default)",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.1, 12, 2.6, 14, 3.4, 16, 4.9, 18, 6.4]
+      }
+    },
+    {
+      "id": "road_path_named",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation_name",
+      "filter": ["all", ["==", "$type", "LineString"], ["==", "class", "track"], ["has", "name"]],
+      "layout": {
+        "line-cap": "round",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "var(--map-path-default)",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.7, 12, 1.2, 14, 2, 16, 3.5, 18, 5]
       }
     },
     {
@@ -376,7 +489,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#65758b",
+        "line-color": "#ffffff",
         "line-width": {
           "base": 1.55,
           "stops": [
@@ -400,7 +513,7 @@
         "line-join": "miter"
       },
       "paint": {
-        "line-color": "#414a5b",
+        "line-color": "#efefef",
         "line-dasharray": [0.36, 0.18],
         "line-width": {
           "base": 1.55,
@@ -422,7 +535,7 @@
         "line-join": "miter"
       },
       "paint": {
-        "line-color": "#505a6d",
+        "line-color": "#fff",
         "line-dasharray": [0.28, 0.14],
         "line-width": {
           "base": 1.4,
@@ -447,7 +560,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "fill-color": "#3a4556",
+        "fill-color": "rgba(255, 255, 255, 1)",
         "fill-opacity": {
           "base": 1,
           "stops": [
@@ -473,7 +586,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#485568",
+        "line-color": "rgba(255, 255, 255, 1)",
         "line-opacity": 1,
         "line-width": {
           "base": 1.5,
@@ -492,7 +605,7 @@
       },
       "source": "openmaptiles",
       "source-layer": "aeroway",
-      "minzoom": 3,
+      "minzoom": 4,
       "filter": ["all", ["in", "class", "runway"], ["==", "$type", "LineString"]],
       "layout": {
         "line-cap": "round",
@@ -500,7 +613,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#566278",
+        "line-color": "rgba(255, 255, 255, 1)",
         "line-opacity": 1,
         "line-width": {
           "base": 1.5,
@@ -522,7 +635,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#59657a",
+        "line-color": "#fff",
         "line-width": {
           "base": 1.4,
           "stops": [
@@ -543,7 +656,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#4e596d",
+        "line-color": "#fff",
         "line-width": {
           "base": 1.4,
           "stops": [
@@ -564,7 +677,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#636e85",
+        "line-color": "hsl(0, 0%, 100%)",
         "line-offset": 0,
         "line-width": {
           "base": 1.4,
@@ -585,7 +698,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#555866",
+        "line-color": "hsl(34, 12%, 66%)",
         "line-opacity": {
           "base": 1,
           "stops": [
@@ -605,7 +718,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#505666",
+        "line-color": "hsl(34, 12%, 66%)",
         "line-opacity": {
           "base": 1,
           "stops": [
@@ -626,7 +739,7 @@
         "line-join": "miter"
       },
       "paint": {
-        "line-color": "#273343",
+        "line-color": "#bbbbbb",
         "line-gap-width": {
           "base": 1.55,
           "stops": [
@@ -654,7 +767,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#375771",
+        "line-color": "hsl(205, 56%, 73%)",
         "line-width": {
           "base": 1.55,
           "stops": [
@@ -675,7 +788,7 @@
         "line-join": "miter"
       },
       "paint": {
-        "line-color": "#273343",
+        "line-color": "#dedede",
         "line-gap-width": {
           "base": 1.55,
           "stops": [
@@ -703,7 +816,7 @@
         "line-join": "miter"
       },
       "paint": {
-        "line-color": "#273343",
+        "line-color": "#dedede",
         "line-gap-width": {
           "base": 1.55,
           "stops": [
@@ -731,7 +844,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#454f61",
+        "line-color": "#efefef",
         "line-width": {
           "base": 1.55,
           "stops": [
@@ -752,7 +865,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "#59657a",
+        "line-color": "#fff",
         "line-width": {
           "base": 1.4,
           "stops": [
@@ -772,7 +885,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#4e5e73",
+        "line-color": "hsla(0, 0%, 60%, 0.5)",
         "line-dasharray": [2, 1]
       }
     },
@@ -790,7 +903,7 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#5b6b82",
+        "line-color": "hsl(0, 0%, 60%)",
         "line-width": {
           "base": 1.3,
           "stops": [
@@ -813,13 +926,13 @@
         "visibility": "visible"
       },
       "paint": {
-        "line-color": "#5b6b82",
+        "line-color": "hsl(0, 0%, 60%)",
         "line-width": {
+          "base": 1.3,
           "stops": [
             [3, 0.5],
             [22, 15]
-          ],
-          "base": 1.1
+          ]
         }
       }
     },
@@ -838,8 +951,8 @@
         "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 15, 14]
       },
       "paint": {
-        "text-color": "#93d9ef",
-        "text-halo-color": "#102a38",
+        "text-color": "var(--map-label-water-default)",
+        "text-halo-color": "var(--map-label-water-halo-default)",
         "text-halo-width": 1.5
       }
     },
@@ -857,8 +970,8 @@
         "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 15, 14]
       },
       "paint": {
-        "text-color": "#93d9ef",
-        "text-halo-color": "#102a38",
+        "text-color": "var(--map-label-water-default)",
+        "text-halo-color": "var(--map-label-water-halo-default)",
         "text-halo-width": 1.5
       }
     },
@@ -876,8 +989,8 @@
         "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 15, 14]
       },
       "paint": {
-        "text-color": "#93d9ef",
-        "text-halo-color": "#102a38",
+        "text-color": "var(--map-label-water-default)",
+        "text-halo-color": "var(--map-label-water-halo-default)",
         "text-halo-width": 1.5
       }
     },
@@ -899,9 +1012,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "#9ca9bb",
+        "text-color": "var(--map-label-poi-default)",
         "text-halo-blur": 1,
-        "text-halo-color": "#283344",
+        "text-halo-color": "var(--map-label-halo-default)",
         "text-halo-width": 1
       }
     },
@@ -923,9 +1036,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "#9ca9bb",
+        "text-color": "var(--map-label-poi-default)",
         "text-halo-blur": 1,
-        "text-halo-color": "#283344",
+        "text-halo-color": "var(--map-label-halo-default)",
         "text-halo-width": 1
       }
     },
@@ -953,9 +1066,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "#a5b1c3",
-        "text-halo-color": "#283344",
-        "text-halo-width": 1.25
+        "text-color": "var(--map-label-major-default)",
+        "text-halo-color": "var(--color-white)",
+        "text-halo-width": 2
       }
     },
     {
@@ -963,7 +1076,7 @@
       "type": "symbol",
       "source": "openmaptiles",
       "source-layer": "place",
-      "minzoom": 12,
+      "minzoom": 8,
       "filter": ["all", ["==", "$type", "Point"], ["!in", "class", "city", "state", "country", "continent"]],
       "layout": {
         "text-anchor": "center",
@@ -979,12 +1092,11 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "#a5b1c3",
+        "text-color": "var(--map-label-place-default)",
         "text-halo-blur": 0,
-        "text-halo-color": "#283344",
-        "text-halo-width": 1.25
-      },
-      "maxzoom": 0
+        "text-halo-color": "var(--color-white)",
+        "text-halo-width": 2
+      }
     },
     {
       "id": "place_label_city",
@@ -1002,14 +1114,13 @@
             [3, 12],
             [8, 16]
           ]
-        },
-        "visibility": "visible"
+        }
       },
       "paint": {
-        "text-color": "#bfcbdb",
+        "text-color": "var(--map-label-major-default)",
         "text-halo-blur": 0,
-        "text-halo-color": "#283344",
-        "text-halo-width": 1.25
+        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-width": 2
       }
     },
     {
@@ -1032,10 +1143,10 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "#a5b1c3",
+        "text-color": "var(--map-label-country-default)",
         "text-halo-blur": 0,
-        "text-halo-color": "#283344",
-        "text-halo-width": 1.25
+        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-width": 2
       }
     },
     {
@@ -1058,10 +1169,10 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "#bfcbdb",
+        "text-color": "var(--map-label-country-default)",
         "text-halo-blur": 0,
-        "text-halo-color": "#283344",
-        "text-halo-width": 1.25
+        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-width": 2
       }
     }
   ],

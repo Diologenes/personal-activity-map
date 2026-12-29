@@ -2,7 +2,7 @@ import { LngLat } from 'maplibre-gl';
 import { planElevationGain } from '../../../../shared/plan-metrics';
 import { interpolateCoordinate, vertexDistances } from '../../../../shared/segment-geometry';
 import type { Segment } from '../../../../shared/types/planning';
-import { createProfile, type ChartPoint } from '../../map/elevation-profile/elevation-profile';
+import { createProfile, type ChartPoint } from '../../../components/elevation-profile/elevation-profile';
 
 export type PlanElevationPoint = ChartPoint & { position: LngLat };
 

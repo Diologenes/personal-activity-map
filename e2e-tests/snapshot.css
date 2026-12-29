@@ -1,4 +1,5 @@
-/* Hide map content beneath the controls and panels without covering them. */
+/* Ignore transient tooltips from the desktop pointer and variable map content. */
+[role='tooltip'],
 .activity-map .maplibregl-canvas-container,
 .activity-map .maplibregl-popup,
 app-planned-activity-card time {

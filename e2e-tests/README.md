@@ -29,7 +29,7 @@ In UI Mode, select a test in the sidebar and click ▶ to run it. Playwright dis
 
 ## Tests and screenshots
 
-The same tests run in two Playwright projects, each with a separate Electron profile. The dark project uses the app default. The light project saves the light app theme before the first test. Each call to `open` checks the active theme after reloading. The map theme stays unchanged.
+The same tests run in two Playwright projects, each with a separate Electron profile. The dark project uses the app default. The light project saves the light app theme before the first test. Each call to `open` checks the active theme after reloading. Tests that change the map theme, hillshade or contour lines restore the previous settings after each test.
 
 Dark screenshots go to `out/screenshots/` and light screenshots to `out/screenshots/light/`.
 
@@ -37,6 +37,7 @@ Dark screenshots go to `out/screenshots/` and light screenshots to `out/screensh
 | ---------------------------------------------- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | [activities.spec.ts](specs/activities.spec.ts) | Completed activities, pagination, route details and planned tours | `activities-activities.png`, `activities-details.png`, `activities-planned.png`                          |
 | [map.spec.ts](specs/map.spec.ts)               | Map overview and activity selection                               | `map-map.png`                                                                                            |
+| [map-style.spec.ts](specs/map-style.spec.ts)   | Map styles, hillshade and contour lines across map and planner    | No screenshots                                                                                           |
 | [plan.spec.ts](specs/plan.spec.ts)             | New plan and saved tour                                           | `plan-plan.png`, `plan-saved-plan.png`                                                                   |
 | [settings.spec.ts](specs/settings.spec.ts)     | General, appearance, local files and home point                   | `settings-general.png`, `settings-appearance.png`, `settings-local-files.png`, `settings-home-point.png` |
 
@@ -44,7 +45,7 @@ On macOS, run `open out/screenshots` to open the folder in Finder. Each call to 
 
 ## Visual regression tests
 
-Each `capture(name)` first saves the unmasked README image in `out/screenshots/`. It then calls `expect(page).toHaveScreenshot()` with the same filename. Only the comparison uses [snapshot.css](snapshot.css) to hide MapLibre canvases, markers, popups and the changing creation times on planned activity cards. Controls, sidebars and elevation profiles remain visible. Map backgrounds require internet access for the README images.
+Each `capture(name)` first saves the unmasked README image in `out/screenshots/`. It then calls `expect(page).toHaveScreenshot()` with the same filename. Only the comparison uses [snapshot.css](snapshot.css) to hide transient tooltips, MapLibre canvases, markers, popups and the changing creation times on planned activity cards. Controls, sidebars and elevation profiles remain visible. Map backgrounds require internet access for the README images.
 
 Playwright stores baselines in `e2e-tests/snapshots/<platform>/<theme>/`. The theme folder matches the Playwright project name, currently `dark` or `light`. The initial baselines are for macOS (`darwin`). A normal run fails on missing or different images. Inspect the expected, actual and diff images in `out/test-results/` before accepting a change.
 

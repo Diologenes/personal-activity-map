@@ -8,7 +8,8 @@ import type { ActivityListItem } from '../../../../shared/types/activity-list-it
 import { AppStore } from '../../../app.store';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
 import { SettingsService } from '../../../services/settings.service';
-import { defaultMapDesign, mapThemes } from '../themes/map-themes';
+import { defaultMapDesign } from '../../../map/map-design';
+import { mapThemes } from '../../../map/themes/map-themes';
 
 @Component({
   selector: 'app-filter',

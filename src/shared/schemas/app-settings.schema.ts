@@ -4,7 +4,7 @@ import { WaypointSchema } from './planning.schema';
 export const LanguageSchema = z.enum(['en', 'de', 'fr']);
 export type Language = z.infer<typeof LanguageSchema>;
 
-export const MapThemeSchema = z.enum(['default', 'dark']);
+export const MapThemeSchema = z.enum(['default', 'dark', 'satellite']);
 export type MapTheme = z.infer<typeof MapThemeSchema>;
 
 export const AppThemeSchema = z.enum(['light', 'dark']);
@@ -17,6 +17,8 @@ export const DrivePreferencesSchema = z.object({
 });
 export type DrivePreferences = z.infer<typeof DrivePreferencesSchema>;
 
+export const hillshadeStrength = { min: 15, max: 75, step: 15 } as const;
+
 export const HillshadeSchema = z.object({
   enabled: z.boolean().default(true),
   // Snap values saved by the former 1–100 slider to the nearest supported step.
@@ -25,7 +27,10 @@ export const HillshadeSchema = z.object({
     .int()
     .min(1)
     .max(100)
-    .transform((value) => Math.min(75, Math.max(15, Math.round(value / 15) * 15)))
+    .transform((value) => {
+      const { min, max, step } = hillshadeStrength;
+      return Math.min(max, Math.max(min, Math.round(value / step) * step));
+    })
     .default(30),
 });
 export type Hillshade = z.infer<typeof HillshadeSchema>;

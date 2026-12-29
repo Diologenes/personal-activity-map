@@ -29,6 +29,7 @@
     @if (hasActivities) {
       <app-route-endpoint-labels />
       <div #mapContainer class="activity-map absolute inset-0 z-0"></div>
+      <app-map-style-control />
     } @else if (state === 'error') {
       <app-component-status-box icon="lucidePersonEllipse" [title]="'map.couldNotLoadActivities' | transloco" />
     } @else if (state === 'ready') {
@@ -36,14 +37,10 @@
     }
   </div>
 
-  @if (state !== 'loading' && visibleActivitiesWithRoutes.length > 0) {
+  @if (state !== 'loading' && visibleActivitiesWithRoutes.length === 1) {
     <div class="pointer-events-none z-10 col-start-1 row-start-3 px-4 pb-7 sm:row-start-2">
       <div #routeDetails class="pointer-events-auto rounded-3xl border border-border bg-background/95 px-4 py-3 shadow-lg backdrop-blur-md sm:w-(--map-sidebar-width)">
-        @if (visibleActivitiesWithRoutes.length === 1) {
-          <app-activity-summary [activity]="visibleActivitiesWithRoutes[0]" />
-        } @else {
-          <app-activities-summary [activities]="visibleActivitiesWithRoutes" />
-        }
+        <app-activity-summary [activity]="visibleActivitiesWithRoutes[0]" />
       </div>
     </div>
   }

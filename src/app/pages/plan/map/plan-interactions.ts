@@ -1,7 +1,7 @@
 import { inputBinding, type Signal, type ViewContainerRef } from '@angular/core';
 import { translate } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
-import type { WaypointPopup } from '../../map/activity-map/waypoint-popup';
+import type { WaypointPopup } from '../../../map/waypoint-popup';
 import type { Waypoint } from '../../../../shared/types/planning';
 import { AddPointPopupComponent } from '../add-point-popup/add-point-popup.component';
 import type { RouteEditor } from '../route-editor';

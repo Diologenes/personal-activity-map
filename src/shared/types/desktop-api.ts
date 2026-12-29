@@ -1,4 +1,4 @@
-import type { Drive, AdventurePlan, AdventureRoute, AdventureSummary, SavedAdventure, Waypoint, Profile, RouteResult, RoutingError } from './planning';
+import type { DriveResult, AdventurePlan, AdventureRoute, AdventureSummary, SavedAdventure, Waypoint, Profile, RouteResult } from './planning';
 import type { GarminImportResult, FileImportResult } from './activity-import';
 import type { ActivityRoute, UniqueSections } from './activity-route';
 import type { AppTheme, DrivePreferences, Hillshade, Language, MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
@@ -14,7 +14,7 @@ export type DesktopApi = {
     get: (id: number) => Promise<SavedAdventure | null>;
     rename: (id: number, name: string) => Promise<void>;
     save: (name: string, plan: AdventurePlan, id?: number) => Promise<number>;
-    drive: (home: Waypoint, start: Waypoint, preferences: DrivePreferences) => Promise<Drive | RoutingError>;
+    drive: (home: Waypoint, start: Waypoint, preferences: DrivePreferences) => Promise<DriveResult>;
     route: (profile: Profile, locations: Waypoint[]) => Promise<RouteResult>;
   };
   settings: {
