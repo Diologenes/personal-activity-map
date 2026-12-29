@@ -77,6 +77,9 @@
   --radius: 0.5rem;
 
   /* Default map */
+  --map-hillshade-shadow-default: var(--color-neutral-600);
+  --map-hillshade-highlight-default: var(--color-white);
+  --map-hillshade-accent-default: var(--color-neutral-500);
   --map-past-activity-default: var(--color-neutral-500);
   --map-route-default: var(--color-orchid-700);
   --map-route-hover-default: var(--color-orchid-400);
@@ -92,6 +95,9 @@
   --map-radius-outline-width-default: 2;
 
   /* Dark map */
+  --map-hillshade-shadow-dark: var(--color-slate-950);
+  --map-hillshade-highlight-dark: var(--color-slate-400);
+  --map-hillshade-accent-dark: var(--color-slate-700);
   --map-past-activity-dark: var(--color-neutral-400);
   --map-route-dark: var(--color-amber-200);
   --map-route-hover-dark: var(--color-amber-100);

@@ -207,6 +207,8 @@
   "settings.garminConnectPersonalApiKey": "Clé API personnelle Garmin Connect",
   "settings.settingsSaved": "Paramètres enregistrés. Vous pouvez maintenant accéder à la rubrique Activités pour importer ou mettre à jour vos activités Garmin.",
   "settings.couldNotSaveSettings": "Impossible d’enregistrer les paramètres.",
+  "settings.hillshade": "Ombrage du relief",
+  "settings.hillshadeStrength": "Intensité de l’ombrage",
   "settings.mapTheme": "Thème de la carte",
   "settings.mapThemeLight": "Clair",
   "settings.mapThemeDark": "Sombre",

@@ -12,6 +12,7 @@ const EXTERNAL_URLS = new Set([
   'https://connect.garmin.com/app/settings/personalApiToken',
   'https://www.openstreetmap.org/copyright',
   'https://openfreemap.org/',
+  'https://mapterhorn.com/attribution/',
   'https://www.openmaptiles.org/',
   'https://openmaptiles.org/styles/maptiler-basic/',
 ]);

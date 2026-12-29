@@ -30,7 +30,7 @@ export class HomePointComponent {
     afterRenderEffect((cleanup) => {
       const map = new HomeMap(this.mapContainer().nativeElement, this.homeMarker().nativeElement, (point) => void this.save(point));
       this.map = map;
-      map.setDesign({ theme: this.settings.mapTheme(), routeWeight: 4 });
+      map.setDesign({ hillshade: this.settings.hillshade(), theme: this.settings.mapTheme(), routeWeight: 4 });
       map.show(untracked(this.settings.homePoint), true);
       cleanup(() => {
         this.map = undefined;

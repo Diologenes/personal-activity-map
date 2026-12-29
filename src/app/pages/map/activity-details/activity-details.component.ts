@@ -96,7 +96,7 @@ export class ActivityDetailsComponent {
       });
     });
 
-    afterRenderEffect(() => this.#map()?.setDesign({ theme: this.theme(), routeWeight: dialogRouteWeight }));
+    afterRenderEffect(() => this.#map()?.setDesign({ hillshade: this.settings.hillshade(), theme: this.theme(), routeWeight: dialogRouteWeight }));
     afterRenderEffect(() => this.#map()?.setUniqueSections(this.sections.hasValue() ? this.sections.value().geometry : null));
     afterRenderEffect(() => {
       const point = this.hoveredPoint();

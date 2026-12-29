@@ -199,7 +199,7 @@ export class PlanComponent {
     afterRenderEffect(() => this.#map()?.setActivitiesVisible(this.settings.showPlanActivities()));
     afterRenderEffect(() => this.#map()?.setLocked(this.busy()));
     afterRenderEffect(() => this.#map()?.setRouteHidden(this.routeHidden()));
-    afterRenderEffect(() => this.#map()?.setDesign({ theme: this.settings.mapTheme(), routeWeight: 5 }));
+    afterRenderEffect(() => this.#map()?.setDesign({ hillshade: this.settings.hillshade(), theme: this.settings.mapTheme(), routeWeight: 5 }));
     afterRenderEffect(() =>
       this.#map()?.draw(
         this.points(),

@@ -1,4 +1,4 @@
-import type { MapTheme } from '../../../../shared/schemas/app-settings.schema';
+import { HillshadeSchema, type Hillshade, type MapTheme } from '../../../../shared/schemas/app-settings.schema';
 import type { StyleSpecification } from 'maplibre-gl';
 import defaultStyleJson from './map-style-default.json';
 import darkStyleJson from './map-style-dark.json';
@@ -12,6 +12,9 @@ export const baseMapStyle: StyleSpecification = { ...defaultStyle, layers: [] };
 function mapTheme(theme: MapTheme, style: StyleSpecification) {
   return {
     layers: style.layers,
+    hillshadeShadowColorVariable: `--map-hillshade-shadow-${theme}`,
+    hillshadeHighlightColorVariable: `--map-hillshade-highlight-${theme}`,
+    hillshadeAccentColorVariable: `--map-hillshade-accent-${theme}`,
     routeColorVariable: `--map-route-${theme}`,
     plannedRouteColorVariable: `--map-planned-route-${theme}`,
     plannedRouteHoverColorVariable: `--map-planned-route-hover-${theme}`,
@@ -36,8 +39,8 @@ export const mapThemes = {
 export type { MapTheme };
 export type MapThemeConfig = (typeof mapThemes)[MapTheme];
 
-export type MapDesign = { theme: MapTheme; routeWeight: number };
+export type MapDesign = { theme: MapTheme; hillshade: Hillshade; routeWeight: number };
 
-export const defaultMapDesign: MapDesign = { theme: 'default', routeWeight: 2 };
+export const defaultMapDesign: MapDesign = { theme: 'default', hillshade: HillshadeSchema.parse({}), routeWeight: 2 };
 export const dialogRouteWeight = 3;
 export const dialogUniqueRouteWeight = 3;
