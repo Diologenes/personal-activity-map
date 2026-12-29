@@ -51,3 +51,29 @@ test('hillshade preferences persist independently of 3D', async ({ page, open })
   await page.locator('label[for="hillshade"]').click();
   await expect(strength).toHaveAttribute('aria-valuenow', '75');
 });
+
+test('contours work without hillshade or 3D', async ({ page, open }) => {
+  const previous = await page.evaluate(() => window.desktopApi.settings.list());
+  try {
+    await page.evaluate(() => window.desktopApi.settings.saveHillshade({ enabled: false, strength: 30 }));
+    await open('settings/appearance');
+    const toggle = page.locator('label[for="contours"]');
+    await toggle.click();
+    await expect.poll(() => page.evaluate(async () => (await window.desktopApi.settings.list()).contours)).toBe(true);
+    await open('');
+    const attribution = page.locator('a[href="https://mapterhorn.com/attribution/"]');
+    await expect(attribution).toHaveCount(1);
+    await expect(page.getByRole('button', { name: '3D', exact: true })).toBeVisible();
+    await open('settings/appearance');
+    await toggle.click();
+    await expect.poll(() => page.evaluate(async () => (await window.desktopApi.settings.list()).contours)).toBe(false);
+    await open('');
+    await expect(page.getByRole('button', { name: '3D', exact: true })).toBeVisible();
+    await expect(attribution).toHaveCount(0);
+  } finally {
+    await page.evaluate(async ({ contours, hillshade }) => {
+      await window.desktopApi.settings.saveContours(contours);
+      await window.desktopApi.settings.saveHillshade(hillshade);
+    }, previous);
+  }
+});

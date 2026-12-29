@@ -8,12 +8,13 @@ import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
   ipcMain.handle('settings:list', async () => {
-    const { appTheme, drivePreferences, garminApiKey, homePoint, hillshade, language, mapTheme, showPlanActivities, showUniqueSections } = await getSettings();
+    const { appTheme, drivePreferences, garminApiKey, homePoint, contours, hillshade, language, mapTheme, showPlanActivities, showUniqueSections } = await getSettings();
     return {
       appTheme,
       drivePreferences,
       hasGarminApiKey: Boolean(garminApiKey.trim()),
       homePoint,
+      contours,
       hillshade,
       language,
       mapTheme,
@@ -32,6 +33,7 @@ export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
 
   ipcMain.handle('settings:save-app-theme', (_event, theme: unknown) => updateSettings({ appTheme: AppThemeSchema.parse(theme) }));
 
+  ipcMain.handle('settings:save-contours', (_event, enabled: unknown) => updateSettings({ contours: z.boolean().parse(enabled) }));
   ipcMain.handle('settings:save-hillshade', (_event, value: unknown) => updateSettings({ hillshade: HillshadeSchema.parse(value) }));
   ipcMain.handle('settings:save-map-theme', (_event, theme: unknown) => updateSettings({ mapTheme: MapThemeSchema.parse(theme) }));
 

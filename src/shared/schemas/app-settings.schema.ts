@@ -37,6 +37,7 @@ export const AppSettingsSchema = z.looseObject({
   showPlanActivities: z.boolean().default(true),
   showUniqueSections: z.boolean().default(false),
   appTheme: AppThemeSchema.default('dark'),
+  contours: z.boolean().default(false),
   hillshade: HillshadeSchema.prefault({}),
   mapTheme: MapThemeSchema.default('default'),
   garminApiKey: z.string().default(''),

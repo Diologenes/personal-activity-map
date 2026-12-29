@@ -51,6 +51,7 @@
     "electron-squirrel-startup": "^1.0.1",
     "embla-carousel": "^8.6.0",
     "embla-carousel-angular": "^22.0.0",
+    "maplibre-contour": "^0.2.0",
     "maplibre-gl": "^6.23.0",
     "rxjs": "^7.8.2",
     "tw-animate-css": "^1.5.0",

@@ -125,6 +125,13 @@ export class MapComponent {
       this.#activityMap()?.setPlannedRoutes(this.#plannedRoutes.value() ?? []);
     });
     afterRenderEffect(() => this.#activityMap()?.setTiles(this.tiles()));
-    afterRenderEffect(() => this.#activityMap()?.setDesign({ hillshade: this.#settings.hillshade(), theme: this.mapTheme(), routeWeight: this.filter().routeWeight() }));
+    afterRenderEffect(() =>
+      this.#activityMap()?.setDesign({
+        contours: this.#settings.contours(),
+        hillshade: this.#settings.hillshade(),
+        theme: this.mapTheme(),
+        routeWeight: this.filter().routeWeight(),
+      }),
+    );
   }
 }

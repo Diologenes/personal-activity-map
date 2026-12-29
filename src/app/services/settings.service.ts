@@ -36,6 +36,10 @@ export class SettingsService {
   readonly #appTheme = signal<AppTheme>('dark');
   readonly appTheme = this.#appTheme.asReadonly();
 
+  readonly #contours = signal(false);
+  readonly contours = this.#contours.asReadonly();
+  readonly savingContours = signal(false);
+
   readonly #hillshade = signal(HillshadeSchema.parse({}));
   readonly hillshade = this.#hillshade.asReadonly();
   readonly savingHillshade = signal(false);
@@ -52,7 +56,7 @@ export class SettingsService {
 
   async loadSettings() {
     try {
-      const { appTheme, drivePreferences, hasGarminApiKey, homePoint, hillshade, language, mapTheme, showPlanActivities, showUniqueSections, remoteConfig } =
+      const { appTheme, drivePreferences, hasGarminApiKey, homePoint, contours, hillshade, language, mapTheme, showPlanActivities, showUniqueSections, remoteConfig } =
         await window.desktopApi.settings.list();
       this.#homePoint.set(homePoint);
       this.#drivePreferences.set(drivePreferences);
@@ -60,6 +64,7 @@ export class SettingsService {
       this.#appTheme.set(appTheme);
       this.#applyTheme(appTheme);
       this.#theme.set(mapTheme);
+      this.#contours.set(contours);
       this.#hillshade.set(hillshade);
       this.#showPlanActivities.set(showPlanActivities);
       this.#showUniqueSections.set(showUniqueSections);
@@ -84,6 +89,19 @@ export class SettingsService {
       toast.error(translate('settings.driveSaveFailed'));
     } finally {
       this.savingDrivePreferences.set(false);
+    }
+  }
+
+  async saveContours(enabled: boolean) {
+    this.savingContours.set(true);
+    try {
+      await window.desktopApi.settings.saveContours(enabled);
+      this.#contours.set(enabled);
+    } catch (error) {
+      toast.error(translate('settings.themeSaveFailed'));
+      console.error(error);
+    } finally {
+      this.savingContours.set(false);
     }
   }
 

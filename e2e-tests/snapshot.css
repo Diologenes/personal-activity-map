@@ -4,3 +4,9 @@
 app-planned-activity-card time {
   visibility: hidden !important;
 }
+
+/* Keep the location in place when the hidden timestamp changes width. */
+app-planned-activity-card time {
+  width: 97.25px;
+  white-space: nowrap;
+}

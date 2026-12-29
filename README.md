@@ -69,7 +69,7 @@ Each GPX file becomes one activity. It needs a track segment with at least two p
 
 The app keeps imported activities, GPS tracks, and Garmin downloads on this device. An internet connection is needed to import from Garmin Connect and load the OpenStreetMap basemap from OpenFreeMap.
 
-Hillshade and 3D terrain load elevation tiles from [Mapterhorn](https://mapterhorn.com/attribution/). Requests reveal your IP address and the map area in view (see the [privacy policy](https://mapterhorn.com/privacy-policy/)). To avoid these requests, turn off hillshade under Settings → Appearance and leave the map in 2D.
+Hillshade, contour lines and 3D terrain load elevation tiles from [Mapterhorn](https://mapterhorn.com/attribution/). Requests reveal your IP address and the map area in view (see the [privacy policy](https://mapterhorn.com/privacy-policy/)). To avoid these requests, turn off hillshade and contour lines under Settings → Appearance and leave the map in 2D.
 
 To open the folder from the app, go to **Settings → Local data → Open data folder**. You can also find `PersonalActivityMap/LocalAppData` inside the application data folder for your system.
 

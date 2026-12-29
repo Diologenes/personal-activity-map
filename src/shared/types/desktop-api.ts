@@ -24,6 +24,7 @@ export type DesktopApi = {
       appTheme: AppTheme;
       hasGarminApiKey: boolean;
       language: Language;
+      contours: boolean;
       hillshade: Hillshade;
       mapTheme: MapTheme;
       showPlanActivities: boolean;
@@ -36,6 +37,7 @@ export type DesktopApi = {
     saveUniqueSections: (enabled: boolean) => Promise<void>;
     saveLanguage: (language: Language) => Promise<void>;
     saveAppTheme: (theme: AppTheme) => Promise<void>;
+    saveContours: (enabled: boolean) => Promise<void>;
     saveHillshade: (value: Hillshade) => Promise<void>;
     saveMapTheme: (theme: MapTheme) => Promise<void>;
     saveGarminApiKey: (apiKey: string) => Promise<{ ok: true } | { ok: false; message: string }>;
