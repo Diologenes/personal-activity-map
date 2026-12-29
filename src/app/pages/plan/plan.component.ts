@@ -43,7 +43,7 @@ import { ActivityDurationPipe } from '../../pipes/activity-duration.pipe';
 import { PlanDurationPipe } from '../../pipes/plan-duration.pipe';
 import { SettingsService } from '../../services/settings.service';
 import { ElevationProfileComponent } from '../map/elevation-profile/elevation-profile.component';
-import { HomePointMarkerComponent } from '../map/home-point-marker.component';
+import { HomePointMarkerComponent } from '../map/home-point-marker/home-point-marker.component';
 import { ProfileTooltipComponent } from '../map/profile-tooltip/profile-tooltip.component';
 import { driveToStart } from './drive-to-start';
 import { planElevation, type PlanElevationPoint } from './map/plan-elevation';
