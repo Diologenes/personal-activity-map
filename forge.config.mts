@@ -26,6 +26,7 @@ const fusesPlugin = new FusesPlugin({
 
 const config: ForgeConfig = {
   packagerConfig: {
+    appBundleId: 'io.github.cappuccino-ape.waypoints',
     asar: true,
     icon: appIcon,
     extraResource: ['./drizzle', `${appIcon}.png`, './assets/THIRD-PARTY-LICENSES.txt'],
@@ -64,7 +65,7 @@ const config: ForgeConfig = {
   },
   makers: [
     new MakerSquirrel({
-      name: 'personal_activity_map',
+      name: 'cappuccino_ape_waypoints',
       setupIcon: `${appIcon}.ico`,
       loadingGif: './assets/windows-install-splash.gif',
     }),

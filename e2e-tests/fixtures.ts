@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { _electron as electron } from 'playwright';
 import { build, normalizePath, type Plugin } from 'vite';
+import { dataDirectories } from '../src/main/utils/data-directories.mts';
 import { openDatabase } from '../src/main/db/open-database.mts';
 import { insertNewActivities } from '../src/main/activities/activities.repository.mts';
 
@@ -54,7 +55,7 @@ async function buildApp(directory: string) {
 }
 
 async function launch(directory: string, use: (page: Page) => Promise<void>) {
-  const db = await openDatabase(join(directory, 'PersonalActivityMap/LocalAppData/pglite'), resolve('drizzle'));
+  const db = await openDatabase(join(dataDirectories(directory).localData, 'pglite'), resolve('drizzle'));
   try {
     await insertNewActivities(db, activities);
   } finally {

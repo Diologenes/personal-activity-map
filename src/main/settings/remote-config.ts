@@ -2,7 +2,7 @@ import { defaultRemoteConfig, RemoteConfigSchema, type RemoteConfig } from '../.
 import { fetchRequest } from '../utils/fetch-request';
 import { logger } from '../utils/logger';
 
-const configUrl = 'https://diologenes.github.io/personal-activity-map/app-remote-config/config.json';
+const configUrl = 'https://cappuccino-ape.github.io/waypoints/app-remote-config/config.json';
 
 export async function loadRemoteConfig(): Promise<RemoteConfig> {
   try {

@@ -1,11 +1,12 @@
 import { app } from 'electron';
 import path from 'node:path';
+import { dataDirectories } from './data-directories.mts';
 
 const getResourcePath = (name: string, developmentDirectory = '') =>
   app.isPackaged ? path.join(process.resourcesPath, name) : path.join(app.getAppPath(), developmentDirectory, name);
 
-// Keep existing activity data and settings independent of the display name.
-export const getLocalDataDirectory = () => path.join(app.getPath('appData'), 'PersonalActivityMap', 'LocalAppData');
+export const { userData, localData } = dataDirectories(app.getPath('appData'));
+export const getLocalDataDirectory = () => localData;
 export const getMigrationsDirectory = () => getResourcePath('drizzle');
 export const getAppIconPath = () => getResourcePath('app-icon.png', 'assets');
 export const getLicensesPath = () => getResourcePath('THIRD-PARTY-LICENSES.txt', 'assets');

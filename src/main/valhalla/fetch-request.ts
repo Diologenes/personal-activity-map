@@ -31,7 +31,7 @@ async function request<T>(url: string, body: object, parse: (data: unknown) => T
       // Inspect Retry-After even when the error body isn't JSON.
       reject: () => false,
       parseResponse: (response) => response,
-      headers: { 'Content-Type': 'application/json', 'X-Client-Id': 'github.com/Diologenes/personal-activity-map' },
+      headers: { 'Content-Type': 'application/json', 'X-Client-Id': 'github.com/cappuccino-ape/waypoints' },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });

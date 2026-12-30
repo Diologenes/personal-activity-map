@@ -20,7 +20,7 @@ import { SettingsService } from './services/settings.service';
         <div class="flex flex-wrap justify-between gap-x-6 px-4 md:px-8" [class.mac-toolbar]="isMac">
           <a routerLink="/" class="flex min-h-[68px] shrink-0 items-center py-4 whitespace-nowrap no-underline">
             <div class="leading-tight">
-              <div class="block text-[13px] font-semibold tracking-[.01em] text-foreground uppercase">{{ 'common.personalActivityMap' | transloco }}</div>
+              <div class="block text-[13px] font-semibold tracking-[.01em] text-foreground uppercase">{{ 'common.waypoints' | transloco }}</div>
               <div class="mt-1 block text-[10px] font-medium tracking-[40%] text-muted-foreground uppercase">{{ 'common.forGarminConnect' | transloco }}</div>
             </div>
           </a>

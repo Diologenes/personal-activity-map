@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "personal-activity-map": {
+    "waypoints": {
       "projectType": "application",
       "root": "",
       "sourceRoot": "src",

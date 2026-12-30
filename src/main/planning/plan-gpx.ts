@@ -32,7 +32,7 @@ export function planGpx({ name, plan }: SavedAdventure) {
     .replaceAll('>', '&gt;');
   const lines = [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<gpx version="1.1" creator="Personal Activity Map" xmlns="http://www.topografix.com/GPX/1/1">',
+    '<gpx version="1.1" creator="Waypoints" xmlns="http://www.topografix.com/GPX/1/1">',
     `  <metadata><name>${title}</name></metadata>`,
     `  <trk><name>${title}</name><trkseg>`,
   ];

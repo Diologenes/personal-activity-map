@@ -67,7 +67,7 @@ The [Playwright configuration](../playwright.config.ts) looks for tests in `e2e-
 
 1. **Build** – The `desktop` worker fixture creates a temporary directory under `out/screenshots/run-…`. Vite builds the renderer, main process and preload script there.
 2. **Database setup** – The fixture opens a new PGlite database, applies the project migrations, inserts 171 activities through `insertNewActivities` and closes the connection before launching Electron. This skips file parsing and Garmin authentication.
-3. **Electron startup** – Playwright passes the temporary path to [app.cjs](app.cjs) through `E2E_DIRECTORY`. This CommonJS entry point sets `appData`, `userData` and `sessionData` before loading the built main process. Modules that resolve paths at import time therefore use the test profile too.
+3. **Electron startup** – Playwright passes the temporary path to [app.cjs](app.cjs) through `E2E_DIRECTORY`. This CommonJS entry point sets `appData` before loading the built main process, which derives `userData` and `sessionData` from it. Modules that resolve paths at import time therefore use the test profile too.
 4. **Route planning** – In the first window, the fixture enables planning through `window.desktopApi.settings` and saves nine tours through `window.desktopApi.planning.save`.
 5. **Individual tests** – Each test calls `open` to reload the renderer on the requested route. For example, `open('activities/planned')` sets the URL hash to `#/activities/planned` before reloading. The test then uses `expect` to wait for the expected content.
 6. **Screenshots** – If the page contains a MapLibre canvas, `capture` waits for network activity to settle. It then waits for fonts to load and captures the visible 1440 × 900 viewport with animations disabled.

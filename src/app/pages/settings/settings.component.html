@@ -34,8 +34,16 @@
   </div>
 
   <footer class="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground">
-    <span>{{ 'common.personalActivityMap' | transloco }} v{{ version }}</span>
-    <button type="button" class="cursor-pointer underline-offset-4 hover:text-foreground hover:underline" (click)="openLicenses()">
+    <span>
+      {{ 'settings.footerAppName' | transloco }} v{{ version }} (<a
+        href="https://github.com/cappuccino-ape/waypoints"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="underline-offset-4 hover:underline"
+        >{{ 'settings.githubRepo' | transloco }}</a
+      >)
+    </span>
+    <button type="button" class="text-primary underline underline-offset-4" (click)="openLicenses()">
       {{ 'settings.openSourceLicenses' | transloco }}
     </button>
   </footer>

@@ -1,7 +1,7 @@
-# Personal Activity Map
+# Waypoints
 
-[![Latest release](https://img.shields.io/github/v/release/Diologenes/personal-activity-map?style=flat)](https://github.com/Diologenes/personal-activity-map/releases/latest)
-[![Total downloads](https://img.shields.io/github/downloads/Diologenes/personal-activity-map/total?style=flat)](https://github.com/Diologenes/personal-activity-map/releases)
+[![Latest release](https://img.shields.io/github/v/release/cappuccino-ape/waypoints?style=flat)](https://github.com/cappuccino-ape/waypoints/releases/latest)
+[![Total downloads](https://img.shields.io/github/downloads/cappuccino-ape/waypoints/total?style=flat)](https://github.com/cappuccino-ape/waypoints/releases)
 
 [![Angular](https://img.shields.io/badge/Angular-DD0031?style=flat&logo=angular&logoColor=white)](https://angular.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -11,9 +11,9 @@
 [![MapLibre](https://img.shields.io/badge/MapLibre-396CB2?style=flat&logo=maplibre&logoColor=white)](https://maplibre.org/)
 [![OpenStreetMap](https://img.shields.io/badge/OpenStreetMap-7EBC6F?style=flat&logo=openstreetmap&logoColor=white)](https://www.openstreetmap.org/)
 
-Personal Activity Map brings your Garmin Connect activities and local FIT and GPX files together in one desktop app. See where you've been on a map of your GPS tracks and compare your distance and activity time across years.
+Waypoints brings your Garmin Connect activities and local FIT and GPX files together in one desktop app. See where you've been on a map of your GPS tracks and compare your distance and activity time across years.
 
-[Downloads and installation instructions for macOS (Apple Silicon) and Windows (x64)](https://github.com/Diologenes/personal-activity-map/releases)
+[Downloads and installation instructions for macOS (Apple Silicon) and Windows (x64)](https://github.com/cappuccino-ape/waypoints/releases)
 
 ## Explore your activities
 
@@ -71,7 +71,7 @@ The app keeps imported activities, GPS tracks, and Garmin downloads on this devi
 
 The Satellite map theme loads imagery from [Mapterhorn](https://mapterhorn.com/attribution/). Hillshade and contour lines use elevation tiles from the same provider. Requests reveal your IP address and the map area in view (see the [privacy policy](https://mapterhorn.com/privacy-policy/)). To avoid these requests, open **Map theme** in the bottom right of the map, choose **Light** or **Dark** and turn off **Hillshade** and **Contour lines**.
 
-To open the folder from the app, go to **Settings → Local data → Open data folder**. You can also find `PersonalActivityMap/LocalAppData` inside the application data folder for your system.
+To open the folder from the app, go to **Settings → Local data → Open data folder**. You can also find `CappuccinoApe/Waypoints/LocalAppData` inside the application data folder for your system.
 
 | Platform | Application data folder                  |
 | -------- | ---------------------------------------- |

@@ -107,7 +107,7 @@ jobs:
 
           ### macOS (Apple Silicon)
 
-          Download the ZIP with `darwin-arm64` in its name, extract it, and move `PersonalActivityMap.app` to **Applications**.
+          Download the ZIP with `darwin-arm64` in its name, extract it, and move `Waypoints.app` to **Applications**.
 
           This build is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch because it cannot verify the developer. If you trust the download and choose to proceed, follow [Apple’s instructions for opening an app that hasn’t been notarized](https://support.apple.com/en-us/102445).
 

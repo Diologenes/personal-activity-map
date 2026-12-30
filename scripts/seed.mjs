@@ -1,6 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { dataDirectories } from '../src/main/utils/data-directories.mts';
 import { openDatabase } from '../src/main/db/open-database.mts';
 import { insertNewActivities } from '../src/main/activities/activities.repository.mts';
 
@@ -51,7 +52,7 @@ function* randomRuns() {
   for (let i = 0; i < count; i++) yield randomRun();
 }
 
-const directory = process.env.SEED_DB || join(appDataDirectory(), 'PersonalActivityMap', 'LocalAppData', 'pglite');
+const directory = process.env.SEED_DB || join(dataDirectories(appDataDirectory()).localData, 'pglite');
 const db = await openDatabase(directory, fileURLToPath(new URL('../drizzle', import.meta.url)));
 try {
   const added = await insertNewActivities(db, randomRuns());

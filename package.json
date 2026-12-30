@@ -1,8 +1,8 @@
 {
-  "name": "personal-activity-map",
+  "name": "waypoints",
   "version": "1.1.1",
   "private": true,
-  "description": "Personal Activity Map for Garmin Connect, FIT and GPX files",
+  "description": "Waypoints for Garmin Connect, FIT and GPX files",
   "keywords": [],
   "license": "MIT",
   "author": {
@@ -94,5 +94,5 @@
     "lefthook@2.3.3": true,
     "electron-winstaller@5.4.4": true
   },
-  "productName": "Personal Activity Map"
+  "productName": "Waypoints"
 }

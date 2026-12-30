@@ -1,14 +1,16 @@
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import squirrelStartup from 'electron-squirrel-startup';
+import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { registerActivitiesIpc } from './main/ipc/activities';
 import { registerPlanningIpc } from './main/ipc/planning';
 import { registerSettingsIpc } from './main/ipc/settings';
 import { loadRemoteConfig } from './main/settings/remote-config';
 import { logger } from './main/utils/logger';
-import { getAppIconPath } from './main/utils/paths';
+import { getAppIconPath, userData } from './main/utils/paths';
 
 const EXTERNAL_URLS = new Set([
+  'https://github.com/cappuccino-ape/waypoints',
   'https://connect.garmin.com/app/settings/personalApiToken',
   'https://www.openstreetmap.org/copyright',
   'https://openfreemap.org/',
@@ -22,8 +24,8 @@ const appIconPath = getAppIconPath();
 const showUpdateNotice = async (updateUrl?: string) => {
   const { response } = await dialog.showMessageBox({
     type: 'warning',
-    title: 'Personal Activity Map',
-    message: 'This version of Personal Activity Map is no longer supported.',
+    title: 'Waypoints',
+    message: 'This version of Waypoints is no longer supported.',
     detail: updateUrl ? `Install the latest version to continue.\n\n${updateUrl}` : 'Install the latest version to continue.',
     buttons: updateUrl ? ['Open update page', 'Quit'] : ['Quit'],
     cancelId: updateUrl ? 1 : 0,
@@ -86,6 +88,13 @@ const createWindow = () => {
   //mainWindow.webContents.openDevTools();
 };
 
+// Electron uses the profile directory for the single-instance lock.
+if (!squirrelStartup) {
+  mkdirSync(userData, { recursive: true });
+  app.setPath('userData', userData);
+  app.setPath('sessionData', userData);
+}
+
 if (!squirrelStartup && !app.requestSingleInstanceLock()) {
   app.quit();
 } else if (!squirrelStartup) {
@@ -97,7 +106,7 @@ if (!squirrelStartup && !app.requestSingleInstanceLock()) {
 
   if (process.platform === 'win32' && app.isPackaged) {
     // Match the ID Squirrel assigns to the app's shortcuts.
-    app.setAppUserModelId(`com.squirrel.personal_activity_map.${path.basename(process.execPath, '.exe')}`);
+    app.setAppUserModelId(`com.squirrel.cappuccino_ape_waypoints.${path.basename(process.execPath, '.exe')}`);
   }
 
   app.whenReady().then(async () => {
