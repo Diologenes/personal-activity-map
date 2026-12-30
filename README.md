@@ -13,7 +13,7 @@
 
 Waypoints brings your Garmin Connect activities and local FIT and GPX files together in one desktop app. See where you've been on a map of your GPS tracks and compare your distance and activity time across years.
 
-[Downloads and installation instructions for macOS (Apple Silicon) and Windows (x64)](https://github.com/cappuccino-ape/waypoints/releases)
+[Waypoints website](https://cappuccino-ape.github.io/waypoints/) · [Downloads and installation instructions for macOS (Apple Silicon) and Windows (x64)](https://github.com/cappuccino-ape/waypoints/releases)
 
 ## Explore your activities
 
@@ -21,11 +21,11 @@ Waypoints brings your Garmin Connect activities and local FIT and GPX files toge
 
 Explore all your GPS tracks on one map or filter by year and activity.
 
-[![Default map showing routes around Hanover and the Deister hills](docs/images/map-1-monitor.png)](docs/images/map-1.png)
+[![Default map showing routes around Hanover and the Deister hills](docs/images/map-1.webp)](docs/images/map-1.webp)
 
 Zoom in to see how your routes connect. Use **Line width** to distinguish overlapping tracks. Open **Map theme** in the bottom right of the map to switch between **Light**, **Dark** and **Satellite**. The map and route planner share this choice, along with your hillshade and contour settings.
 
-[![Dark map with yellow routes around Lake Maschsee and southern Hanover](docs/images/map-2-monitor.png)](docs/images/map-2.png)
+[![Dark map with yellow routes around Lake Maschsee and southern Hanover](docs/images/map-2.webp)](docs/images/map-2.webp)
 
 ### Activity details and elevation profile
 
@@ -33,11 +33,11 @@ Click a route on the map or an activity name in the list to open the original GP
 
 Hover over the elevation profile to follow your position on the map. The tooltip shows elapsed time, distance, elevation, speed, and heart rate at that point. A dash indicates a missing measurement.
 
-[![Elevation profile for a ride near Bodenwerder with a map tooltip showing speed and heart rate at the selected point](docs/images/map-3-monitor.png)](docs/images/map-3.png)
+[![Elevation profile for a ride near Bodenwerder with a map tooltip showing speed and heart rate at the selected point](docs/images/map-3.webp)](docs/images/map-3.webp)
 
 Turn on **Unique sections** to see which stretches you covered only on this activity. The app highlights them in pink and shows their share of the route. The app divides the route into pieces of up to 10 meters. A piece counts as shared if any other track, including a hidden one, passes within 25 meters of its midpoint. This includes crossings and travel in either direction. The map omits unique stretches shorter than 30 meters unless the entire recording leg is unique.
 
-[![Dark detail map with 55% of the route highlighted in pink as unique sections](docs/images/map-4-monitor.png)](docs/images/map-4.png)
+[![Dark detail map with unique sections highlighted in pink near Gronau](docs/images/map-4.webp)](docs/images/map-4.webp)
 
 ### Activities and yearly statistics
 
@@ -45,9 +45,17 @@ Use the arrows beside the year to compare yearly totals, averages, and your long
 
 Each activity card shows distance, duration, average speed, elevation gain, average and maximum heart rate, and calories when available. The footer identifies the recording device and import source. Activities without GPS tracks still appear in the list.
 
-[![Yearly statistics and monthly distance chart above three activity cards showing distance, speed, elevation gain, and heart rate](docs/images/stats-1-monitor.png)](docs/images/stats-1.png)
+[![Yearly statistics and monthly distance chart above three activity cards showing distance, speed, elevation gain, and heart rate](docs/images/stats-1.webp)](docs/images/stats-1.webp)
 
 Select **Hide** to exclude an activity from the map and statistics while keeping it in the list. You can show it again later or delete its local copy.
+
+## Route planner
+
+Open **Activities → Planned activities** and select **New adventure**. Choose cycling or walking, then add waypoints on the map. Turn on **Past activities** to see where you’ve already been. Select **Round trip** to route back to your starting point.
+
+[![Route planner showing a yellow cycling loop around Lake Maschsee over grey tracks from past activities](docs/images/plan.webp)](docs/images/plan.webp)
+
+Check the distance, elevation gain, and elevation profile. Adjust **Avg. speed** to see how long the route will take. Select **Save** and give your route a name. You can reopen it under **Planned activities** to edit it or export it as a GPX file.
 
 ## Run the app
 
