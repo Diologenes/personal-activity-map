@@ -1,9 +1,8 @@
 import { access, mkdir } from 'node:fs/promises';
 import writeFileAtomic from 'write-file-atomic';
 import type { GarminImportResult } from '../../shared/types/activity-import';
-import { decryptGarminApiKey } from '../settings/garmin-api-key';
+import { decryptApiKey } from '../settings/api-key';
 import { getSettings } from '../settings/settings.repository';
-import { logger } from '../utils/logger';
 import { withDatabase } from '../db/database';
 import { getExistingGarminActivityIds, insertNewActivities } from './activities.repository.mts';
 import { readGarminArchives } from './garmin/garmin-archives';
@@ -12,7 +11,7 @@ import { garminDownloadDirectory, getGarminArchivePath } from '../utils/paths';
 import { downloadActivityArchive, fetchAllActivities, getAccessToken } from './garmin/garmin-client';
 
 const saveActivityArchives = async (accessToken: string, activities: readonly GarminActivity[], reportStatus: (status: string) => void): Promise<void> => {
-  logger.info('Downloading activity archives...');
+  console.info('Downloading activity archives...');
   await mkdir(garminDownloadDirectory, { recursive: true });
 
   for (const { activityId } of activities) {
@@ -23,7 +22,7 @@ const saveActivityArchives = async (accessToken: string, activities: readonly Ga
     } catch (error) {
       // If file is missing (ENOENT) go on. Otherwise, propagate all other access errors.
       if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) {
-        logger.error('Error when accessing activity archive for "%s" %O', archivePath, error);
+        console.error('Error when accessing activity archive for "%s" %O', archivePath, error);
         throw error;
       }
     }
@@ -35,19 +34,19 @@ const saveActivityArchives = async (accessToken: string, activities: readonly Ga
 };
 
 export const importGarminActivities = async (reportStatus: (status: string) => void): Promise<GarminImportResult> => {
-  logger.info('Importing garmin activities...');
+  console.info('Importing garmin activities...');
   reportStatus(`Preparing the import ...`);
   try {
     const { garminApiKeyEncrypted } = await getSettings();
-    const apiKey = await decryptGarminApiKey(garminApiKeyEncrypted);
+    const apiKey = await decryptApiKey(garminApiKeyEncrypted);
     if (!apiKey) {
-      logger.info('Missing garmin api key');
+      console.info('Missing garmin api key');
       return { ok: false, code: 'missing-api-key' };
     }
 
     const accessToken = await getAccessToken(apiKey);
     if (accessToken === null) {
-      logger.info('Invalid garmin api key');
+      console.info('Invalid garmin api key');
       return { ok: false, code: 'invalid-api-key' };
     }
 
@@ -62,7 +61,7 @@ export const importGarminActivities = async (reportStatus: (status: string) => v
     const archives = readGarminArchives(activities, reportStatus);
     return { ok: true, importedCount: await withDatabase((db) => insertNewActivities(db, archives)) };
   } catch (error) {
-    logger.error('Activity import failed. %O', error);
+    console.error('Activity import failed. %O', error);
     return { ok: false, code: 'import-failed' };
   }
 };

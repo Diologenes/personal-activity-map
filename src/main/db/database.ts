@@ -1,7 +1,6 @@
 import { app } from 'electron';
 import { join } from 'node:path';
 import type { PgliteDatabase } from 'drizzle-orm/pglite';
-import { logger } from '../utils/logger';
 import { getLocalDataDirectory, getMigrationsDirectory } from '../utils/paths';
 import { openDatabase } from './open-database.mts';
 
@@ -32,7 +31,7 @@ app.on('before-quit', async function closeDatabase(event) {
     await pending;
     await database?.$client.close();
   } catch (error) {
-    logger.error('Could not close the activity database. %O', error);
+    console.error('Could not close the activity database. %O', error);
   } finally {
     app.off('before-quit', closeDatabase);
     app.quit();

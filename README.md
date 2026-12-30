@@ -99,9 +99,11 @@ Copy `.env.example` to `.env` in the project root and uncomment the settings you
 
 - `APP_ENABLED=false` shows the update notice and quits the app.
 - `UPDATE_URL` sets the HTTPS link in that notice. Leave it empty to hide the link.
-- `VALHALLA_ENABLED=true` enables real routing requests and ignores the remote expiry. Use `false` to disable routing.
-- `VALHALLA_URL` overrides the remote `valhallaUrl` for both routing endpoints. Use an HTTPS base URL without a query or fragment. Routing requires a valid URL in either the local or remote configuration.
-- `VALHALLA_VALID_UNTIL` sets the last valid UTC day (`YYYY-MM-DD`). It also applies when routing is enabled locally. An empty value removes the expiry.
+- `VALHALLA_DEMO_SERVER` overrides `valhallaDemoServer`. Disabling the community server resets a community selection to **No routing**.
+
+Choose a routing provider under **Settings → Route planning**. The default is **No routing**. The Valhalla community server requires no account. [Transitland](https://www.transit.land/documentation) and [overpass.ch](https://overpass.ch/signup) use separate API keys encrypted locally with Electron safeStorage. Switching providers keeps both keys.
+
+For overpass.ch, use an **All APIs** key with routing and elevation access. Each newly routed walking or cycling leg also requests an [elevation profile](https://overpass.ch/docs/elevation) at 30 m intervals. The service may increase the interval for long legs. If elevation is unavailable, the route remains usable without those samples. The console logs request URLs including the overpass.ch key, so remove it before sharing logs.
 
 The Electron main process handles database access, FIT decoding and GPX parsing directly. PostGIS stores each track as a WGS 84 MultiLineString, generates its simplified preview and computes unique sections in the `unique_sections` database function. On import, a trigger groups up to 64 consecutive GPS edges per recording leg into each row of `route_parts`. A GiST index finds nearby parts for each sample without scanning entire routes. Only the resulting geometry and percentage are sent to the renderer for this comparison. Elevation, timestamps, speed and heart rate are stored in JSONB arrays aligned with the points in each recording leg.
 

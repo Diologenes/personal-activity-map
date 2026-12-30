@@ -1,9 +1,11 @@
 import { z } from 'zod';
-import type { DrivePreferences } from '../../shared/schemas/app-settings.schema';
+import type { DrivePreferences, RemoteConfig } from '../../shared/schemas/app-settings.schema';
 import type { DriveResult, Profile, RouteResult, Segment, Waypoint } from '../../shared/types/planning';
 import { decodeShape } from './decode-shape';
 import { driveAccessRequest, trimDrive } from './drive-access';
+import { ELEVATION_INTERVAL_METERS, fetchElevation } from './elevation';
 import { fetchValhalla } from './fetch-request';
+import { getValhallaProvider } from './provider';
 
 const bicycleOptions = {
   bicycle_type: 'mountain',
@@ -12,7 +14,10 @@ const bicycleOptions = {
   use_hills: 0.5,
 };
 
-export function getRoute(costing: Profile, locations: Waypoint[]): Promise<RouteResult> {
+export async function getRoute(config: RemoteConfig, costing: Profile, locations: Waypoint[]): Promise<RouteResult> {
+  const provider = await getValhallaProvider(config);
+  if (!provider) return 'failed';
+  const separateElevation = Boolean(provider.elevationUrl);
   const body = {
     locations,
     costing,
@@ -20,12 +25,20 @@ export function getRoute(costing: Profile, locations: Waypoint[]): Promise<Route
     format: 'json',
     units: 'kilometers',
     shape_format: 'polyline6',
-    elevation_interval: 30,
+    elevation_interval: separateElevation ? undefined : ELEVATION_INTERVAL_METERS,
   };
-  return fetchValhalla('route', body, (data) => parseRoute(data, costing, locations.length - 1));
+  const segments = await fetchValhalla(provider, 'route', body, (data) => parseRoute(data, costing, locations.length - 1));
+  if (!separateElevation || typeof segments === 'string') return segments;
+
+  for (const segment of segments) {
+    segment.samples = await fetchElevation(provider, segment);
+  }
+  return segments;
 }
 
-export async function getDrive(home: Waypoint, start: Waypoint, preferences: DrivePreferences): Promise<DriveResult> {
+export async function getDrive(config: RemoteConfig, home: Waypoint, start: Waypoint, preferences: DrivePreferences): Promise<DriveResult> {
+  const provider = await getValhallaProvider(config);
+  if (!provider) return 'failed';
   const body = {
     locations: [home, start],
     costing: 'auto',
@@ -39,10 +52,10 @@ export async function getDrive(home: Waypoint, start: Waypoint, preferences: Dri
     units: 'kilometers',
     shape_format: 'polyline6',
   };
-  const route = await fetchValhalla('route', body, parseDrive);
+  const route = await fetchValhalla(provider, 'route', body, parseDrive);
   if (typeof route === 'string') return route;
 
-  return fetchValhalla('trace_attributes', driveAccessRequest(route.shape), (data) => trimDrive(route, data));
+  return fetchValhalla(provider, 'trace_attributes', driveAccessRequest(route.shape), (data) => trimDrive(route, data));
 }
 
 const leg = z.object({

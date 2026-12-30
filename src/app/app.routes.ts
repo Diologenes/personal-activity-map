@@ -11,7 +11,7 @@ import { LocalFilesComponent } from './pages/settings/local-files/local-files.co
 import { SettingsComponent } from './pages/settings/settings.component';
 import { SettingsService } from './services/settings.service';
 
-const planningGuard: CanActivateFn = () => inject(SettingsService).remoteConfig().valhallaEnabled || inject(Router).parseUrl('/activities');
+const planningGuard: CanActivateFn = () => inject(SettingsService).planningEnabled() || inject(Router).parseUrl('/activities');
 const leaveGuard: CanDeactivateFn<PlanComponent> = (component) => component.canLeave();
 
 const loadPlanner = () => import('./pages/plan/plan.component').then(({ PlanComponent }) => PlanComponent);
@@ -41,8 +41,11 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full', redirectTo: 'general' },
       { path: 'general', component: GeneralComponent },
       {
+        path: 'routing',
+        loadComponent: () => import('./pages/settings/routing/routing-settings.component').then(({ RoutingSettingsComponent }) => RoutingSettingsComponent),
+      },
+      {
         path: 'home-point',
-        canActivate: [planningGuard],
         loadComponent: () => import('./pages/settings/home-point/home-point.component').then(({ HomePointComponent }) => HomePointComponent),
       },
       { path: 'local-files', component: LocalFilesComponent },

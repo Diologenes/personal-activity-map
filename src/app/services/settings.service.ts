@@ -1,5 +1,5 @@
 import { translate, TranslocoService } from '@jsverse/transloco';
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   defaultRemoteConfig,
   DrivePreferencesSchema,
@@ -8,6 +8,8 @@ import {
   type Hillshade,
   type Language,
   type MapTheme,
+  type RoutingProvider,
+  type RoutingSettings,
 } from '../../shared/schemas/app-settings.schema';
 import { toast } from '@spartan-ng/brain/sonner';
 import type { Waypoint } from '../../shared/types/planning';
@@ -50,6 +52,26 @@ export class SettingsService {
   readonly #remoteConfig = signal(defaultRemoteConfig);
   readonly remoteConfig = this.#remoteConfig.asReadonly();
 
+  readonly #routing = signal<RoutingSettings>({ provider: 'none', hasOverpassKey: false, hasTransitlandKey: false });
+  readonly routing = this.#routing.asReadonly();
+  readonly planningEnabled = computed(() => {
+    const { provider, hasOverpassKey, hasTransitlandKey } = this.routing();
+    switch (provider) {
+      case 'none':
+        return false;
+      case 'demo':
+        return this.remoteConfig().valhallaDemoServer;
+      case 'overpass':
+        return hasOverpassKey;
+      case 'transitland':
+        return hasTransitlandKey;
+    }
+  });
+
+  async saveRouting(provider: RoutingProvider, apiKey?: string) {
+    this.#routing.set(await window.desktopApi.settings.saveRouting(provider, apiKey));
+  }
+
   #applyTheme(theme: AppTheme) {
     document.documentElement.setAttribute('data-theme', theme);
   }
@@ -68,6 +90,7 @@ export class SettingsService {
       this.#showPlanActivities.set(settings.showPlanActivities);
       this.#showUniqueSections.set(settings.showUniqueSections);
       this.#remoteConfig.set(settings.remoteConfig);
+      this.#routing.set(settings.routing);
       this.#appStore.setGarminKeyStatus(settings.hasGarminApiKey ? 'configured' : 'missing');
     } catch (error) {
       this.#appStore.setGarminKeyStatus('error');

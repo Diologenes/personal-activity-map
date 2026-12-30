@@ -1,46 +1,57 @@
-<div class="hidden"><app-home-point-marker /></div>
 <app-component-section-header [title]="'settings.homePoint' | transloco" />
-<section class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
-  <div>
-    <h3 class="font-medium">HomePoint</h3>
-    <p class="mt-1 leading-relaxed text-muted-foreground">{{ 'settings.homeDescription' | transloco }}</p>
-  </div>
-  @if (settings.homePoint()) {
-    <button hlmBtn variant="outline" type="button" [disabled]="saving()" (click)="save(null)">
-      <ng-icon name="lucideTrash" aria-hidden="true" />
-      {{ 'settings.homeClear' | transloco }}
-    </button>
-  }
-</section>
-<div class="relative mt-5 h-72 overflow-hidden rounded-xl border border-border"><div #mapContainer class="activity-map inset-0"></div></div>
-@if (settings.homePoint()) {
-  <hlm-alert variant="success" class="mt-5 border-0">
-    <ng-icon name="lucideCircleCheck" />
-    <h3 hlmAlertTitle>{{ 'settings.homeSaved' | transloco }}</h3>
-    <div hlmAlertDescription>{{ 'settings.homeChange' | transloco }}</div>
+@if (!settings.planningEnabled()) {
+  <hlm-alert variant="destructive">
+    <ng-icon name="lucideCircleAlert" aria-hidden="true" />
+    <h3 hlmAlertTitle>{{ 'settings.routing.hint' | transloco }}</h3>
+    <div hlmAlertDescription>
+      {{ 'settings.routing.homeHint' | transloco }}
+      <a routerLink="/settings/routing" class="text-inherit!">{{ 'settings.routing.title' | transloco }}</a>
+    </div>
   </hlm-alert>
 } @else {
-  <hlm-alert variant="destructive" class="mt-5 border-0">
-    <ng-icon name="lucideCircleAlert" />
-    <h3 hlmAlertTitle>{{ 'settings.homeMissing' | transloco }}</h3>
-    <div hlmAlertDescription>{{ 'settings.homeSet' | transloco }}</div>
-  </hlm-alert>
-}
-
-<section class="mt-8 border-t border-border pt-5" aria-labelledby="drive-options">
-  <h3 id="drive-options" class="font-semibold">{{ 'plan.drive' | transloco }}</h3>
-  <p class="mt-2 leading-relaxed text-muted-foreground">{{ 'settings.driveDescription' | transloco }}</p>
-  <p class="mt-2 text-sm text-muted-foreground">{{ 'settings.drivePrivacy' | transloco }}</p>
-  <div class="mt-5 grid gap-4">
-    @for (option of driveOptions; track option) {
-      <div class="flex items-center gap-3">
-        <hlm-switch
-          [inputId]="option"
-          [checked]="settings.drivePreferences()[option]"
-          [disabled]="settings.savingDrivePreferences()"
-          (checkedChange)="settings.saveDrivePreference(option, $event)" />
-        <label class="font-medium" [for]="option">{{ 'settings.' + option | transloco }}</label>
-      </div>
+  <div class="hidden"><app-home-point-marker /></div>
+  <section class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
+    <div>
+      <h3 class="font-medium">HomePoint</h3>
+      <p class="mt-1 leading-relaxed text-muted-foreground">{{ 'settings.homeDescription' | transloco }}</p>
+    </div>
+    @if (settings.homePoint()) {
+      <button hlmBtn variant="outline" type="button" [disabled]="saving()" (click)="save(null)">
+        <ng-icon name="lucideTrash" aria-hidden="true" />
+        {{ 'settings.homeClear' | transloco }}
+      </button>
     }
-  </div>
-</section>
+  </section>
+  <div class="relative mt-5 h-72 overflow-hidden rounded-xl border border-border"><div #mapContainer class="activity-map inset-0"></div></div>
+  @if (settings.homePoint()) {
+    <hlm-alert variant="success" class="mt-5 border-0">
+      <ng-icon name="lucideCircleCheck" />
+      <h3 hlmAlertTitle>{{ 'settings.homeSaved' | transloco }}</h3>
+      <div hlmAlertDescription>{{ 'settings.homeChange' | transloco }}</div>
+    </hlm-alert>
+  } @else {
+    <hlm-alert variant="destructive" class="mt-5 border-0">
+      <ng-icon name="lucideCircleAlert" />
+      <h3 hlmAlertTitle>{{ 'settings.homeMissing' | transloco }}</h3>
+      <div hlmAlertDescription>{{ 'settings.homeSet' | transloco }}</div>
+    </hlm-alert>
+  }
+
+  <section class="mt-8 border-t border-border pt-5" aria-labelledby="drive-options">
+    <h3 id="drive-options" class="font-semibold">{{ 'plan.drive' | transloco }}</h3>
+    <p class="mt-2 leading-relaxed text-muted-foreground">{{ 'settings.driveDescription' | transloco }}</p>
+    <p class="mt-2 text-sm text-muted-foreground">{{ 'settings.drivePrivacy' | transloco }}</p>
+    <div class="mt-5 grid gap-4">
+      @for (option of driveOptions; track option) {
+        <div class="flex items-center gap-3">
+          <hlm-switch
+            [inputId]="option"
+            [checked]="settings.drivePreferences()[option]"
+            [disabled]="settings.savingDrivePreferences()"
+            (checkedChange)="settings.saveDrivePreference(option, $event)" />
+          <label class="font-medium" [for]="option">{{ 'settings.' + option | transloco }}</label>
+        </div>
+      }
+    </div>
+  </section>
+}

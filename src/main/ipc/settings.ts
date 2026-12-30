@@ -1,15 +1,25 @@
 import { ipcMain, shell } from 'electron';
 import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
-import { AppThemeSchema, DrivePreferencesSchema, HillshadeSchema, LanguageSchema, MapThemeSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
+import {
+  AppThemeSchema,
+  DrivePreferencesSchema,
+  HillshadeSchema,
+  LanguageSchema,
+  MapThemeSchema,
+  RoutingProviderSchema,
+  type RemoteConfig,
+} from '../../shared/schemas/app-settings.schema';
 import { WaypointSchema } from '../../shared/schemas/planning.schema';
-import { encryptGarminApiKey } from '../settings/garmin-api-key';
+import { encryptApiKey } from '../settings/api-key';
+import { resolveRoutingSettings, saveRoutingSettings } from '../settings/routing';
 import { getSettings, updateSettings } from '../settings/settings.repository';
 import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
   ipcMain.handle('settings:list', async () => {
-    const { appTheme, drivePreferences, garminApiKeyEncrypted, homePoint, contours, hillshade, language, mapTheme, showPlanActivities, showUniqueSections } = await getSettings();
+    const settings = await getSettings();
+    const { appTheme, drivePreferences, garminApiKeyEncrypted, homePoint, contours, hillshade, language, mapTheme, showPlanActivities, showUniqueSections } = settings;
     return {
       appTheme,
       drivePreferences,
@@ -22,7 +32,12 @@ export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
       showPlanActivities,
       showUniqueSections,
       remoteConfig,
+      routing: await resolveRoutingSettings(remoteConfig, settings),
     };
+  });
+
+  ipcMain.handle('settings:save-routing', (_, provider: unknown, key: unknown) => {
+    return saveRoutingSettings(remoteConfig, RoutingProviderSchema.parse(provider), key);
   });
 
   ipcMain.handle('settings:save-home-point', (_, point: unknown) => updateSettings({ homePoint: WaypointSchema.nullable().parse(point) }));
@@ -47,7 +62,7 @@ export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
       };
     }
 
-    await updateSettings({ garminApiKeyEncrypted: await encryptGarminApiKey(validation.data.trim()) });
+    await updateSettings({ garminApiKeyEncrypted: await encryptApiKey(validation.data.trim()) });
     return { ok: true };
   });
 

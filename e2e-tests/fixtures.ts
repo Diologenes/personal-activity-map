@@ -19,7 +19,7 @@ const blockValhalla: Plugin = {
   load(id) {
     if (normalizePath(id) === normalizePath(resolve('src/main/settings/remote-config.ts'))) {
       return `
-        export const loadRemoteConfig = () => ({ enabled: true, valhallaEnabled: true });
+        export const loadRemoteConfig = () => ({ enabled: true, valhallaDemoServer: true });
       `;
     }
     if (normalizePath(id) === normalizePath(resolve('src/main/valhalla/valhalla-client.ts'))) {
@@ -73,6 +73,7 @@ async function launch(directory: string, use: (page: Page) => Promise<void>) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.waitForSelector('app-root > *');
     await page.evaluate(async (tours) => {
+      await window.desktopApi.settings.saveRouting('demo');
       await window.desktopApi.settings.savePlanActivities(true);
       for (const { name, plan } of tours) {
         await window.desktopApi.planning.save(name, plan);

@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { BrowserWindow, dialog, ipcMain } from 'electron';
 import { z } from 'zod';
-import { DrivePreferencesSchema } from '../../shared/schemas/app-settings.schema';
+import { DrivePreferencesSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
 import { AdventurePlanSchema, ProfileSchema, WaypointSchema } from '../../shared/schemas/planning.schema';
 import { deleteAdventure, getAdventure, listAdventureRoutes, listAdventures, renameAdventure, saveAdventure } from '../planning/adventures.repository';
 import { gpxFilename, planGpx } from '../planning/plan-gpx';
@@ -12,7 +12,7 @@ const pageNumber = z.number().int().positive();
 const adventureName = z.string().trim().min(1);
 const locationsSchema = z.array(WaypointSchema).min(2).max(3);
 
-export function registerPlanningIpc() {
+export function registerPlanningIpc(remoteConfig: RemoteConfig) {
   ipcMain.handle('plan:routes', () => listAdventureRoutes());
   ipcMain.handle('plan:list', (_, page: unknown) => listAdventures(pageNumber.parse(page)));
   ipcMain.handle('plan:delete', (_, id: unknown) => deleteAdventure(adventureId.parse(id)));
@@ -34,9 +34,9 @@ export function registerPlanningIpc() {
   });
 
   ipcMain.handle('plan:drive', (_, home: unknown, start: unknown, preferences: unknown) => {
-    return getDrive(WaypointSchema.parse(home), WaypointSchema.parse(start), DrivePreferencesSchema.parse(preferences));
+    return getDrive(remoteConfig, WaypointSchema.parse(home), WaypointSchema.parse(start), DrivePreferencesSchema.parse(preferences));
   });
   ipcMain.handle('plan:route', (_, profile: unknown, points: unknown) => {
-    return getRoute(ProfileSchema.parse(profile), locationsSchema.parse(points));
+    return getRoute(remoteConfig, ProfileSchema.parse(profile), locationsSchema.parse(points));
   });
 }

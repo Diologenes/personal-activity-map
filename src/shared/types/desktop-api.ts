@@ -1,7 +1,7 @@
 import type { DriveResult, AdventurePlan, AdventureRoute, AdventureSummary, SavedAdventure, Waypoint, Profile, RouteResult } from './planning';
 import type { GarminImportResult, FileImportResult } from './activity-import';
 import type { ActivityRoute, UniqueSections } from './activity-route';
-import type { AppTheme, DrivePreferences, Hillshade, Language, MapTheme, RemoteConfig } from '../schemas/app-settings.schema';
+import type { AppTheme, DrivePreferences, Hillshade, Language, MapTheme, RemoteConfig, RoutingProvider, RoutingSettings } from '../schemas/app-settings.schema';
 import type { ActivityWithRouteJson } from './activity-list-item';
 
 export type DesktopApi = {
@@ -30,7 +30,9 @@ export type DesktopApi = {
       showPlanActivities: boolean;
       showUniqueSections: boolean;
       remoteConfig: RemoteConfig;
+      routing: RoutingSettings;
     }>;
+    saveRouting: (provider: RoutingProvider, apiKey?: string) => Promise<RoutingSettings>;
     saveHomePoint: (point: Waypoint | null) => Promise<void>;
     saveDrivePreferences: (preferences: DrivePreferences) => Promise<void>;
     savePlanActivities: (enabled: boolean) => Promise<void>;

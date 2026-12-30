@@ -35,6 +35,10 @@ export const HillshadeSchema = z.object({
 });
 export type Hillshade = z.infer<typeof HillshadeSchema>;
 
+export const RoutingProviderSchema = z.enum(['none', 'demo', 'overpass', 'transitland']);
+export type RoutingProvider = z.infer<typeof RoutingProviderSchema>;
+export type RoutingSettings = { provider: RoutingProvider; hasOverpassKey: boolean; hasTransitlandKey: boolean };
+
 export const AppSettingsSchema = z.looseObject({
   homePoint: WaypointSchema.nullable().catch(null),
   drivePreferences: DrivePreferencesSchema.prefault({}),
@@ -45,6 +49,9 @@ export const AppSettingsSchema = z.looseObject({
   contours: z.boolean().default(false),
   hillshade: HillshadeSchema.prefault({}),
   mapTheme: MapThemeSchema.default('default'),
+  routingProvider: RoutingProviderSchema.catch('none'),
+  overpassApiKeyEncrypted: z.string().default(''),
+  transitlandApiKeyEncrypted: z.string().default(''),
   garminApiKeyEncrypted: z.string().default(''),
 });
 
@@ -52,14 +59,7 @@ export type AppSettings = z.infer<typeof AppSettingsSchema>;
 
 export const RemoteConfigSchema = z.object({
   enabled: z.boolean(),
-  valhallaEnabled: z.boolean().catch(false),
-  valhallaUrl: z
-    .url({ protocol: /^https$/ })
-    .refine((url) => !/[?#]/.test(url))
-    .transform((url) => url.replace(/\/+$/, ''))
-    .optional()
-    .catch(undefined),
-  valhallaValidUntil: z.iso.date().nullish().catch(null),
+  valhallaDemoServer: z.boolean().default(true).catch(false),
   updateUrl: z
     .url({ protocol: /^https$/ })
     .optional()
@@ -67,4 +67,4 @@ export const RemoteConfigSchema = z.object({
 });
 
 export type RemoteConfig = z.infer<typeof RemoteConfigSchema>;
-export const defaultRemoteConfig: RemoteConfig = { enabled: true, valhallaEnabled: false };
+export const defaultRemoteConfig: RemoteConfig = { enabled: true, valhallaDemoServer: false };

@@ -1,6 +1,6 @@
 import { safeStorage } from 'electron';
 
-export async function encryptGarminApiKey(apiKey: string): Promise<string> {
+export async function encryptApiKey(apiKey: string): Promise<string> {
   if (!apiKey) return '';
   if (!(await safeStorage.isAsyncEncryptionAvailable()) || (process.platform === 'linux' && safeStorage.getSelectedStorageBackend() === 'basic_text')) {
     throw new Error('Secure storage is unavailable.');
@@ -10,7 +10,7 @@ export async function encryptGarminApiKey(apiKey: string): Promise<string> {
   return encrypted.toString('base64');
 }
 
-export async function decryptGarminApiKey(encrypted: string): Promise<string> {
+export async function decryptApiKey(encrypted: string): Promise<string> {
   if (!encrypted) return '';
   const { result } = await safeStorage.decryptStringAsync(Buffer.from(encrypted, 'base64'));
   return result;
