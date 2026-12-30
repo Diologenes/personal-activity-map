@@ -6,10 +6,11 @@ import { registerActivitiesIpc } from './main/ipc/activities';
 import { registerPlanningIpc } from './main/ipc/planning';
 import { registerSettingsIpc } from './main/ipc/settings';
 import { loadRemoteConfig } from './main/settings/remote-config';
-import { logger } from './main/utils/logger';
 import { getAppIconPath, userData } from './main/utils/paths';
 
 const EXTERNAL_URLS = new Set([
+  'https://overpass.ch/signup',
+  'https://app.interline.io/products/tlv2_api/orders/new',
   'https://github.com/cappuccino-ape/waypoints',
   'https://connect.garmin.com/app/settings/personalApiToken',
   'https://www.openstreetmap.org/copyright',
@@ -72,7 +73,7 @@ const createWindow = () => {
     if (EXTERNAL_URLS.has(url)) {
       void shell.openExternal(url);
     } else {
-      logger.warn(`Blocked navigation to ${url}. Add the URL to EXTERNAL_URLS in src/main.ts`);
+      console.warn(`Blocked navigation to ${url}. Add the URL to EXTERNAL_URLS in src/main.ts`);
     }
 
     return { action: 'deny' };
@@ -110,7 +111,7 @@ if (!squirrelStartup && !app.requestSingleInstanceLock()) {
   }
 
   app.whenReady().then(async () => {
-    logger.info('Application started.');
+    console.info('Application started.');
 
     if (!app.isPackaged) {
       app.dock?.setIcon(appIconPath);
@@ -121,7 +122,7 @@ if (!squirrelStartup && !app.requestSingleInstanceLock()) {
       try {
         await showUpdateNotice(remoteConfig.updateUrl);
       } catch (error) {
-        logger.error('Could not display the update notice or open the update page.', { error: String(error) });
+        console.error('Could not display the update notice or open the update page.', { error: String(error) });
       } finally {
         app.quit();
       }
@@ -129,7 +130,7 @@ if (!squirrelStartup && !app.requestSingleInstanceLock()) {
     }
 
     registerSettingsIpc(remoteConfig);
-    registerPlanningIpc();
+    registerPlanningIpc(remoteConfig);
     registerActivitiesIpc();
     createWindow();
 

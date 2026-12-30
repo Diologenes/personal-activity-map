@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { Component, ElementRef, afterRenderEffect, inject, untracked, signal, viewChild } from '@angular/core';
 import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -15,7 +16,7 @@ import { HomeMap } from './home-map';
 @Component({
   selector: 'app-home-point',
   providers: [provideIcons({ lucideCircleAlert, lucideCircleCheck, lucideTrash })],
-  imports: [NgIcon, HomePointMarkerComponent, SectionHeaderComponent, TranslocoPipe, HlmButton, HlmSwitch, HlmAlert, HlmAlertTitle, HlmAlertDescription],
+  imports: [RouterLink, NgIcon, HomePointMarkerComponent, SectionHeaderComponent, TranslocoPipe, HlmButton, HlmSwitch, HlmAlert, HlmAlertTitle, HlmAlertDescription],
   templateUrl: './home-point.component.html',
 })
 export class HomePointComponent {
@@ -28,6 +29,7 @@ export class HomePointComponent {
 
   constructor() {
     afterRenderEffect((cleanup) => {
+      if (!this.settings.planningEnabled()) return;
       const map = new HomeMap(this.mapContainer().nativeElement, this.homeMarker().nativeElement, (point) => void this.save(point));
       this.map = map;
       map.show(untracked(this.settings.homePoint), true);

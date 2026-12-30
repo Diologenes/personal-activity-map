@@ -58,7 +58,7 @@ export class MapComponent {
   readonly #settings = inject(SettingsService);
   protected readonly mapTheme = this.#settings.mapTheme;
 
-  protected readonly planningEnabled = computed(() => this.#settings.remoteConfig().valhallaEnabled);
+  protected readonly planningEnabled = this.#settings.planningEnabled;
   protected readonly showPlanned = signal(false);
   readonly #plannedRoutes = resource({
     params: () => (this.planningEnabled() && this.showPlanned() ? true : undefined),

@@ -33,7 +33,7 @@ import { SettingsService } from './services/settings.service';
                 </a>
               </li>
               <li hlmNavigationMenuItem>
-                @if (remoteConfig().valhallaEnabled) {
+                @if (planningEnabled()) {
                   <button hlmNavigationMenuTrigger type="button" align="center" [attr.data-active]="completedActive() || plannedActive() || planActive()">
                     <ng-icon name="lucidePersonEllipse" size="20" aria-hidden="true" />
                     <span data-nav-label>{{ 'common.activities' | transloco }}</span>
@@ -86,7 +86,7 @@ export class AppComponent {
   protected readonly isMac = window.desktopApi.isMac;
   protected readonly isImporting = inject(AppStore).isImporting;
 
-  protected readonly remoteConfig = this.#settings.remoteConfig;
+  protected readonly planningEnabled = this.#settings.planningEnabled;
   protected readonly toasterTheme = computed(() => (this.#settings.appTheme() === 'dark' ? 'dark' : 'light'));
 
   protected readonly completedActive = isActive('/activities', this.#router, { paths: 'exact', queryParams: 'ignored' });

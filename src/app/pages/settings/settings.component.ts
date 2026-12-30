@@ -33,13 +33,18 @@ export class SettingsComponent {
         status: loaded ? { ok: hasKey, hint: 'settings.garminKeyHint' } : null,
       },
       {
+        path: 'routing',
+        label: 'settings.routing.title',
+        status: loaded ? { ok: this.#settingsService.planningEnabled(), hint: 'settings.routing.hint' } : null,
+      },
+      {
         path: 'home-point',
         label: 'settings.homePoint',
         status: loaded ? { ok: hasHome, hint: 'settings.homeHint' } : null,
       },
       { path: 'appearance', label: 'settings.appearance' },
       { path: 'local-files', label: 'settings.localFiles' },
-    ].filter((page) => page.path !== 'home-point' || this.#settingsService.remoteConfig().valhallaEnabled);
+    ];
   });
 
   protected async openLicenses() {

@@ -1,5 +1,4 @@
 import { setTimeout } from 'node:timers/promises';
-import { logger } from '../../utils/logger';
 import { fetchGarmin } from './fetch-request';
 import { GarminActivitySchema, type GarminActivity } from './garmin-activity.schema';
 
@@ -24,7 +23,7 @@ const waitForDownloadSlot = async ({ signal }: Request): Promise<void> => {
 };
 
 export const getAccessToken = async (apiKey: string): Promise<string | null> => {
-  logger.info('Fetching access token...');
+  console.info('Fetching access token...');
   const response = await fetchGarmin(TOKEN_ENDPOINT, {
     method: 'POST',
     headers: {
@@ -35,7 +34,7 @@ export const getAccessToken = async (apiKey: string): Promise<string | null> => 
 
   // Garmin can return 404 for a deleted API key.
   if (response.status === 401 || response.status === 404) {
-    logger.info(`Garmin token request failed (HTTP ${response.status}).`);
+    console.info(`Garmin token request failed (HTTP ${response.status}).`);
     return null;
   }
 
@@ -52,7 +51,7 @@ export const getAccessToken = async (apiKey: string): Promise<string | null> => 
 };
 
 export const fetchAllActivities = async (accessToken: string): Promise<GarminActivity[]> => {
-  logger.info('Fetching activities...');
+  console.info('Fetching activities...');
   const activities: GarminActivity[] = [];
   let start = 0;
 
@@ -85,7 +84,7 @@ export const fetchAllActivities = async (accessToken: string): Promise<GarminAct
 };
 
 export const downloadActivityArchive = async (accessToken: string, activityId: number): Promise<Buffer> => {
-  logger.info(`Downloading activity data ${activityId}...`);
+  console.info(`Downloading activity data ${activityId}...`);
   const response = await fetchGarmin(`${ACTIVITY_DOWNLOAD_ENDPOINT}/${activityId}`, {
     onRequest: waitForDownloadSlot,
     headers: {

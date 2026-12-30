@@ -1,29 +1,42 @@
-import { app } from 'electron';
 import { up } from 'up-fetch';
-import { logger } from './logger';
 
 const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504, 520]);
 
-async function logHttpError(response: Response, request: Request) {
-  if (response.ok) return;
+function redact(request: Request, message: string) {
+  const secrets = [request.headers.get('apikey'), request.headers.get('authorization')?.split(' ')[1]];
+  for (const secret of secrets) {
+    if (secret) message = message.replaceAll(secret, '***');
+  }
+  return message;
+}
+
+async function logResponse(response: Response, request: Request) {
+  const status = `[${request.method}] ${request.url} HTTP ${response.status}`;
+  if (response.ok) {
+    console.info(redact(request, status));
+    return;
+  }
   const body = await response
     .clone()
     .text()
     .catch(() => '[unreadable body]');
-  logger.error(`[${request.method}] ${request.url} HTTP ${response.status} ${body || '[empty body]'}`);
+  const message = redact(request, `${status} ${body || '[empty body]'}`);
+  console.error(message);
 }
 
 export const fetchRequest = up(fetch, () => ({
   onRequest: async (request) => {
-    const { method, url } = request;
-    const body = !app.isPackaged && request.body ? await request.clone().text() : '';
-    logger.info(`[${method}] ${url}${body ? ` ${body}` : ''}`);
+    const body = request.body ? await request.clone().text() : '';
+    console.info(redact(request, `[${request.method}] ${request.url}${body ? ` ${body}` : ''}`));
   },
-  onResponse: logHttpError,
+  onResponse: logResponse,
+  onError: (error, request) => {
+    console.error(redact(request, `[${request.method}] ${request.url} ${String(error)}`));
+  },
   onRetry: async ({ attempt, request, response, error }) => {
-    if (response && !error) await logHttpError(response, request);
+    if (response && !error) await logResponse(response, request);
     const reason = error instanceof Error ? error.message : `HTTP ${response?.status}`;
-    logger.warn(`Retrying ${request.method} ${new URL(request.url).pathname} (retry ${attempt}): ${reason}`);
+    console.warn(redact(request, `Retrying ${request.method} ${new URL(request.url).pathname} (retry ${attempt}): ${reason}`));
   },
   retry: {
     when: ({ request, response, error }) => {

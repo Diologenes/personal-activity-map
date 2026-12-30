@@ -1,0 +1,52 @@
+<app-component-section-header [title]="'settings.routing.title' | transloco" />
+
+<section class="flex flex-col gap-4">
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <label for="routing-provider">{{ 'settings.routing.provider' | transloco }}</label>
+    <hlm-select [value]="provider()" [disabled]="saving()" (valueChange)="save($event)" [itemToString]="label">
+      <hlm-select-trigger buttonId="routing-provider" class="w-full sm:w-64" size="sm"><hlm-select-value /></hlm-select-trigger>
+      <hlm-select-content *hlmSelectPortal>
+        @for (option of providers(); track option) {
+          <hlm-select-item [value]="option">{{ 'settings.routing.' + option | transloco }}</hlm-select-item>
+        }
+      </hlm-select-content>
+    </hlm-select>
+  </div>
+
+  @if (provider() !== 'none') {
+    <hlm-alert variant="neutral">
+      <ng-icon name="lucideInfo" aria-hidden="true" />
+      <h4 hlmAlertTitle>{{ (provider() === 'demo' ? 'settings.routing.fairUse' : 'settings.routing.setup') | transloco }}</h4>
+      <div hlmAlertDescription class="leading-relaxed">
+        <p [innerHTML]="'settings.routing.help.' + provider() | transloco"></p>
+      </div>
+    </hlm-alert>
+  }
+
+  @if (provider() === 'overpass' || provider() === 'transitland') {
+    <form class="flex flex-col gap-2" (submit)="$event.preventDefault(); save(provider(), trimmedKey())">
+      <label for="routing-key" class="font-medium">{{ 'settings.routing.key' | transloco }} · {{ label(provider()) }}</label>
+      <div class="flex flex-col gap-3 sm:flex-row">
+        <input
+          #keyInput
+          hlmInput
+          id="routing-key"
+          type="password"
+          autocomplete="off"
+          spellcheck="false"
+          [disabled]="saving()"
+          [value]="key()"
+          (input)="key.set(keyInput.value)"
+          [placeholder]="(settings.planningEnabled() ? 'settings.pasteANewApiKey' : 'settings.pasteYourApiKey') | transloco" />
+        <button hlmBtn type="submit" [disabled]="saving() || !trimmedKey()">{{ (saving() ? 'settings.saving' : 'settings.save') | transloco }}</button>
+      </div>
+    </form>
+    @if (settings.planningEnabled()) {
+      <hlm-alert variant="success">
+        <ng-icon name="lucideCircleCheck" aria-hidden="true" />
+        <h4 hlmAlertTitle>{{ 'settings.apiKeySaved' | transloco }}</h4>
+        <div hlmAlertDescription>{{ 'settings.routing.ready' | transloco: { provider: label(provider()) } }}</div>
+      </hlm-alert>
+    }
+  }
+</section>
