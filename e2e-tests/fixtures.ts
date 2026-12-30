@@ -17,6 +17,11 @@ const blockValhalla: Plugin = {
   name: 'e2e-block-valhalla',
   enforce: 'pre',
   load(id) {
+    if (normalizePath(id) === normalizePath(resolve('src/main/settings/remote-config.ts'))) {
+      return `
+        export const loadRemoteConfig = () => ({ enabled: true, valhallaEnabled: true });
+      `;
+    }
     if (normalizePath(id) === normalizePath(resolve('src/main/valhalla/valhalla-client.ts'))) {
       return `
         export function getRoute() { throw new Error('Valhalla disabled in E2E'); }

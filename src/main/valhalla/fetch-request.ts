@@ -1,4 +1,5 @@
 import { setTimeout as delay } from 'node:timers/promises';
+import { isValhallaEnabled } from '../settings/remote-config';
 import { fetchRequest } from '../utils/fetch-request';
 
 const REQUEST_INTERVAL_MS = 1_000;
@@ -25,6 +26,7 @@ async function request<T>(url: string, body: object, parse: (data: unknown) => T
   try {
     if (Date.now() < blockedUntil) return 'limited';
     while (Date.now() < nextRequest) await delay(nextRequest - Date.now());
+    if (!isValhallaEnabled()) return 'failed';
     nextRequest = Date.now() + REQUEST_INTERVAL_MS;
     const response = await fetchRequest(url, {
       method: 'POST',

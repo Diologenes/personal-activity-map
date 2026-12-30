@@ -52,7 +52,8 @@ export type AppSettings = z.infer<typeof AppSettingsSchema>;
 
 export const RemoteConfigSchema = z.object({
   enabled: z.boolean(),
-  valhallaEnabled: z.boolean().catch(true),
+  valhallaEnabled: z.boolean().catch(false),
+  valhallaValidUntil: z.iso.date().nullish().catch(null),
   updateUrl: z
     .url({ protocol: /^https$/ })
     .optional()
@@ -60,4 +61,4 @@ export const RemoteConfigSchema = z.object({
 });
 
 export type RemoteConfig = z.infer<typeof RemoteConfigSchema>;
-export const defaultRemoteConfig: RemoteConfig = { enabled: true, valhallaEnabled: true };
+export const defaultRemoteConfig: RemoteConfig = { enabled: true, valhallaEnabled: false };
