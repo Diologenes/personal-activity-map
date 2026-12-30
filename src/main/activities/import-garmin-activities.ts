@@ -1,6 +1,7 @@
 import { access, mkdir } from 'node:fs/promises';
 import writeFileAtomic from 'write-file-atomic';
 import type { GarminImportResult } from '../../shared/types/activity-import';
+import { decryptGarminApiKey } from '../settings/garmin-api-key';
 import { getSettings } from '../settings/settings.repository';
 import { logger } from '../utils/logger';
 import { withDatabase } from '../db/database';
@@ -37,8 +38,8 @@ export const importGarminActivities = async (reportStatus: (status: string) => v
   logger.info('Importing garmin activities...');
   reportStatus(`Preparing the import ...`);
   try {
-    const { garminApiKey } = await getSettings();
-    const apiKey = garminApiKey.trim();
+    const { garminApiKeyEncrypted } = await getSettings();
+    const apiKey = await decryptGarminApiKey(garminApiKeyEncrypted);
     if (!apiKey) {
       logger.info('Missing garmin api key');
       return { ok: false, code: 'missing-api-key' };

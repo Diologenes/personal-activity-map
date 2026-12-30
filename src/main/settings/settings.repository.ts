@@ -24,7 +24,10 @@ export const getSettings = async (): Promise<AppSettings> => {
   } catch {
     throw new Error('Settings file contains invalid JSON.');
   }
-  return AppSettingsSchema.parse(settings);
+  const parsed = AppSettingsSchema.parse(settings);
+  // The loose schema preserves unknown fields, including the obsolete plaintext key.
+  delete parsed['garminApiKey'];
+  return parsed;
 };
 
 const writeSettings = async (changes: Partial<AppSettings>): Promise<void> => {

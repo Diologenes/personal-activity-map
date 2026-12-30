@@ -45,7 +45,7 @@ export const AppSettingsSchema = z.looseObject({
   contours: z.boolean().default(false),
   hillshade: HillshadeSchema.prefault({}),
   mapTheme: MapThemeSchema.default('default'),
-  garminApiKey: z.string().default(''),
+  garminApiKeyEncrypted: z.string().default(''),
 });
 
 export type AppSettings = z.infer<typeof AppSettingsSchema>;
@@ -53,6 +53,12 @@ export type AppSettings = z.infer<typeof AppSettingsSchema>;
 export const RemoteConfigSchema = z.object({
   enabled: z.boolean(),
   valhallaEnabled: z.boolean().catch(false),
+  valhallaUrl: z
+    .url({ protocol: /^https$/ })
+    .refine((url) => !/[?#]/.test(url))
+    .transform((url) => url.replace(/\/+$/, ''))
+    .optional()
+    .catch(undefined),
   valhallaValidUntil: z.iso.date().nullish().catch(null),
   updateUrl: z
     .url({ protocol: /^https$/ })

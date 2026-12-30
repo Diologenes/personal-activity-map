@@ -5,9 +5,6 @@ import { decodeShape } from './decode-shape';
 import { driveAccessRequest, trimDrive } from './drive-access';
 import { fetchValhalla } from './fetch-request';
 
-const VALHALLA_URL = 'https://valhalla1.openstreetmap.de';
-const ROUTE_ENDPOINT = `${VALHALLA_URL}/route`;
-const TRACE_ENDPOINT = `${VALHALLA_URL}/trace_attributes`;
 const bicycleOptions = {
   bicycle_type: 'mountain',
   avoid_bad_surfaces: 0,
@@ -25,7 +22,7 @@ export function getRoute(costing: Profile, locations: Waypoint[]): Promise<Route
     shape_format: 'polyline6',
     elevation_interval: 30,
   };
-  return fetchValhalla(ROUTE_ENDPOINT, body, (data) => parseRoute(data, costing, locations.length - 1));
+  return fetchValhalla('route', body, (data) => parseRoute(data, costing, locations.length - 1));
 }
 
 export async function getDrive(home: Waypoint, start: Waypoint, preferences: DrivePreferences): Promise<DriveResult> {
@@ -42,10 +39,10 @@ export async function getDrive(home: Waypoint, start: Waypoint, preferences: Dri
     units: 'kilometers',
     shape_format: 'polyline6',
   };
-  const route = await fetchValhalla(ROUTE_ENDPOINT, body, parseDrive);
+  const route = await fetchValhalla('route', body, parseDrive);
   if (typeof route === 'string') return route;
 
-  return fetchValhalla(TRACE_ENDPOINT, driveAccessRequest(route.shape), (data) => trimDrive(route, data));
+  return fetchValhalla('trace_attributes', driveAccessRequest(route.shape), (data) => trimDrive(route, data));
 }
 
 const leg = z.object({

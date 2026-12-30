@@ -1,3 +1,4 @@
+import { app } from 'electron';
 import { up } from 'up-fetch';
 import { logger } from './logger';
 
@@ -15,7 +16,7 @@ async function logHttpError(response: Response, request: Request) {
 export const fetchRequest = up(fetch, () => ({
   onRequest: async (request) => {
     const { method, url } = request;
-    const body = request.body ? await request.clone().text() : '';
+    const body = !app.isPackaged && request.body ? await request.clone().text() : '';
     logger.info(`[${method}] ${url}${body ? ` ${body}` : ''}`);
   },
   onResponse: logHttpError,

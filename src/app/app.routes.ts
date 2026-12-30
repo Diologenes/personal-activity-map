@@ -40,7 +40,11 @@ export const routes: Routes = [
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'general' },
       { path: 'general', component: GeneralComponent },
-      { path: 'home-point', loadComponent: () => import('./pages/settings/home-point/home-point.component').then(({ HomePointComponent }) => HomePointComponent) },
+      {
+        path: 'home-point',
+        canActivate: [planningGuard],
+        loadComponent: () => import('./pages/settings/home-point/home-point.component').then(({ HomePointComponent }) => HomePointComponent),
+      },
       { path: 'local-files', component: LocalFilesComponent },
       { path: 'appearance', component: AppearanceComponent },
     ],

@@ -3,16 +3,17 @@ import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
 import { AppThemeSchema, DrivePreferencesSchema, HillshadeSchema, LanguageSchema, MapThemeSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
 import { WaypointSchema } from '../../shared/schemas/planning.schema';
+import { encryptGarminApiKey } from '../settings/garmin-api-key';
 import { getSettings, updateSettings } from '../settings/settings.repository';
 import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
   ipcMain.handle('settings:list', async () => {
-    const { appTheme, drivePreferences, garminApiKey, homePoint, contours, hillshade, language, mapTheme, showPlanActivities, showUniqueSections } = await getSettings();
+    const { appTheme, drivePreferences, garminApiKeyEncrypted, homePoint, contours, hillshade, language, mapTheme, showPlanActivities, showUniqueSections } = await getSettings();
     return {
       appTheme,
       drivePreferences,
-      hasGarminApiKey: Boolean(garminApiKey.trim()),
+      hasGarminApiKey: Boolean(garminApiKeyEncrypted),
       homePoint,
       contours,
       hillshade,
@@ -46,7 +47,7 @@ export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
       };
     }
 
-    await updateSettings({ garminApiKey: validation.data });
+    await updateSettings({ garminApiKeyEncrypted: await encryptGarminApiKey(validation.data.trim()) });
     return { ok: true };
   });
 

@@ -39,7 +39,7 @@ export class SettingsComponent {
       },
       { path: 'appearance', label: 'settings.appearance' },
       { path: 'local-files', label: 'settings.localFiles' },
-    ];
+    ].filter((page) => page.path !== 'home-point' || this.#settingsService.remoteConfig().valhallaEnabled);
   });
 
   protected async openLicenses() {

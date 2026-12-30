@@ -95,7 +95,13 @@ Use **Activities → three-dot menu → Delete local data** to remove all import
 
 ## Development
 
-The app uses Electron Forge and Vite, with Angular for the interface, MapLibre GL JS for the map, and PGlite with PostGIS for local storage. No database server is required.
+Copy `.env.example` to `.env` in the project root and uncomment the settings you want to test. Restart with `npm start` after changes. Packaged apps ignore this file.
+
+- `APP_ENABLED=false` shows the update notice and quits the app.
+- `UPDATE_URL` sets the HTTPS link in that notice. Leave it empty to hide the link.
+- `VALHALLA_ENABLED=true` enables real routing requests and ignores the remote expiry. Use `false` to disable routing.
+- `VALHALLA_URL` overrides the remote `valhallaUrl` for both routing endpoints. Use an HTTPS base URL without a query or fragment. Routing requires a valid URL in either the local or remote configuration.
+- `VALHALLA_VALID_UNTIL` sets the last valid UTC day (`YYYY-MM-DD`). It also applies when routing is enabled locally. An empty value removes the expiry.
 
 The Electron main process handles database access, FIT decoding and GPX parsing directly. PostGIS stores each track as a WGS 84 MultiLineString, generates its simplified preview and computes unique sections in the `unique_sections` database function. On import, a trigger groups up to 64 consecutive GPS edges per recording leg into each row of `route_parts`. A GiST index finds nearby parts for each sample without scanning entire routes. Only the resulting geometry and percentage are sent to the renderer for this comparison. Elevation, timestamps, speed and heart rate are stored in JSONB arrays aligned with the points in each recording leg.
 
