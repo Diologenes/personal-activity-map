@@ -2,10 +2,17 @@
   @let total = plans.hasValue() ? plans.value().total : 0;
   <app-component-page-header>
     <app-component-page-title [title]="'nav.planned' | transloco" [description]="'activities.plannedDescription' | transloco" />
-    <button hlmBtn type="button" routerLink="/plan">
-      <ng-icon name="lucidePlus" aria-hidden="true" />
-      {{ 'plan.new' | transloco }}
-    </button>
+    <div hlmButtonGroup>
+      <span class="inline-flex" [attr.tabindex]="planningEnabled() ? null : 0" [hlmTooltip]="planningEnabled() ? null : ('plan.enableRouting' | transloco)" position="bottom">
+        <button hlmBtn class="rounded-e-none" type="button" routerLink="/plan" [disabled]="!planningEnabled()">
+          <ng-icon name="lucidePlus" aria-hidden="true" />
+          {{ 'plan.new' | transloco }}
+        </button>
+      </span>
+      <button hlmBtn size="icon" type="button" [attr.aria-label]="'plan.importGpx' | transloco" [disabled]="importing()" (click)="openImportDialog()">
+        <ng-icon name="lucideDownload" aria-hidden="true" />
+      </button>
+    </div>
   </app-component-page-header>
 
   @if (plans.isLoading()) {
@@ -16,7 +23,7 @@
     @let firstNumber = total - (currentPage() - 1) * itemsPerPage;
     <div class="grid auto-rows-fr grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
       @for (plan of plans.value().items; track plan.id) {
-        <app-planned-activity-card [plan]="plan" [index]="firstNumber - $index" [deleting]="deleting()" (deleteRequested)="deleteAdventure(plan.id)" />
+        <app-planned-activity-card [plan]="plan" [index]="firstNumber - $index" [deleting]="deleting()" (deleteRequested)="deletePlannedActivity(plan.id)" />
       }
     </div>
     @if (total > itemsPerPage) {

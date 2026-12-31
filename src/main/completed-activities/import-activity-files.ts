@@ -3,9 +3,9 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { gunzip } from 'node:zlib';
-import type { FileImportResult } from '../../shared/types/activity-import';
+import type { FileImportResult } from '../../shared/types/completed-activity-import';
 import type { PgliteDatabase } from 'drizzle-orm/pglite';
-import { insertNewActivities, type NewActivity } from './activities.repository.mts';
+import { insertNewCompletedActivities, type NewCompletedActivity } from './completed-activities.repository.mts';
 import { ActivityFileError } from './activity-file-error.ts';
 import { readFitFile } from './fit-activity-reader.ts';
 import { readGpxFile } from './gpx-activity-reader.ts';
@@ -22,7 +22,7 @@ async function readFileContents(filePath: string, compressed: boolean) {
   }
 }
 
-async function readActivityFile(filePath: string, name: string): Promise<NewActivity> {
+async function readActivityFile(filePath: string, name: string): Promise<NewCompletedActivity> {
   const match = /\.(fit|gpx)(\.gz)?$/i.exec(name);
   if (!match) throw new ActivityFileError('unsupported-file');
 
@@ -46,6 +46,6 @@ export const importActivityFiles = async (db: PgliteDatabase, filePaths: readonl
       }
     }
   }
-  const importedCount = await insertNewActivities(db, readFiles());
+  const importedCount = await insertNewCompletedActivities(db, readFiles());
   return { importedCount, skippedCount: filePaths.length - failures.length - importedCount, failures };
 };

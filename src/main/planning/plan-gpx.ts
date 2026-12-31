@@ -1,5 +1,5 @@
 import { interpolateElevation, vertexDistances, type Coordinate } from '../../shared/segment-geometry';
-import type { SavedAdventure, Segment } from '../../shared/types/planning';
+import type { PlannedActivity, Segment } from '../../shared/types/planning';
 
 export function gpxFilename(name: string) {
   const base = name
@@ -24,7 +24,7 @@ function vertexElevations(segment: Segment) {
   });
 }
 
-export function planGpx({ name, plan }: SavedAdventure) {
+export function planGpx({ name, plan }: PlannedActivity) {
   const title = name
     .replace(/\p{Cc}/gu, ' ')
     .replaceAll('&', '&amp;')

@@ -7,7 +7,7 @@ export type RouteMeasurements = {
   heartRates: (number | null)[]; // bpm
 };
 
-export type ActivityRoute = FeatureCollection<LineString, RouteMeasurements>;
+export type CompletedActivityRoute = FeatureCollection<LineString, RouteMeasurements>;
 
 export type UniqueSections = {
   geometry: MultiLineString;

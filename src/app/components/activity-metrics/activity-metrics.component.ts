@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
-import type { ActivitySummary } from '../../../shared/types/activity-list-item';
+import type { CompletedActivitySummary } from '../../../shared/types/completed-activity-list-item';
 import { ActivityDistancePipe } from '../../pipes/activity-distance.pipe';
 import { ActivityDurationPipe } from '../../pipes/activity-duration.pipe';
 import { ActivitySpeedPipe } from '../../pipes/activity-speed.pipe';
@@ -22,6 +22,6 @@ import { PropertyValueComponent } from '../property-value/property-value.compone
   `,
 })
 export class ActivityMetricsComponent {
-  readonly activity = input.required<ActivitySummary>({ alias: 'appActivityMetrics' });
+  readonly activity = input.required<CompletedActivitySummary>({ alias: 'appActivityMetrics' });
   protected readonly round = Math.round;
 }

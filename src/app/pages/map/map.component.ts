@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmDialog, HlmDialogContent, HlmDialogPortal } from '@spartan-ng/helm/dialog';
-import type { ActivityListItem } from '../../../shared/types/activity-list-item';
+import type { CompletedActivityListItem } from '../../../shared/types/completed-activity-list-item';
 import { AppStore } from '../../app.store';
 import { MapStyleControlComponent } from '../../components/map-style-control/map-style-control.component';
 import { StatusBoxComponent } from '../../components/status-box/status-box.component';
@@ -14,7 +14,7 @@ import { explorerTiles } from './activity-map/explorer-tiles';
 import { ActivitySummaryComponent } from './activity-summary/activity-summary.component';
 import { FilterComponent } from './filter/filter.component';
 import { RouteEndpointLabelsComponent } from './route-endpoint-labels/route-endpoint-labels.component';
-import { StartAdventurePopupComponent } from './start-adventure-popup/start-adventure-popup.component';
+import { StartPlannedActivityPopupComponent } from './start-planned-activity-popup/start-planned-activity-popup.component';
 
 @Component({
   selector: 'app-map',
@@ -46,10 +46,10 @@ export class MapComponent {
 
   protected readonly selectedActivity = computed(() => {
     const id = this.activityId();
-    return id ? this.#appStore.activities().find((activity) => String(activity.id) === id) : undefined;
+    return id ? this.#appStore.completedActivities().find((activity) => String(activity.id) === id) : undefined;
   });
 
-  protected readonly filteredActivities = signal<readonly ActivityListItem[]>([]);
+  protected readonly filteredActivities = signal<readonly CompletedActivityListItem[]>([]);
   protected readonly activitiesWithRoutes = computed(() => this.filteredActivities().filter((activity) => activity.simplifiedRoute?.coordinates.length));
   protected readonly showTiles = signal(false);
   protected readonly tiles = computed(() => (this.showTiles() ? explorerTiles(this.activitiesWithRoutes()) : null));
@@ -61,7 +61,7 @@ export class MapComponent {
   protected readonly planningEnabled = this.#settings.planningEnabled;
   protected readonly showPlanned = signal(false);
   readonly #plannedRoutes = resource({
-    params: () => (this.planningEnabled() && this.showPlanned() ? true : undefined),
+    params: () => (this.showPlanned() ? true : undefined),
     loader: () => window.desktopApi.planning.routes(),
   });
 
@@ -90,7 +90,7 @@ export class MapComponent {
         (id) => void this.#router.navigate(['/plan', id]),
         (location, popup) => {
           if (this.activityId() || !this.planningEnabled()) return;
-          const ref = this.popupHost().createComponent(StartAdventurePopupComponent);
+          const ref = this.popupHost().createComponent(StartPlannedActivityPopupComponent);
           ref.instance.start.subscribe(() => {
             popup.remove();
             void this.#router.navigate(['/plan'], { info: location });
@@ -107,7 +107,7 @@ export class MapComponent {
       });
     });
 
-    afterRenderEffect(() => this.#activityMap()?.setRoutes(this.#appStore.visibleActivities()));
+    afterRenderEffect(() => this.#activityMap()?.setRoutes(this.#appStore.visibleCompletedActivities()));
 
     afterRenderEffect(() => {
       const activityMap = this.#activityMap();
@@ -122,7 +122,7 @@ export class MapComponent {
         this.showPlanned.set(false);
         return;
       }
-      this.#activityMap()?.setPlannedRoutes(this.#plannedRoutes.value() ?? []);
+      this.#activityMap()?.setPlannedRoutes(this.#plannedRoutes.value() ?? [], this.planningEnabled());
     });
     afterRenderEffect(() => this.#activityMap()?.setTiles(this.tiles()));
     afterRenderEffect(() => this.#activityMap()?.setDesign(this.#settings.mapDesign(this.filter().routeWeight())));

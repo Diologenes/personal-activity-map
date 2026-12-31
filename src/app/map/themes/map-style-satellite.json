@@ -32,7 +32,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--map-path-default)",
+        "line-color": "rgba(255, 247, 237, 1)",
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1.2, 12, 1.7, 14, 2.5, 16, 4, 18, 5.5]
       }
     },
@@ -47,7 +47,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--map-path-dash-default)",
+        "line-color": "rgba(68, 64, 59, 1)",
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 14, 1, 18, 1.8],
         "line-opacity": ["step", ["zoom"], 0.55, 15, ["case", ["==", ["get", "subclass"], "steps"], 0, 0.55]],
         "line-dasharray": [1.5, 2.5]
@@ -80,7 +80,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--map-path-edge-default)",
+        "line-color": "rgba(87, 83, 77, 1)",
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.1, 12, 2.6, 14, 3.4, 16, 4.9, 18, 6.4]
       }
     },
@@ -99,7 +99,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--map-path-default)",
+        "line-color": "rgba(255, 247, 237, 1)",
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.7, 12, 1.2, 14, 2, 16, 3.5, 18, 5]
       }
     },
@@ -115,7 +115,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--map-path-dash-default)",
+        "line-color": "rgba(68, 64, 59, 1)",
         "line-width": ["interpolate", ["linear"], ["zoom"], 15, 5, 18, 8],
         "line-dasharray": [0.22, 0.52]
       }
@@ -139,7 +139,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--map-path-dash-default)",
+        "line-color": "rgba(68, 64, 59, 1)",
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 14, 1, 18, 2.1],
         "line-dasharray": [3.5, 3],
         "line-opacity": 0.72
@@ -156,7 +156,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--map-path-edge-default)",
+        "line-color": "rgba(87, 83, 77, 1)",
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 2.1, 12, 2.6, 14, 3.4, 16, 4.9, 18, 6.4]
       }
     },
@@ -171,7 +171,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--map-path-default)",
+        "line-color": "rgba(255, 247, 237, 1)",
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.7, 12, 1.2, 14, 2, 16, 3.5, 18, 5]
       }
     },
@@ -191,7 +191,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--color-white)",
+        "line-color": "rgba(255, 255, 255, 1)",
         "line-opacity": 0.48,
         "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.5, 14, 1.6, 18, 3],
         "line-dasharray": [2, 2]
@@ -208,7 +208,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--map-path-edge-default)",
+        "line-color": "rgba(87, 83, 77, 1)",
         "line-opacity": 0.28,
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 1, 14, 2.6, 18, 5.5]
       }
@@ -224,7 +224,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--color-white)",
+        "line-color": "rgba(255, 255, 255, 1)",
         "line-opacity": 0.58,
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.6, 14, 1.5, 18, 4]
       }
@@ -240,7 +240,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--map-path-edge-default)",
+        "line-color": "rgba(87, 83, 77, 1)",
         "line-opacity": 0.35,
         "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.7, 10, 1.8, 14, 3.8, 18, 7.5]
       }
@@ -256,7 +256,7 @@
         "line-join": "round"
       },
       "paint": {
-        "line-color": "var(--color-white)",
+        "line-color": "rgba(255, 255, 255, 1)",
         "line-opacity": 0.72,
         "line-width": ["interpolate", ["linear"], ["zoom"], 6, 0.4, 10, 1, 14, 2.5, 18, 5.5]
       }
@@ -274,7 +274,7 @@
         "text-size": 10
       },
       "paint": {
-        "text-color": "var(--map-label-house-default)"
+        "text-color": "rgba(212, 177, 146, 1)"
       }
     },
     {
@@ -292,8 +292,8 @@
         "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 15, 14]
       },
       "paint": {
-        "text-color": "var(--map-label-water-default)",
-        "text-halo-color": "var(--map-label-water-halo-default)",
+        "text-color": "rgba(18, 87, 110, 1)",
+        "text-halo-color": "rgba(231, 247, 250, 1)",
         "text-halo-width": 1.5
       }
     },
@@ -311,8 +311,8 @@
         "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 15, 14]
       },
       "paint": {
-        "text-color": "var(--map-label-water-default)",
-        "text-halo-color": "var(--map-label-water-halo-default)",
+        "text-color": "rgba(18, 87, 110, 1)",
+        "text-halo-color": "rgba(231, 247, 250, 1)",
         "text-halo-width": 1.5
       }
     },
@@ -330,8 +330,8 @@
         "text-size": ["interpolate", ["linear"], ["zoom"], 8, 11, 15, 14]
       },
       "paint": {
-        "text-color": "var(--map-label-water-default)",
-        "text-halo-color": "var(--map-label-water-halo-default)",
+        "text-color": "rgba(18, 87, 110, 1)",
+        "text-halo-color": "rgba(231, 247, 250, 1)",
         "text-halo-width": 1.5
       }
     },
@@ -348,8 +348,8 @@
         "text-size": 11
       },
       "paint": {
-        "text-color": "var(--map-label-water-default)",
-        "text-halo-color": "var(--map-label-water-halo-default)",
+        "text-color": "rgba(18, 87, 110, 1)",
+        "text-halo-color": "rgba(231, 247, 250, 1)",
         "text-halo-width": 2
       }
     },
@@ -367,8 +367,8 @@
         "text-max-width": 12
       },
       "paint": {
-        "text-color": "var(--map-label-water-default)",
-        "text-halo-color": "var(--map-label-water-halo-default)",
+        "text-color": "rgba(18, 87, 110, 1)",
+        "text-halo-color": "rgba(231, 247, 250, 1)",
         "text-halo-width": 1
       }
     },
@@ -390,9 +390,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "var(--map-label-poi-default)",
+        "text-color": "rgba(102, 102, 102, 1)",
         "text-halo-blur": 1,
-        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-color": "rgba(255, 255, 255, 0.75)",
         "text-halo-width": 1
       }
     },
@@ -414,9 +414,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "var(--map-label-poi-default)",
+        "text-color": "rgba(102, 102, 102, 1)",
         "text-halo-blur": 1,
-        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-color": "rgba(255, 255, 255, 0.75)",
         "text-halo-width": 1
       }
     },
@@ -436,8 +436,8 @@
         "text-size": 10
       },
       "paint": {
-        "text-color": "var(--map-label-major-default)",
-        "text-halo-color": "var(--map-label-halo-default)",
+        "text-color": "rgba(0, 0, 0, 1)",
+        "text-halo-color": "rgba(255, 255, 255, 0.75)",
         "text-halo-width": 1
       }
     },
@@ -446,7 +446,7 @@
       "type": "symbol",
       "source": "openmaptiles",
       "source-layer": "mountain_peak",
-      "minzoom": 12,
+      "minzoom": 10,
       "filter": ["all", ["==", "$type", "Point"], ["==", "class", "peak"]],
       "layout": {
         "icon-image": "outdoor-{class}",
@@ -463,8 +463,8 @@
         "text-offset": [0, 0.85]
       },
       "paint": {
-        "text-color": "var(--map-label-place-default)",
-        "text-halo-color": "var(--map-label-halo-default)",
+        "text-color": "rgba(64, 64, 64, 1)",
+        "text-halo-color": "rgba(255, 255, 255, 0.75)",
         "text-halo-width": 1.5
       }
     },
@@ -473,7 +473,7 @@
       "type": "symbol",
       "source": "openmaptiles",
       "source-layer": "mountain_peak",
-      "minzoom": 14,
+      "minzoom": 10,
       "filter": ["all", ["==", "$type", "Point"], ["==", "class", "saddle"]],
       "layout": {
         "icon-image": "outdoor-{class}",
@@ -490,8 +490,8 @@
         "text-offset": [0, 0.85]
       },
       "paint": {
-        "text-color": "var(--map-label-place-default)",
-        "text-halo-color": "var(--map-label-halo-default)",
+        "text-color": "rgba(64, 64, 64, 1)",
+        "text-halo-color": "rgba(255, 255, 255, 0.75)",
         "text-halo-width": 1
       }
     },
@@ -500,7 +500,7 @@
       "type": "symbol",
       "source": "openmaptiles",
       "source-layer": "poi",
-      "minzoom": 15,
+      "minzoom": 10,
       "filter": ["all", ["==", "$type", "Point"], ["in", "subclass", "viewpoint", "castle", "ruins", "shelter", "picnic_site"]],
       "layout": {
         "icon-image": "outdoor-{subclass}",
@@ -520,8 +520,8 @@
         "text-size": 11
       },
       "paint": {
-        "text-color": "var(--map-label-water-default)",
-        "text-halo-color": "var(--map-label-halo-default)",
+        "text-color": "rgba(18, 87, 110, 1)",
+        "text-halo-color": "rgba(255, 255, 255, 0.75)",
         "text-halo-width": 1.5
       }
     },
@@ -549,8 +549,8 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "var(--map-label-major-default)",
-        "text-halo-color": "var(--color-white)",
+        "text-color": "rgba(0, 0, 0, 1)",
+        "text-halo-color": "rgba(255, 255, 255, 1)",
         "text-halo-width": 1.25
       }
     },
@@ -575,9 +575,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "var(--map-label-place-default)",
+        "text-color": "rgba(64, 64, 64, 1)",
         "text-halo-blur": 0,
-        "text-halo-color": "var(--color-white)",
+        "text-halo-color": "rgba(255, 255, 255, 1)",
         "text-halo-width": 1.25
       },
       "maxzoom": 0
@@ -602,9 +602,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "var(--map-label-major-default)",
+        "text-color": "rgba(0, 0, 0, 1)",
         "text-halo-blur": 0,
-        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-color": "rgba(255, 255, 255, 0.75)",
         "text-halo-width": 1.25
       }
     },
@@ -628,9 +628,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "var(--map-label-country-default)",
+        "text-color": "rgba(33, 33, 33, 1)",
         "text-halo-blur": 0,
-        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-color": "rgba(255, 255, 255, 0.75)",
         "text-halo-width": 1.25
       }
     },
@@ -654,9 +654,9 @@
         "visibility": "visible"
       },
       "paint": {
-        "text-color": "var(--map-label-country-default)",
+        "text-color": "rgba(33, 33, 33, 1)",
         "text-halo-blur": 0,
-        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-color": "rgba(255, 255, 255, 0.75)",
         "text-halo-width": 1.25
       }
     }

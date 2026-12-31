@@ -7,15 +7,16 @@ const test = base.extend<{ trigger: Locator; panel: Locator }>({
   panel: async ({ page }, use) => use(page.locator('#map-style')),
   page: async ({ page }, use) => {
     const previous = await page.evaluate(async () => {
-      const { contours, hillshade, mapTheme } = await window.desktopApi.settings.list();
-      return { contours, hillshade, mapTheme };
+      const { contours, hillshade, mapTheme, mapMarkers } = await window.desktopApi.settings.list();
+      return { contours, hillshade, mapTheme, mapMarkers };
     });
     try {
       await use(page);
     } finally {
-      await page.evaluate(async ({ contours, hillshade, mapTheme }) => {
+      await page.evaluate(async ({ contours, hillshade, mapTheme, mapMarkers }) => {
         await window.desktopApi.settings.saveMapTheme(mapTheme);
         await window.desktopApi.settings.saveContours(contours);
+        await window.desktopApi.settings.saveMapMarkers(mapMarkers);
         await window.desktopApi.settings.saveHillshade(hillshade);
       }, previous);
     }
@@ -87,7 +88,7 @@ test('contours work without hillshade', async ({ page, open, trigger, panel }) =
 test('satellite imagery persists after reload and is removed when switching back to light', async ({ page, open, trigger, panel }) => {
   await open('');
   await trigger.click();
-  await expect(panel.getByRole('button')).toHaveCount(3);
+  await expect(panel.getByRole('button')).toHaveCount(6);
   await panel.getByRole('button', { name: 'Satellite' }).click();
   await expect(page.locator('app-map')).toHaveAttribute('data-map-theme', 'satellite');
   await expect(panel).toBeVisible();
@@ -105,4 +106,38 @@ test('satellite imagery persists after reload and is removed when switching back
   await panel.getByRole('button', { name: 'Light' }).click();
   await expect(page.locator('app-map')).toHaveAttribute('data-map-theme', 'default');
   await expect(imageryAttribution).toHaveCount(0);
+});
+
+test('marker buttons persist independently across map views', async ({ page, open, trigger, panel }) => {
+  await open('');
+  await trigger.click();
+  const labels = { peaks: 'Peaks / Saddles', pois: 'POIs', parking: 'Parking' };
+  const markers = { peaks: true, pois: true, parking: true };
+  for (const key of ['peaks', 'pois', 'parking'] as const) {
+    const button = panel.getByRole('button', { name: labels[key] });
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+    await button.hover();
+    const tooltip = page.getByRole('tooltip').filter({ hasText: labels[key] });
+    await expect(tooltip).toBeVisible();
+    // Visibility alone also passes when the native popover covers the tooltip.
+    await expect
+      .poll(() =>
+        tooltip.evaluate((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          const previous = element.style.pointerEvents;
+          element.style.pointerEvents = 'auto';
+          const top = document.elementFromPoint(x + width / 2, y + height / 2);
+          element.style.pointerEvents = previous;
+          return element.contains(top);
+        }),
+      )
+      .toBe(true);
+    await button.click();
+    markers[key] = false;
+    await expect.poll(() => page.evaluate(async () => (await window.desktopApi.settings.list()).mapMarkers)).toEqual(markers);
+  }
+  await open('plan');
+  await trigger.click();
+  await panel.getByRole('button', { name: 'Satellite' }).click();
+  for (const name of Object.values(labels)) await expect(panel.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
 });

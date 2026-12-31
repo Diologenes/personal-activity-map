@@ -1,7 +1,7 @@
 import { gpxGen } from '@tmcw/togeojson';
 import type { LineString, MultiLineString } from 'geojson';
 import { z } from 'zod';
-import type { NewActivity } from './activities.repository.mts';
+import type { NewCompletedActivity } from './completed-activities.repository.mts';
 import { ActivityFileError } from './activity-file-error.ts';
 import { parseGpxDocument } from './gpx-document.ts';
 import { RouteBuilder } from './route-builder.ts';
@@ -45,7 +45,7 @@ function addTrack(route: RouteBuilder, geometry: LineString | MultiLineString, r
   }
 }
 
-export function readGpxFile(data: Buffer, fileName: string): NewActivity {
+export function readGpxFile(data: Buffer, fileName: string): NewCompletedActivity {
   const { document, name: metadataName } = parseGpxDocument(data);
   const route = new RouteBuilder();
   let name: string | undefined;

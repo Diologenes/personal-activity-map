@@ -4,9 +4,9 @@ import { _electron as electron } from 'playwright';
 import { build, normalizePath, type Plugin } from 'vite';
 import { dataDirectories } from '../src/main/utils/data-directories.mts';
 import { openDatabase } from '../src/main/db/open-database.mts';
-import { insertNewActivities } from '../src/main/activities/activities.repository.mts';
+import { insertNewCompletedActivities } from '../src/main/completed-activities/completed-activities.repository.mts';
 
-import { activities, plans } from './activities.ts';
+import { completedActivities, plans } from './activities.ts';
 import { test as base, expect, type Page } from 'playwright/test';
 export { expect };
 
@@ -62,7 +62,7 @@ async function buildApp(directory: string) {
 async function launch(directory: string, use: (page: Page) => Promise<void>) {
   const db = await openDatabase(join(dataDirectories(directory).localData, 'pglite'), resolve('drizzle'));
   try {
-    await insertNewActivities(db, activities);
+    await insertNewCompletedActivities(db, completedActivities);
   } finally {
     await db.$client.close();
   }
@@ -105,7 +105,7 @@ export const test = base.extend<{ activityCount: number; open: (route: string) =
     },
     { scope: 'worker', timeout: 90000 },
   ],
-  activityCount: activities.length,
+  activityCount: completedActivities.length,
   page: async ({ desktop: page }, use) => {
     await use(page);
   },

@@ -1,12 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { distance as turfDistance } from '@turf/distance';
-import type { NewActivity } from '../src/main/activities/activities.repository.mts';
-import type { AdventurePlan } from '../src/shared/types/planning';
-import type { ActivityRoute } from '../src/shared/types/activity-route';
+import type { NewCompletedActivity } from '../src/main/completed-activities/completed-activities.repository.mts';
+import type { PlannedActivityPlan } from '../src/shared/types/planning';
+import type { CompletedActivityRoute } from '../src/shared/types/completed-activity-route';
 
 type Coordinate = [number, number];
 type Track = { type: 'cycling' | 'walking'; legs: Coordinate[][] };
-type Plan = { name: string; plan: AdventurePlan };
+type Plan = { name: string; plan: PlannedActivityPlan };
 
 function readRows<T>(name: string): T[] {
   return readFileSync('e2e-tests/' + name + '.jsonl', 'utf8')
@@ -15,7 +15,7 @@ function readRows<T>(name: string): T[] {
     .map((line) => JSON.parse(line));
 }
 
-function simulate({ type, legs }: Track, index: number): NewActivity {
+function simulate({ type, legs }: Track, index: number): NewCompletedActivity {
   const cycling = type === 'cycling';
   const hour = [7, 17, 9, 18, 6][index % 5];
   const beginTimestamp = Date.UTC(2026, 0, 1 + Math.floor((index * 365) / tracks.length), hour, (index * 17) % 60);
@@ -23,7 +23,7 @@ function simulate({ type, legs }: Track, index: number): NewActivity {
   let distance = 0,
     duration = 0,
     elevationGain = 0;
-  const features: ActivityRoute['features'] = legs.map((leg) => {
+  const features: CompletedActivityRoute['features'] = legs.map((leg) => {
     const timestamps: number[] = [],
       speeds: number[] = [],
       heartRates: number[] = [];
@@ -61,7 +61,7 @@ function simulate({ type, legs }: Track, index: number): NewActivity {
 }
 
 const tracks = readRows<Track>('routes');
-export const activities = tracks.map(simulate);
+export const completedActivities = tracks.map(simulate);
 
 // Route sources and attribution are documented in the E2E README.
 export const plans = readRows<Plan>('plans');

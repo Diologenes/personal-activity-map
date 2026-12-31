@@ -1,8 +1,8 @@
 import type { FeatureCollection, MultiLineString, Polygon } from 'geojson';
 import { LngLatBounds, type GeoJSONSource, type LngLat, type Point } from 'maplibre-gl';
-import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
-import type { AdventureRoute } from '../../../../shared/types/planning';
-import { activityRoutes } from '../../../map/activity-routes';
+import type { CompletedActivityListItem } from '../../../../shared/types/completed-activity-list-item';
+import type { PlannedActivityRoute } from '../../../../shared/types/planning';
+import { completedActivityRoutes } from '../../../map/completed-activity-routes';
 import type { EndpointElements } from '../../../map/route-endpoint-labels';
 import { getRouteBounds, RouteMap } from '../../../map/route-map';
 import { WaypointPopup } from '../../../map/waypoint-popup';
@@ -14,6 +14,7 @@ export class ActivityMap extends RouteMap {
   readonly #routeBounds = new Map<number, LngLatBounds>();
   readonly #explorer = new ExplorerOverlay(this.map);
   readonly #startPopup = new WaypointPopup();
+  #planningEnabled = false;
   #plannedRoutes?: FeatureCollection<MultiLineString>;
   #hovered?: RouteHit;
   #hasSingleRoute = false;
@@ -23,7 +24,7 @@ export class ActivityMap extends RouteMap {
     elements: EndpointElements,
     onLoad: () => void,
     onRouteClick: (activityId: number) => void,
-    onAdventureClick: (id: number) => void,
+    onPlannedActivityClick: (id: number) => void,
     createStartPopup: (location: LngLat, popup: WaypointPopup) => HTMLElement | undefined,
   ) {
     super(container, elements, 'top-right');
@@ -33,7 +34,7 @@ export class ActivityMap extends RouteMap {
     this.map.on('click', ({ point, lngLat, originalEvent }) => {
       this.closeStartPopup();
       const route = this.#routeAt(point);
-      if (route?.source === 'planned-routes') onAdventureClick(route.id);
+      if (route?.source === 'planned-routes') onPlannedActivityClick(route.id);
       else if (route) onRouteClick(route.id);
       else if (originalEvent.detail <= 1) {
         const content = createStartPopup(lngLat.wrap(), this.#startPopup);
@@ -60,7 +61,8 @@ export class ActivityMap extends RouteMap {
     this.#addPlannedLayer();
   }
 
-  setPlannedRoutes(routes: readonly AdventureRoute[]): void {
+  setPlannedRoutes(routes: readonly PlannedActivityRoute[], planningEnabled: boolean): void {
+    this.#planningEnabled = planningEnabled;
     if (this.#hovered?.source === 'planned-routes') this.#hoverRoute(undefined);
     if (!routes.length) {
       this.#plannedRoutes = undefined;
@@ -89,9 +91,9 @@ export class ActivityMap extends RouteMap {
     this.addRouteLayer('planned-routes', this.activeTheme.plannedRouteColorVariable, this.activeTheme.plannedRouteHoverColorVariable);
   }
 
-  setRoutes(activities: readonly ActivityListItem[]): void {
+  setRoutes(completedActivities: readonly CompletedActivityListItem[]): void {
     this.#routeBounds.clear();
-    const routes = activityRoutes(activities);
+    const routes = completedActivityRoutes(completedActivities);
     this.routes = routes;
     for (const { id, geometry } of routes.features) {
       this.#routeBounds.set(id, getRouteBounds(geometry));
@@ -99,13 +101,13 @@ export class ActivityMap extends RouteMap {
     void this.map.getSource<GeoJSONSource>('routes')?.setData(this.routes);
   }
 
-  showRoutes(activities: readonly ActivityListItem[], controls: HTMLElement, routeDetails?: HTMLElement): void {
+  showRoutes(completedActivities: readonly CompletedActivityListItem[], controls: HTMLElement, routeDetails?: HTMLElement): void {
     this.#hoverRoute(undefined);
-    this.#hasSingleRoute = activities.length === 1;
-    const ids = activities.map(({ id }) => id);
+    this.#hasSingleRoute = completedActivities.length === 1;
+    const ids = completedActivities.map(({ id }) => id);
 
     this.#filterRoutes(ids);
-    this.setEndpoints(this.#hasSingleRoute ? activities[0].simplifiedRoute : null);
+    this.setEndpoints(this.#hasSingleRoute ? completedActivities[0].simplifiedRoute : null);
     this.#fitVisibleRoutes(ids, controls, routeDetails);
   }
 
@@ -139,7 +141,7 @@ export class ActivityMap extends RouteMap {
         [x - 5, y - 5],
         [x + 5, y + 5],
       ],
-      { layers: this.#plannedRoutes ? ['planned-routes', 'routes'] : ['routes'] },
+      { layers: this.#planningEnabled && this.#plannedRoutes ? ['planned-routes', 'routes'] : ['routes'] },
     );
     return typeof route?.id === 'number' ? { source: route.source, id: route.id } : undefined;
   }

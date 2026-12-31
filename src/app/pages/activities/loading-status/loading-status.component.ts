@@ -1,9 +1,9 @@
 import { translate } from '@jsverse/transloco';
 import { Component, computed, inject, input } from '@angular/core';
 import { StatusBoxComponent } from '../../../components/status-box/status-box.component';
-import { ActivityService } from '../../../services/activity.service';
+import { CompletedActivityService } from '../../../services/completed-activity.service';
 
-export type ActivityLoadingState = 'loading' | 'importing' | 'deleting';
+export type CompletedActivityLoadingState = 'loading' | 'importing' | 'deleting';
 
 @Component({
   selector: 'app-activity-loading-status',
@@ -11,8 +11,8 @@ export type ActivityLoadingState = 'loading' | 'importing' | 'deleting';
   templateUrl: './loading-status.component.html',
 })
 export class LoadingStatusComponent {
-  readonly state = input.required<ActivityLoadingState>();
-  protected readonly importStatus = inject(ActivityService).importStatus;
+  readonly state = input.required<CompletedActivityLoadingState>();
+  protected readonly importStatus = inject(CompletedActivityService).importStatus;
 
   readonly title = computed(() => {
     switch (this.state()) {

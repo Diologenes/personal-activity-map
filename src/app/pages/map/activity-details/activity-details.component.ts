@@ -7,10 +7,10 @@ import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmToggle } from '@spartan-ng/helm/toggle';
 import { HlmDialogTitle } from '@spartan-ng/helm/dialog';
 import type { MultiLineString } from 'geojson';
-import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
+import type { CompletedActivityListItem } from '../../../../shared/types/completed-activity-list-item';
 import { StatusBoxComponent } from '../../../components/status-box/status-box.component';
 import { SettingsService } from '../../../services/settings.service';
-import { ActivityService } from '../../../services/activity.service';
+import { CompletedActivityService } from '../../../services/completed-activity.service';
 import { ActivityDetailMap, dialogRouteWeight } from '../activity-map/activity-detail-map';
 import { ActivityMetricsComponent } from '../../../components/activity-metrics/activity-metrics.component';
 import { PropertyValueComponent } from '../../../components/property-value/property-value.component';
@@ -44,10 +44,10 @@ import { RouteEndpointLabelsComponent } from '../route-endpoint-labels/route-end
   templateUrl: './activity-details.component.html',
 })
 export class ActivityDetailsComponent {
-  readonly activity = input.required<ActivityListItem>();
+  readonly activity = input.required<CompletedActivityListItem>();
   readonly theme = input.required<MapTheme>();
 
-  readonly #activityService = inject(ActivityService);
+  readonly #completedActivityService = inject(CompletedActivityService);
   private readonly container = viewChild<ElementRef<HTMLDivElement>>('mapContainer');
   private readonly tooltip = viewChild(ProfileTooltipComponent, { read: ElementRef<HTMLElement> });
   private readonly endpointLabels = viewChild(RouteEndpointLabelsComponent);
@@ -55,7 +55,7 @@ export class ActivityDetailsComponent {
 
   protected readonly route = resource({
     params: () => this.activity().id,
-    loader: ({ params }) => this.#activityService.getRoute(params),
+    loader: ({ params }) => this.#completedActivityService.getRoute(params),
     defaultValue: null,
   });
 
@@ -78,7 +78,7 @@ export class ActivityDetailsComponent {
   protected readonly settings = inject(SettingsService);
   protected readonly sections = resource({
     params: () => (this.settings.showUniqueSections() && this.activity().simplifiedRoute ? this.activity().id : undefined),
-    loader: ({ params }) => this.#activityService.getUniqueSections(params),
+    loader: ({ params }) => this.#completedActivityService.getUniqueSections(params),
   });
 
   constructor() {

@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { dataDirectories } from '../src/main/utils/data-directories.mts';
 import { openDatabase } from '../src/main/db/open-database.mts';
-import { insertNewActivities } from '../src/main/activities/activities.repository.mts';
+import { insertNewCompletedActivities } from '../src/main/completed-activities/completed-activities.repository.mts';
 
 const count = Number(process.argv[2] ?? 1000);
 if (!Number.isSafeInteger(count) || count < 1) throw new Error('Expected a positive activity count.');
@@ -55,7 +55,7 @@ function* randomRuns() {
 const directory = process.env.SEED_DB || join(dataDirectories(appDataDirectory()).localData, 'pglite');
 const db = await openDatabase(directory, fileURLToPath(new URL('../drizzle', import.meta.url)));
 try {
-  const added = await insertNewActivities(db, randomRuns());
+  const added = await insertNewCompletedActivities(db, randomRuns());
   console.log(`Added ${added} activities to ${directory}`);
 } finally {
   await db.$client.close();

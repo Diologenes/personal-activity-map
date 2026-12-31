@@ -77,26 +77,14 @@
   --radius: 0.5rem;
 
   /* Map label palette */
-  --color-map-label-house: #8c98ab;
-  --color-map-label-water: #93d9ef;
-  --color-map-label-water-halo: #102a38;
-  --color-map-label-poi: #9ca9bb;
-  --color-map-label-halo: #283344;
-  --color-map-label-place: #a5b1c3;
-  --color-map-label-major: #bfcbdb;
+  --color-map-label-water: var(--color-blue-300);
+  --color-map-label-halo: var(--color-indigo-900);
+  --color-map-label-major: var(--color-slate-300);
 
   /* Default map */
-  --map-label-major-default: var(--color-black);
-  --map-label-house-default: rgba(212, 177, 146, 1);
-  --map-label-water-default: #12576e;
-  --map-label-water-halo-default: #e7f7fa;
-  --map-label-poi-default: #666;
-  --map-label-halo-default: rgba(255, 255, 255, 0.75);
-  --map-label-place-default: hsl(0, 0%, 25%);
-  --map-label-country-default: hsl(0, 0%, 13%);
-  --map-path-default: var(--color-orange-50);
-  --map-path-dash-default: var(--color-stone-700);
-  --map-path-edge-default: var(--color-stone-600);
+  --map-label-water-default: var(--color-cyan-900);
+  --map-label-halo-default: color-mix(in srgb, var(--color-white) 75%, transparent);
+  --map-label-place-default: var(--color-neutral-700);
   --map-contour-default: var(--color-stone-600);
   --map-contour-halo-default: var(--color-stone-50);
   --map-hillshade-shadow-default: var(--color-neutral-600);
@@ -117,9 +105,6 @@
   --map-radius-outline-width-default: 2;
 
   /* Dark map */
-  --map-path-dark: var(--color-slate-300);
-  --map-path-dash-dark: var(--color-slate-800);
-  --map-path-edge-dark: var(--color-slate-950);
   --map-contour-dark: var(--color-slate-300);
   --map-contour-halo-dark: var(--color-slate-900);
   --map-hillshade-shadow-dark: var(--color-slate-950);
@@ -351,7 +336,7 @@ app-plan .waypoint-popup {
   color: var(--card-foreground);
   box-shadow: var(--shadow-lg);
 }
-.activity-map .waypoint-popup .maplibregl-popup-content:has(app-add-point-popup, app-start-adventure-popup) {
+.activity-map .waypoint-popup .maplibregl-popup-content:has(app-add-point-popup, app-start-planned-activity-popup) {
   --popover: var(--secondary);
   --popover-foreground: var(--secondary-foreground);
   --border: var(--border-light);

@@ -1,11 +1,11 @@
 import { computed, DestroyRef, inject, signal } from '@angular/core';
 import { translate } from '@jsverse/transloco';
 import { toast } from '@spartan-ng/brain/sonner';
-import type { AdventurePlan, Profile, Segment, Waypoint } from '../../../shared/types/planning';
+import type { PlannedActivityPlan, Profile, Segment, Waypoint } from '../../../shared/types/planning';
 import { splitSegment, type RouteHit } from './map/segment-split';
 import { withinLimit, type PlanAction } from './map/waypoint-radius';
 
-type RouteSnapshot = Pick<AdventurePlan, 'points' | 'segments'>;
+type RouteSnapshot = Pick<PlannedActivityPlan, 'points' | 'segments'>;
 
 function sameSegment(a: Segment, b: Segment): boolean {
   if (a === b) return true;
@@ -53,13 +53,13 @@ export class RouteEditor {
     return withinLimit(back, 'close') ? back : null;
   });
 
-  constructor(plan?: AdventurePlan, start?: Waypoint) {
+  constructor(plan?: PlannedActivityPlan, start?: Waypoint) {
     this.#history.push(plan ?? { points: [], segments: [] });
     if (plan) this.profile.set(plan.profile);
     else if (start) this.#commit([start], []);
   }
 
-  hasChanges(plan?: AdventurePlan): boolean {
+  hasChanges(plan?: PlannedActivityPlan): boolean {
     const { points, segments } = this.#current();
     if (!plan) return points.length > 0;
     if (plan.profile !== this.profile()) return true;

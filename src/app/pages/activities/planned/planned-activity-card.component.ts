@@ -3,10 +3,10 @@ import { RouterLink } from '@angular/router';
 import { toast } from '@spartan-ng/brain/sonner';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideDownload, lucideTrash } from '@ng-icons/lucide';
+import { lucideBox, lucideDownload, lucideTrash } from '@ng-icons/lucide';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmCard, HlmCardAction, HlmCardContent } from '@spartan-ng/helm/card';
-import type { AdventureSummary } from '../../../../shared/types/planning';
+import type { PlannedActivitySummary } from '../../../../shared/types/planning';
 import { PropertyValueComponent } from '../../../components/property-value/property-value.component';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
 import { SettingsService } from '../../../services/settings.service';
@@ -14,7 +14,7 @@ import { PlanDurationPipe } from '../../../pipes/plan-duration.pipe';
 
 @Component({
   selector: 'app-planned-activity-card',
-  providers: [provideIcons({ lucideDownload, lucideTrash })],
+  providers: [provideIcons({ lucideBox, lucideDownload, lucideTrash })],
   imports: [HlmButton, HlmCardAction, NgIcon, RouterLink, TranslocoPipe, HlmCard, HlmCardContent, PropertyValueComponent, ActivityStartPipe, PlanDurationPipe],
   host: { class: 'flex flex-1' },
   template: `
@@ -24,13 +24,17 @@ import { PlanDurationPipe } from '../../../pipes/plan-duration.pipe';
         <div class="flex flex-col gap-1 text-xs text-subtle-foreground">
           <span>#{{ index() }}</span>
           <div class="flex flex-wrap gap-2 font-semibold text-muted-foreground">
-            <time [attr.datetime]="item.createdAt.toISOString()">{{ item.createdAt.getTime() | activityStart }}</time>
+            <time [attr.datetime]="item.updatedAt.toISOString()">{{ item.updatedAt.getTime() | activityStart }}</time>
             <span aria-hidden="true">|</span>
             <span class="wrap-anywhere">{{ item.locationName || '—' }}</span>
           </div>
         </div>
         <h2 class="grow text-lg font-semibold wrap-anywhere">
-          <a [routerLink]="['/plan', item.id]" class="underline-offset-4 hover:underline">{{ item.name }}</a>
+          @if (planningEnabled()) {
+            <a [routerLink]="['/plan', item.id]" class="underline-offset-4 hover:underline">{{ item.name }}</a>
+          } @else {
+            {{ item.name }}
+          }
         </h2>
         <dl class="grid grid-cols-2 gap-3 text-sm tabular-nums sm:grid-cols-4 md:grid-cols-2">
           <div
@@ -56,16 +60,23 @@ import { PlanDurationPipe } from '../../../pipes/plan-duration.pipe';
             <ng-icon name="lucideTrash" aria-hidden="true" />
           </button>
         </div>
+        <footer class="flex min-w-0 items-center justify-end gap-1.5 border-t border-border pt-3 text-xs text-muted-foreground">
+          <span class="sr-only">{{ 'activities.importSource' | transloco }}</span>
+          <ng-icon name="lucideBox" class="shrink-0 text-gray-500" aria-hidden="true" />
+          <span class="truncate" [title]="item.creator">{{ item.creator || ('activities.unknown' | transloco) }}</span>
+        </footer>
       </div>
     </article>
   `,
 })
 export class PlannedActivityCardComponent {
-  readonly plan = input.required<AdventureSummary>();
+  readonly plan = input.required<PlannedActivitySummary>();
   readonly deleting = input.required<boolean>();
   readonly deleteRequested = output<void>();
   readonly index = input.required<number>();
-  protected readonly language = inject(SettingsService).language;
+  readonly #settings = inject(SettingsService);
+  protected readonly language = this.#settings.language;
+  protected readonly planningEnabled = this.#settings.planningEnabled;
   protected readonly exporting = signal(false);
 
   protected async exportGpx() {

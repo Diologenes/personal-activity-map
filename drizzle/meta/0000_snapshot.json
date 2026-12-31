@@ -4,8 +4,8 @@
   "version": "7",
   "dialect": "postgresql",
   "tables": {
-    "public.activities": {
-      "name": "activities",
+    "public.completed_activities": {
+      "name": "completed_activities",
       "schema": "",
       "columns": {
         "id": {
@@ -15,7 +15,7 @@
           "notNull": true,
           "identity": {
             "type": "always",
-            "name": "activities_id_seq",
+            "name": "completed_activities_id_seq",
             "schema": "public",
             "increment": "1",
             "startWith": "1",
@@ -180,13 +180,13 @@
       "foreignKeys": {},
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "activities_garmin_activity_id_unique": {
-          "name": "activities_garmin_activity_id_unique",
+        "completed_activities_garmin_activity_id_unique": {
+          "name": "completed_activities_garmin_activity_id_unique",
           "nullsNotDistinct": false,
           "columns": ["garmin_activity_id"]
         },
-        "activities_file_sha256_unique": {
-          "name": "activities_file_sha256_unique",
+        "completed_activities_file_sha256_unique": {
+          "name": "completed_activities_file_sha256_unique",
           "nullsNotDistinct": false,
           "columns": ["file_sha256"]
         }
@@ -195,8 +195,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.route_parts": {
-      "name": "route_parts",
+    "public.completed_activity_route_parts": {
+      "name": "completed_activity_route_parts",
       "schema": "",
       "columns": {
         "activity_id": {
@@ -213,8 +213,8 @@
         }
       },
       "indexes": {
-        "route_parts_activity_idx": {
-          "name": "route_parts_activity_idx",
+        "completed_activity_route_parts_activity_idx": {
+          "name": "completed_activity_route_parts_activity_idx",
           "columns": [
             {
               "expression": "activity_id",
@@ -228,8 +228,8 @@
           "method": "btree",
           "with": {}
         },
-        "route_parts_gist": {
-          "name": "route_parts_gist",
+        "completed_activity_route_parts_gist": {
+          "name": "completed_activity_route_parts_gist",
           "columns": [
             {
               "expression": "path",
@@ -245,10 +245,10 @@
         }
       },
       "foreignKeys": {
-        "route_parts_activity_id_activities_id_fk": {
-          "name": "route_parts_activity_id_activities_id_fk",
-          "tableFrom": "route_parts",
-          "tableTo": "activities",
+        "completed_activity_route_parts_activity_fk": {
+          "name": "completed_activity_route_parts_activity_fk",
+          "tableFrom": "completed_activity_route_parts",
+          "tableTo": "completed_activities",
           "columnsFrom": ["activity_id"],
           "columnsTo": ["id"],
           "onDelete": "cascade",
@@ -261,8 +261,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.adventures": {
-      "name": "adventures",
+    "public.planned_activities": {
+      "name": "planned_activities",
       "schema": "",
       "columns": {
         "id": {
@@ -272,7 +272,7 @@
           "notNull": true,
           "identity": {
             "type": "always",
-            "name": "adventures_id_seq",
+            "name": "planned_activities_id_seq",
             "schema": "public",
             "increment": "1",
             "startWith": "1",
@@ -288,14 +288,45 @@
           "primaryKey": false,
           "notNull": true
         },
+        "creator": {
+          "name": "creator",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'Waypoints'"
+        },
+        "location_name": {
+          "name": "location_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "meters": {
+          "name": "meters",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "speed": {
+          "name": "speed",
+          "type": "double precision",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "elevation_gain": {
+          "name": "elevation_gain",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
         "plan": {
           "name": "plan",
           "type": "jsonb",
           "primaryKey": false,
           "notNull": true
         },
-        "created_at": {
-          "name": "created_at",
+        "updated_at": {
+          "name": "updated_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,

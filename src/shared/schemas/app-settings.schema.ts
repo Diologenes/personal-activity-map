@@ -45,6 +45,13 @@ export const RoutingProviderSchema = z.enum(['none', 'demo', 'overpass', 'transi
 export type RoutingProvider = z.infer<typeof RoutingProviderSchema>;
 export type RoutingSettings = { provider: RoutingProvider; hasOverpassKey: boolean; hasTransitlandKey: boolean };
 
+export const MapMarkersSchema = z.object({
+  peaks: z.boolean().default(true),
+  pois: z.boolean().default(true),
+  parking: z.boolean().default(true),
+});
+export type MapMarkers = z.infer<typeof MapMarkersSchema>;
+
 export const AppSettingsSchema = z.looseObject({
   homePoint: WaypointSchema.nullable().catch(null),
   routePreferences: RoutePreferencesSchema.prefault({}),
@@ -53,6 +60,7 @@ export const AppSettingsSchema = z.looseObject({
   showPlanActivities: z.boolean().default(true),
   showUniqueSections: z.boolean().default(false),
   appTheme: AppThemeSchema.default('dark'),
+  mapMarkers: MapMarkersSchema.prefault({}),
   contours: z.boolean().default(false),
   hillshade: HillshadeSchema.prefault({}),
   mapTheme: MapThemeSchema.default('default'),

@@ -1,26 +1,26 @@
 import { groups, max, mean, rollup, sum } from 'd3-array';
-import type { ActivitySummary } from '../../../../shared/types/activity-list-item';
+import type { CompletedActivitySummary } from '../../../../shared/types/completed-activity-list-item';
 import { activityTotal } from '../../../utils/activity-total';
 
 export type MonthlyTotals = Map<number, { activityCount: number; activityDistance: number }>;
 
 const numberFormatter = new Intl.NumberFormat();
 
-function yearlyMetrics(activities: ActivitySummary[]) {
-  const distance = activityTotal(activities, 'distance');
+function yearlyMetrics(completedActivities: CompletedActivitySummary[]) {
+  const distance = activityTotal(completedActivities, 'distance');
   return {
     roundedDistance: distance === null ? null : Math.round(distance / 10) * 10,
-    totalDuration: activityTotal(activities, 'duration'),
-    activityCount: numberFormatter.format(activities.length),
-    averageDistance: mean(activities, (activity) => activity.distance) ?? null,
-    averageDuration: mean(activities, (activity) => activity.duration) ?? null,
-    longestDistance: max(activities, (activity) => activity.distance) ?? null,
-    longestDuration: max(activities, (activity) => activity.duration) ?? null,
+    totalDuration: activityTotal(completedActivities, 'duration'),
+    activityCount: numberFormatter.format(completedActivities.length),
+    averageDistance: mean(completedActivities, (activity) => activity.distance) ?? null,
+    averageDuration: mean(completedActivities, (activity) => activity.duration) ?? null,
+    longestDistance: max(completedActivities, (activity) => activity.distance) ?? null,
+    longestDuration: max(completedActivities, (activity) => activity.duration) ?? null,
   };
 }
 
-export function buildActivityStatistics(activities: readonly ActivitySummary[]) {
-  const datedActivities = activities.flatMap((activity) => {
+export function buildActivityStatistics(completedActivities: readonly CompletedActivitySummary[]) {
+  const datedActivities = completedActivities.flatMap((activity) => {
     if (activity.beginTimestamp === null) return [];
     const date = new Date(activity.beginTimestamp);
     if (Number.isNaN(date.getTime())) return [];

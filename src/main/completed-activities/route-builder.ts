@@ -1,5 +1,5 @@
 import type { Position } from 'geojson';
-import type { ActivityRoute, RouteMeasurements } from '../../shared/types/activity-route';
+import type { CompletedActivityRoute, RouteMeasurements } from '../../shared/types/completed-activity-route';
 
 export function validCoordinates(longitude: number, latitude: number) {
   return Math.abs(latitude) <= 90 && longitude >= -180 && longitude < 180;
@@ -12,7 +12,7 @@ export function toPosition(longitude: number, latitude: number, elevation?: numb
 
 // Keep every measurement aligned with its coordinate, including missing readings.
 export class RouteBuilder {
-  readonly features: ActivityRoute['features'] = [];
+  readonly features: CompletedActivityRoute['features'] = [];
   #coordinates: Position[] = [];
   #measurements: RouteMeasurements = { timestamps: [], speeds: [], heartRates: [] };
 

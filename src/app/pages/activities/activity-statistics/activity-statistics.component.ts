@@ -33,5 +33,5 @@ export class ActivityStatisticsComponent {
   // Disable slide animations when the system's reduced motion setting is enabled.
   protected readonly carouselOptions = { breakpoints: { '(prefers-reduced-motion: reduce)': { duration: 0 } } };
 
-  protected readonly statistics = computed(() => buildActivityStatistics(this.#appStore.visibleActivities()));
+  protected readonly statistics = computed(() => buildActivityStatistics(this.#appStore.visibleCompletedActivities()));
 }

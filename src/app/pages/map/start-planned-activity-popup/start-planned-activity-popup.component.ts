@@ -4,14 +4,14 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { HlmDropdownMenu, HlmDropdownMenuGroup, HlmDropdownMenuItem, HlmDropdownMenuSeparator } from '@spartan-ng/helm/dropdown-menu';
 
 @Component({
-  selector: 'app-start-adventure-popup',
+  selector: 'app-start-planned-activity-popup',
   imports: [TranslocoPipe, HlmDropdownMenu, HlmDropdownMenuGroup, HlmDropdownMenuItem, HlmDropdownMenuSeparator],
   host: { class: 'block', tabindex: '-1', '(focus)': 'focusMenu()', '(keydown.escape)': 'dismiss.emit()' },
   template: `
     <div hlmDropdownMenu [sideOffset]="0">
       <hlm-dropdown-menu-group>
         <button hlmDropdownMenuItem type="button" class="justify-between" (triggered)="start.emit()">
-          {{ 'map.startAdventureHere' | transloco }}
+          {{ 'map.startPlannedActivityHere' | transloco }}
         </button>
       </hlm-dropdown-menu-group>
       <hlm-dropdown-menu-separator role="separator" />
@@ -21,7 +21,7 @@ import { HlmDropdownMenu, HlmDropdownMenuGroup, HlmDropdownMenuItem, HlmDropdown
     </div>
   `,
 })
-export class StartAdventurePopupComponent {
+export class StartPlannedActivityPopupComponent {
   private readonly menu = viewChild.required(HlmDropdownMenu, { read: CdkMenu });
 
   protected focusMenu(): void {

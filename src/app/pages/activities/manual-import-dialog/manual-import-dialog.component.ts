@@ -3,7 +3,7 @@ import { Component, inject, signal } from '@angular/core';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmDialogClose, HlmDialogDescription, HlmDialogFooter, HlmDialogHeader, HlmDialogTitle } from '@spartan-ng/helm/dialog';
 import { HlmInput } from '@spartan-ng/helm/input';
-import { ActivityService } from '../../../services/activity.service';
+import { CompletedActivityService } from '../../../services/completed-activity.service';
 import { BrnDialogRef } from '@spartan-ng/brain/dialog';
 import { HlmField } from '@spartan-ng/helm/field';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -20,7 +20,7 @@ import { lucideDownload } from '@ng-icons/lucide';
 })
 export class ManualImportDialogComponent {
   readonly #dialogRef = inject(BrnDialogRef);
-  readonly #activityService = inject(ActivityService);
+  readonly #completedActivityService = inject(CompletedActivityService);
 
   protected readonly files = signal<FileList | null>(null);
 
@@ -28,6 +28,6 @@ export class ManualImportDialogComponent {
     const files = this.files();
     if (!files?.length) return;
     this.#dialogRef.close();
-    return this.#activityService.importFiles(Array.from(files));
+    return this.#completedActivityService.importFiles(Array.from(files));
   }
 }

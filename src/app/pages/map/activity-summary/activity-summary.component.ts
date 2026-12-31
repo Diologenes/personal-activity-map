@@ -2,7 +2,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { Component, input } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideRouteArrowRight, lucideRotateCwClock, lucideMountain, lucideCalendar, lucideMapPin } from '@ng-icons/lucide';
-import type { ActivitySummary } from '../../../../shared/types/activity-list-item';
+import type { CompletedActivitySummary } from '../../../../shared/types/completed-activity-list-item';
 import { ActivityDistancePipe } from '../../../pipes/activity-distance.pipe';
 import { ActivityDurationPipe } from '../../../pipes/activity-duration.pipe';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
@@ -15,5 +15,5 @@ import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
   templateUrl: './activity-summary.component.html',
 })
 export class ActivitySummaryComponent {
-  readonly activity = input.required<ActivitySummary>();
+  readonly activity = input.required<CompletedActivitySummary>();
 }

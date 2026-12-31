@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue } from '@spartan-ng/helm/select';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { HlmSlider } from '@spartan-ng/helm/slider';
-import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
+import type { CompletedActivityListItem } from '../../../../shared/types/completed-activity-list-item';
 import { AppStore } from '../../../app.store';
 import { ActivityStartPipe } from '../../../pipes/activity-start.pipe';
 import { SettingsService } from '../../../services/settings.service';
@@ -21,11 +21,10 @@ export class FilterComponent {
   readonly #mapTheme = inject(SettingsService).mapTheme;
   protected readonly tileColor = computed(() => `var(${mapThemes[this.#mapTheme()].explorerTileColorVariable})`);
   protected readonly tileOpacity = computed(() => `var(${mapThemes[this.#mapTheme()].explorerTileOpacityVariable})`);
-  readonly planningEnabled = input.required<boolean>();
   readonly showPlanned = model(false);
   readonly showTiles = model(false);
   readonly tileCount = input(0);
-  readonly filteredActivitiesChange = output<readonly ActivityListItem[]>();
+  readonly filteredActivitiesChange = output<readonly CompletedActivityListItem[]>();
   protected readonly routeWeights: readonly number[] = [0.5, 1, 2, 3, 4, 6];
 
   readonly #router = inject(Router);
@@ -41,7 +40,7 @@ export class FilterComponent {
   readonly #activityStart = new ActivityStartPipe();
 
   readonly #activityOptions = computed(() =>
-    this.#appStore.visibleActivities().map((activity) => {
+    this.#appStore.visibleCompletedActivities().map((activity) => {
       const { beginTimestamp, locationName, activityName } = activity;
       const year = beginTimestamp === null ? null : new Date(beginTimestamp).getFullYear();
       const hasDate = year !== null && !Number.isNaN(year);

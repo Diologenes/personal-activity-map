@@ -1,10 +1,12 @@
+import { Overlay, OVERLAY_DEFAULT_CONFIG } from '@angular/cdk/overlay';
 import { Component, inject } from '@angular/core';
 import { TranslocoPipe, translate } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCheck, lucideLayers } from '@ng-icons/lucide';
+import { lucideCheck, lucideLayers, lucideMountain, lucideEye, lucideCircleParking } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmButton } from '@spartan-ng/helm/button';
 import { HlmSlider } from '@spartan-ng/helm/slider';
+import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { hillshadeStrength, type MapTheme } from '../../../shared/schemas/app-settings.schema';
 import { SettingsService } from '../../services/settings.service';
@@ -15,13 +17,23 @@ import satellitePreview from './satellite.png';
 @Component({
   selector: 'app-map-style-control',
   host: { class: 'absolute right-4 bottom-10 z-10' },
-  providers: [provideIcons({ lucideCheck, lucideLayers })],
-  imports: [HlmButton, HlmSlider, HlmSwitch, NgIcon, TranslocoPipe],
+  providers: [
+    // Tooltips must share the native map menu's top layer.
+    Overlay,
+    { provide: OVERLAY_DEFAULT_CONFIG, useValue: { usePopover: true } },
+    provideIcons({ lucideCheck, lucideLayers, lucideMountain, lucideEye, lucideCircleParking }),
+  ],
+  imports: [HlmButton, HlmSlider, HlmSwitch, HlmTooltip, NgIcon, TranslocoPipe],
   templateUrl: './map-style-control.component.html',
   styleUrl: './map-style-control.component.css',
 })
 export class MapStyleControlComponent {
   protected readonly settings = inject(SettingsService);
+  protected readonly markers = [
+    { key: 'peaks', icon: 'lucideMountain' },
+    { key: 'pois', icon: 'lucideEye' },
+    { key: 'parking', icon: 'lucideCircleParking' },
+  ] as const;
   protected readonly strength = hillshadeStrength;
   protected readonly themes = [
     { value: 'default', label: 'settings.mapThemeLight', preview: defaultPreview },

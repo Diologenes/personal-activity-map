@@ -13,9 +13,9 @@
 </div>
 <div #sidebar class="absolute top-0 left-0 z-10 flex max-h-full w-[calc(var(--map-sidebar-width,17rem)+2rem)] flex-col gap-3 p-4 map-sidebar-layout">
   <section class="[container-type:scroll-state] map-sidebar-card scroll-pb-24 gap-6 pb-0! text-sm">
-    @if (saved(); as adventure) {
+    @if (saved(); as plannedActivity) {
       @if (editingName()) {
-        <form class="flex items-center gap-1" (submit)="$event.preventDefault(); renameAdventure()" (keydown.escape)="!saving() && editingName.set(false)">
+        <form class="flex items-center gap-1" (submit)="$event.preventDefault(); renamePlannedActivity()" (keydown.escape)="!saving() && editingName.set(false)">
           <input
             #renameInput
             hlmInput
@@ -23,9 +23,9 @@
             required
             [attr.aria-label]="'plan.name' | transloco"
             [disabled]="saving()"
-            [value]="adventureName()"
-            (input)="adventureName.set(renameInput.value)" />
-          <button hlmBtn type="submit" variant="ghost" size="icon-sm" [attr.aria-label]="'plan.saveName' | transloco" [disabled]="saving() || !adventureName().trim()">
+            [value]="plannedActivityName()"
+            (input)="plannedActivityName.set(renameInput.value)" />
+          <button hlmBtn type="submit" variant="ghost" size="icon-sm" [attr.aria-label]="'plan.saveName' | transloco" [disabled]="saving() || !plannedActivityName().trim()">
             <ng-icon name="lucideCheck" aria-hidden="true" />
           </button>
           <button hlmBtn type="button" variant="ghost" size="icon-sm" [attr.aria-label]="'common.cancel' | transloco" [disabled]="saving()" (click)="editingName.set(false)">
@@ -34,7 +34,7 @@
         </form>
       } @else {
         <div class="flex items-center gap-2">
-          <h2 class="min-w-0 text-lg font-semibold wrap-anywhere">{{ adventure.name }}</h2>
+          <h2 class="min-w-0 text-lg font-semibold wrap-anywhere">{{ plannedActivity.name }}</h2>
           <button
             hlmBtn
             type="button"
@@ -44,7 +44,7 @@
             [attr.aria-label]="'plan.rename' | transloco"
             [hlmTooltip]="'plan.rename' | transloco"
             [disabled]="saving()"
-            (click)="startRename(adventure.name)">
+            (click)="startRename(plannedActivity.name)">
             <ng-icon name="lucidePencil" aria-hidden="true" />
           </button>
         </div>
@@ -267,14 +267,14 @@
     <hlm-dialog-header>
       <h2 hlmDialogTitle>{{ 'plan.saveTitle' | transloco }}</h2>
     </hlm-dialog-header>
-    <form class="grid gap-5" (submit)="$event.preventDefault(); saveAdventure()">
+    <form class="grid gap-5" (submit)="$event.preventDefault(); savePlannedActivity()">
       <div class="grid gap-2">
-        <label for="adventure-name" class="text-sm font-medium">{{ 'plan.name' | transloco }}</label>
-        <input #nameInput hlmInput id="adventure-name" required [disabled]="saving()" [value]="adventureName()" (input)="adventureName.set(nameInput.value)" />
+        <label for="planned-activity-name" class="text-sm font-medium">{{ 'plan.name' | transloco }}</label>
+        <input #nameInput hlmInput id="planned-activity-name" required [disabled]="saving()" [value]="plannedActivityName()" (input)="plannedActivityName.set(nameInput.value)" />
       </div>
       <hlm-dialog-footer>
         <button hlmBtn hlmDialogClose type="button" variant="outline" [disabled]="saving()">{{ 'common.cancel' | transloco }}</button>
-        <button hlmBtn type="submit" [disabled]="saving() || !adventureName().trim()">{{ 'plan.save' | transloco }}</button>
+        <button hlmBtn type="submit" [disabled]="saving() || !plannedActivityName().trim()">{{ 'plan.save' | transloco }}</button>
       </hlm-dialog-footer>
     </form>
   </hlm-dialog-content>

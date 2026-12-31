@@ -1,19 +1,31 @@
-import type { DriveResult, AdventurePlan, AdventureRoute, AdventureSummary, SavedAdventure, Waypoint, Profile, RouteResult } from './planning';
-import type { GarminImportResult, FileImportResult } from './activity-import';
-import type { ActivityRoute, UniqueSections } from './activity-route';
-import type { AppTheme, DrivePreferences, RoutePreferences, Hillshade, Language, MapTheme, RemoteConfig, RoutingProvider, RoutingSettings } from '../schemas/app-settings.schema';
-import type { ActivityWithRouteJson } from './activity-list-item';
+import type { DriveResult, PlannedActivityPlan, PlannedActivityRoute, PlannedActivitySummary, PlannedActivity, Waypoint, Profile, RouteResult, Segment } from './planning';
+import type { GarminImportResult, FileImportResult } from './completed-activity-import';
+import type { CompletedActivityRoute, UniqueSections } from './completed-activity-route';
+import type {
+  AppTheme,
+  DrivePreferences,
+  RoutePreferences,
+  Hillshade,
+  MapMarkers,
+  Language,
+  MapTheme,
+  RemoteConfig,
+  RoutingProvider,
+  RoutingSettings,
+} from '../schemas/app-settings.schema';
+import type { CompletedActivityWithRouteJson } from './completed-activity-list-item';
 
 export type DesktopApi = {
   readonly isMac: boolean;
   planning: {
-    routes: () => Promise<AdventureRoute[]>;
-    list: (page: number) => Promise<{ items: AdventureSummary[]; total: number }>;
+    routes: () => Promise<PlannedActivityRoute[]>;
+    list: (page: number) => Promise<{ items: PlannedActivitySummary[]; total: number }>;
     delete: (id: number) => Promise<void>;
     exportGpx: (id: number) => Promise<boolean>;
-    get: (id: number) => Promise<SavedAdventure | null>;
+    get: (id: number) => Promise<PlannedActivity | null>;
     rename: (id: number, name: string) => Promise<void>;
-    save: (name: string, plan: AdventurePlan, id?: number) => Promise<number>;
+    importGpx: (name: string, track: Segment, creator: string) => Promise<number>;
+    save: (name: string, plan: PlannedActivityPlan, id?: number) => Promise<number>;
     drive: (home: Waypoint, start: Waypoint, preferences: DrivePreferences) => Promise<DriveResult>;
     route: (profile: Profile, locations: Waypoint[]) => Promise<RouteResult>;
   };
@@ -25,6 +37,7 @@ export type DesktopApi = {
       appTheme: AppTheme;
       hasGarminApiKey: boolean;
       language: Language;
+      mapMarkers: MapMarkers;
       contours: boolean;
       hillshade: Hillshade;
       mapTheme: MapTheme;
@@ -41,6 +54,7 @@ export type DesktopApi = {
     saveUniqueSections: (enabled: boolean) => Promise<void>;
     saveLanguage: (language: Language) => Promise<void>;
     saveAppTheme: (theme: AppTheme) => Promise<void>;
+    saveMapMarkers: (markers: MapMarkers) => Promise<void>;
     saveContours: (enabled: boolean) => Promise<void>;
     saveHillshade: (value: Hillshade) => Promise<void>;
     saveMapTheme: (theme: MapTheme) => Promise<void>;
@@ -48,11 +62,11 @@ export type DesktopApi = {
     openLicenses: () => Promise<void>;
     openLocalDataDirectory: () => Promise<void>;
   };
-  activities: {
+  completedActivities: {
     importGarmin: (onStatus: (status: string) => void) => Promise<GarminImportResult>;
     importFiles: (files: readonly File[], onStatus: (fileName: string) => void) => Promise<FileImportResult>;
-    list: () => Promise<ActivityWithRouteJson[]>;
-    getRoute: (id: number) => Promise<ActivityRoute | null>;
+    list: () => Promise<CompletedActivityWithRouteJson[]>;
+    getRoute: (id: number) => Promise<CompletedActivityRoute | null>;
     getUniqueSections: (id: number) => Promise<UniqueSections>;
     setHidden: (id: number, hideActivity: boolean) => Promise<void>;
     delete: (id: number) => Promise<void>;

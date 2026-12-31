@@ -7,6 +7,7 @@ import {
   type AppTheme,
   type RoutePreferences,
   type DrivePreferences,
+  type MapMarkers,
   type Hillshade,
   type Language,
   type MapTheme,
@@ -42,6 +43,10 @@ export class SettingsService {
 
   readonly #appTheme = signal<AppTheme>('dark');
   readonly appTheme = this.#appTheme.asReadonly();
+
+  readonly #mapMarkers = signal(defaultMapDesign.markers);
+  readonly mapMarkers = this.#mapMarkers.asReadonly();
+  readonly savingMapMarkers = signal(false);
 
   readonly #contours = signal(defaultMapDesign.contours);
   readonly contours = this.#contours.asReadonly();
@@ -91,6 +96,7 @@ export class SettingsService {
       this.#appTheme.set(settings.appTheme);
       this.#applyTheme(settings.appTheme);
       this.#mapTheme.set(settings.mapTheme);
+      this.#mapMarkers.set(settings.mapMarkers);
       this.#contours.set(settings.contours);
       this.#hillshade.set(settings.hillshade);
       this.#showPlanActivities.set(settings.showPlanActivities);
@@ -137,7 +143,21 @@ export class SettingsService {
   }
 
   mapDesign(routeWeight: number, theme = this.mapTheme()): MapDesign {
-    return { theme, routeWeight, contours: this.contours(), hillshade: this.hillshade() };
+    return { theme, routeWeight, markers: this.mapMarkers(), contours: this.contours(), hillshade: this.hillshade() };
+  }
+
+  async saveMapMarker(key: keyof MapMarkers, enabled: boolean) {
+    const markers = { ...this.mapMarkers(), [key]: enabled };
+    this.savingMapMarkers.set(true);
+    try {
+      await window.desktopApi.settings.saveMapMarkers(markers);
+      this.#mapMarkers.set(markers);
+    } catch (error) {
+      toast.error(translate('settings.themeSaveFailed'));
+      console.error(error);
+    } finally {
+      this.savingMapMarkers.set(false);
+    }
   }
 
   async saveContours(enabled: boolean) {

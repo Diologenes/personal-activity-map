@@ -26,7 +26,7 @@ export const SegmentSchema = z
 // Half-kilometer steps for walking, whole kilometers above 10 km/h.
 export const planSpeeds = [...Array.from({ length: 19 }, (_, i) => 1 + i * 0.5), ...Array.from({ length: 40 }, (_, i) => 11 + i)];
 
-export const AdventurePlanSchema = z
+export const PlannedActivityPlanSchema = z
   .object({
     points: z.array(WaypointSchema).min(2),
     locationName: z.string().trim().optional(),

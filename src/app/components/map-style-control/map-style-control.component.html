@@ -54,4 +54,23 @@
       <hlm-switch inputId="contours" [checked]="settings.contours()" [disabled]="settings.savingContours()" (checkedChange)="settings.saveContours($event)" />
     </div>
   </div>
+  <div class="mt-4 flex items-center justify-start gap-2 border-t border-border pt-4">
+    @for (marker of markers; track marker.key) {
+      @let label = 'settings.' + marker.key | transloco;
+      @let active = settings.mapMarkers()[marker.key];
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        size="icon"
+        class="border-border bg-card hover:bg-muted hover:text-card-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+        [attr.aria-label]="label"
+        [attr.aria-pressed]="active"
+        [hlmTooltip]="label"
+        [disabled]="settings.savingMapMarkers()"
+        (click)="settings.saveMapMarker(marker.key, !active)">
+        <ng-icon [name]="marker.icon" aria-hidden="true" />
+      </button>
+    }
+  </div>
 </section>

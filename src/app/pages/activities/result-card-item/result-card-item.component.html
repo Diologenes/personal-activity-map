@@ -26,11 +26,11 @@
     <dl [appActivityMetrics]="element" class="grid grid-cols-2 gap-x-3 gap-y-3 text-sm tabular-nums sm:grid-cols-4 md:grid-cols-3 lg:grid-cols-2" [class.hidden]="isHidden"></dl>
 
     <div hlmCardAction class="flex items-center gap-2 self-end-safe">
-      <button hlmToggle variant="outline" size="sm" [disabled]="actionsDisabled()" [state]="isHidden ? 'on' : 'off'" (stateChange)="setActivityHidden($event)">
+      <button hlmToggle variant="outline" size="sm" [disabled]="actionsDisabled()" [state]="isHidden ? 'on' : 'off'" (stateChange)="setCompletedActivityHidden($event)">
         <ng-icon [name]="!isHidden ? 'lucideEye' : 'lucideEyeOff'" />
         {{ !isHidden ? ('activities.hideActivity' | transloco) : ('activities.activityIsHidden' | transloco) }}
       </button>
-      <button hlmBtn size="icon-sm" variant="outline" [disabled]="actionsDisabled()" (click)="deleteActivity()">
+      <button hlmBtn size="icon-sm" variant="outline" [disabled]="actionsDisabled()" (click)="deleteCompletedActivity()">
         <ng-icon name="lucideTrash" />
       </button>
     </div>

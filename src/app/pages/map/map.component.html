@@ -17,7 +17,6 @@
     [hidden]="!hasActivities"
     class="z-10 col-start-1 row-start-1 p-4 sm:flex sm:max-h-full sm:min-h-0 sm:w-[calc(var(--map-sidebar-width)+2rem)] sm:flex-col sm:self-start">
     <app-filter
-      [planningEnabled]="planningEnabled()"
       [(showPlanned)]="showPlanned"
       [(showTiles)]="showTiles"
       [tileCount]="tiles()?.features.length ?? 0"

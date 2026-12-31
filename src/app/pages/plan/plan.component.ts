@@ -39,7 +39,7 @@ import { LngLat } from 'maplibre-gl';
 import { map, take } from 'rxjs';
 import { planDistance } from '../../../shared/plan-metrics';
 import { planSpeeds, ProfileSchema } from '../../../shared/schemas/planning.schema';
-import type { SavedAdventure, AdventurePlan } from '../../../shared/types/planning';
+import type { PlannedActivity, PlannedActivityPlan } from '../../../shared/types/planning';
 import { AppStore } from '../../app.store';
 import { ActivityDurationPipe } from '../../pipes/activity-duration.pipe';
 import { PlanDurationPipe } from '../../pipes/plan-duration.pipe';
@@ -107,12 +107,12 @@ import { WaypointBadgeComponent } from './waypoint-badge/waypoint-badge.componen
   styleUrl: './plan.component.css',
 })
 export class PlanComponent {
-  protected readonly saved = signal<SavedAdventure | undefined>(inject(ActivatedRoute).snapshot.data['adventure']);
+  protected readonly saved = signal<PlannedActivity | undefined>(inject(ActivatedRoute).snapshot.data['plannedActivity']);
   private readonly sidebar = viewChild.required<ElementRef<HTMLElement>>('sidebar');
   readonly #changes = inject(ChangeDetectorRef);
   readonly #map = signal<PlanMap | null>(null);
   protected readonly settings = inject(SettingsService);
-  readonly #activities = inject(AppStore).visibleActivities;
+  readonly #completedActivities = inject(AppStore).visibleCompletedActivities;
   private readonly markers = viewChildren<ElementRef<HTMLButtonElement>>('marker');
   private readonly popupHost = viewChild.required('popupHost', { read: ViewContainerRef });
   private readonly homeMarker = viewChild.required(HomePointMarkerComponent, { read: ElementRef<HTMLElement> });
@@ -163,14 +163,14 @@ export class PlanComponent {
 
   protected readonly saveOpen = signal(false);
   protected readonly saving = signal(false);
-  protected readonly adventureName = signal('');
+  protected readonly plannedActivityName = signal('');
   protected readonly editingName = signal(false);
 
   private readonly leaveDialog = viewChild.required(HlmAlertDialog);
 
   protected readonly hasChanges = computed(() => {
     const plan = this.saved()?.plan;
-    if (this.editingName() && this.adventureName().trim() !== this.saved()?.name) return true;
+    if (this.editingName() && this.plannedActivityName().trim() !== this.saved()?.name) return true;
     return (plan !== undefined && plan.speed !== this.speed()) || this.editor.hasChanges(plan);
   });
 
@@ -203,7 +203,7 @@ export class PlanComponent {
       const drive = this.drive();
       this.#map()?.setDrive(this.showDrive() && typeof drive !== 'string' ? drive : null);
     });
-    afterRenderEffect(() => this.#map()?.setActivities(this.#activities()));
+    afterRenderEffect(() => this.#map()?.setCompletedActivities(this.#completedActivities()));
     afterRenderEffect(() => this.#map()?.setActivitiesVisible(this.settings.showPlanActivities()));
     afterRenderEffect(() => this.#map()?.setLocked(this.busy()));
     afterRenderEffect(() => this.#map()?.setRouteHidden(this.routeHidden()));
@@ -241,20 +241,20 @@ export class PlanComponent {
   }
 
   protected startRename(name: string) {
-    this.adventureName.set(name);
+    this.plannedActivityName.set(name);
     this.editingName.set(true);
   }
 
-  protected renameAdventure() {
+  protected renamePlannedActivity() {
     const saved = this.saved();
-    const name = this.adventureName().trim();
+    const name = this.plannedActivityName().trim();
     if (!saved || !name || this.saving()) return;
     if (name === saved.name) {
       this.editingName.set(false);
       return;
     }
     // Keep unsaved route edits separate from the rename.
-    return this.persistAdventure(async () => {
+    return this.persistPlannedActivity(async () => {
       await window.desktopApi.planning.rename(saved.id, name);
       return { ...saved, name };
     });
@@ -262,32 +262,32 @@ export class PlanComponent {
 
   protected requestSave() {
     if (this.saved()) {
-      void this.saveAdventure();
+      void this.savePlannedActivity();
       return;
     }
     const location = this.#map()?.places.nameOf(this.points()[0]);
-    this.adventureName.set(location ? translate('plan.suggestedName', { location }) : '');
+    this.plannedActivityName.set(location ? translate('plan.suggestedName', { location }) : '');
     this.saveOpen.set(true);
   }
 
-  protected saveAdventure() {
-    const name = this.saved()?.name ?? this.adventureName().trim();
+  protected savePlannedActivity() {
+    const name = this.saved()?.name ?? this.plannedActivityName().trim();
     if (!name || !this.canSave()) return;
     const points = this.points();
-    const plan: AdventurePlan = {
+    const plan: PlannedActivityPlan = {
       points,
       segments: this.segments(),
       profile: this.profile(),
       speed: this.speed(),
       locationName: this.#map()?.places.nameOf(points[0]),
     };
-    return this.persistAdventure(async () => {
+    return this.persistPlannedActivity(async () => {
       const id = await window.desktopApi.planning.save(name, plan, this.saved()?.id);
       return { id, name, plan };
     });
   }
 
-  private async persistAdventure(save: () => Promise<SavedAdventure>) {
+  private async persistPlannedActivity(save: () => Promise<PlannedActivity>) {
     this.saving.set(true);
     try {
       this.saved.set(await save());

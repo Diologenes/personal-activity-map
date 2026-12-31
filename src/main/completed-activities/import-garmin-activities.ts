@@ -1,10 +1,10 @@
 import { access, mkdir } from 'node:fs/promises';
 import writeFileAtomic from 'write-file-atomic';
-import type { GarminImportResult } from '../../shared/types/activity-import';
+import type { GarminImportResult } from '../../shared/types/completed-activity-import';
 import { decryptApiKey } from '../settings/api-key';
 import { getSettings } from '../settings/settings.repository';
 import { withDatabase } from '../db/database';
-import { getExistingGarminActivityIds, insertNewActivities } from './activities.repository.mts';
+import { getExistingGarminActivityIds, insertNewCompletedActivities } from './completed-activities.repository.mts';
 import { readGarminArchives } from './garmin/garmin-archives';
 import type { GarminActivity } from './garmin/garmin-activity.schema';
 import { garminDownloadDirectory, getGarminArchivePath } from '../utils/paths';
@@ -59,7 +59,7 @@ export const importGarminActivities = async (reportStatus: (status: string) => v
 
     reportStatus('Reading activity archives ...');
     const archives = readGarminArchives(activities, reportStatus);
-    return { ok: true, importedCount: await withDatabase((db) => insertNewActivities(db, archives)) };
+    return { ok: true, importedCount: await withDatabase((db) => insertNewCompletedActivities(db, archives)) };
   } catch (error) {
     console.error('Activity import failed. %O', error);
     return { ok: false, code: 'import-failed' };

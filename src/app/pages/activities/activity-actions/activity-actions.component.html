@@ -35,7 +35,7 @@
     </div>
     <hlm-alert-dialog-footer>
       <button hlmAlertDialogCancel>{{ 'common.cancel' | transloco }}</button>
-      <button hlmAlertDialogAction variant="destructive" (click)="deleteAllActivities(downloads.checked()); deleteAllDialog.close()">
+      <button hlmAlertDialogAction variant="destructive" (click)="deleteAllCompletedActivities(downloads.checked()); deleteAllDialog.close()">
         <ng-icon name="lucideTrash" />
         {{ 'activities.deleteAllActivities' | transloco }}
       </button>

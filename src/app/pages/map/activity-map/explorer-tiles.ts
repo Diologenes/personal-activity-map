@@ -1,5 +1,5 @@
 import type { FeatureCollection, Polygon } from 'geojson';
-import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
+import type { CompletedActivityListItem } from '../../../../shared/types/completed-activity-list-item';
 
 // Fixed Web Mercator grid, independent of the current map zoom.
 const zoomLevel = 14;
@@ -35,9 +35,9 @@ function visit(tiles: Set<number>, x0: number, y0: number, x1: number, y1: numbe
   }
 }
 
-export function explorerTiles(activities: readonly Pick<ActivityListItem, 'simplifiedRoute'>[]): FeatureCollection<Polygon> {
+export function explorerTiles(completedActivities: readonly Pick<CompletedActivityListItem, 'simplifiedRoute'>[]): FeatureCollection<Polygon> {
   const tiles = new Set<number>();
-  for (const { simplifiedRoute } of activities) {
+  for (const { simplifiedRoute } of completedActivities) {
     for (const leg of simplifiedRoute?.coordinates ?? []) {
       let x = NaN;
       let y = NaN;

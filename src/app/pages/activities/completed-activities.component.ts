@@ -5,12 +5,12 @@ import { PageHeaderComponent } from '../../components/page-header/page-header.co
 import { PageTitleComponent } from '../../components/page-title/page-title.component';
 import { ActivityActionsComponent } from './activity-actions/activity-actions.component';
 import { ActivityStatisticsComponent } from './activity-statistics/activity-statistics.component';
-import { LoadingStatusComponent, type ActivityLoadingState } from './loading-status/loading-status.component';
+import { LoadingStatusComponent, type CompletedActivityLoadingState } from './loading-status/loading-status.component';
 import { ResultCardListComponent } from './result-card-list/result-card-list.component';
 import { StatusBoxComponent } from '../../components/status-box/status-box.component';
 
 @Component({
-  selector: 'app-activities',
+  selector: 'app-completed-activities',
   imports: [
     TranslocoPipe,
     ActivityActionsComponent,
@@ -21,16 +21,16 @@ import { StatusBoxComponent } from '../../components/status-box/status-box.compo
     ResultCardListComponent,
     StatusBoxComponent,
   ],
-  templateUrl: './activities.component.html',
+  templateUrl: './completed-activities.component.html',
 })
-export class ActivitiesComponent {
+export class CompletedActivitiesComponent {
   readonly #appStore = inject(AppStore);
 
   protected readonly activityStatus = this.#appStore.activityStatus;
-  protected readonly activities = this.#appStore.activities;
-  protected readonly visibleActivities = this.#appStore.visibleActivities;
+  protected readonly completedActivities = this.#appStore.completedActivities;
+  protected readonly visibleCompletedActivities = this.#appStore.visibleCompletedActivities;
 
-  protected readonly loadingState = computed<ActivityLoadingState | null>(() => {
+  protected readonly loadingState = computed<CompletedActivityLoadingState | null>(() => {
     if (this.#appStore.isImporting()) return 'importing';
     if (this.activityStatus() === 'loading') return 'loading';
     return this.#appStore.activityOperation() === 'delete-all' ? 'deleting' : null;

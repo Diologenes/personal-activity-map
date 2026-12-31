@@ -20,7 +20,7 @@ import { HlmDropdownMenu, HlmDropdownMenuGroup, HlmDropdownMenuItem, HlmDropdown
 import { ManualImportDialogComponent } from '../manual-import-dialog/manual-import-dialog.component';
 import { HlmDialogService } from '@spartan-ng/helm/dialog';
 import { AppStore } from '../../../app.store';
-import { ActivityService } from '../../../services/activity.service';
+import { CompletedActivityService } from '../../../services/completed-activity.service';
 
 @Component({
   selector: 'app-activity-actions',
@@ -50,14 +50,14 @@ import { ActivityService } from '../../../services/activity.service';
 })
 export class ActivityActionsComponent {
   readonly #hlmDialogService = inject(HlmDialogService);
-  readonly #activityService = inject(ActivityService);
+  readonly #completedActivityService = inject(CompletedActivityService);
   readonly #appStore = inject(AppStore);
 
   protected readonly actionsDisabled = this.#appStore.activityActionsDisabled;
   protected readonly garminDisabled = computed(() => this.#appStore.garminKeyStatus() !== 'configured');
 
   protected importGarmin() {
-    return this.#activityService.importGarmin();
+    return this.#completedActivityService.importGarmin();
   }
 
   protected openManualImportDialog() {
@@ -67,7 +67,7 @@ export class ActivityActionsComponent {
     });
   }
 
-  protected deleteAllActivities(deleteGarminDownloads: boolean) {
-    return this.#activityService.deleteActivities({ deleteGarminDownloads });
+  protected deleteAllCompletedActivities(deleteGarminDownloads: boolean) {
+    return this.#completedActivityService.deleteActivities({ deleteGarminDownloads });
   }
 }

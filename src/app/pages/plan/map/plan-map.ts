@@ -1,7 +1,7 @@
 import { Marker, type GeoJSONSource, type LngLat } from 'maplibre-gl';
-import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
-import type { AdventurePlan, Drive, Segment, Waypoint } from '../../../../shared/types/planning';
-import { activityRoutes } from '../../../map/activity-routes';
+import type { CompletedActivityListItem } from '../../../../shared/types/completed-activity-list-item';
+import type { PlannedActivityPlan, Drive, Segment, Waypoint } from '../../../../shared/types/planning';
+import { completedActivityRoutes } from '../../../map/completed-activity-routes';
 import { getRouteBounds, RouteMap } from '../../../map/route-map';
 import { WaypointPopup } from '../../../map/waypoint-popup';
 import type { PlanInteractions } from './plan-interactions';
@@ -11,7 +11,7 @@ import { canMove, waypointRadius } from './waypoint-radius';
 
 export class PlanMap extends RouteMap {
   readonly places = new WaypointPlaces(this.map);
-  #activities = activityRoutes([]);
+  #completedActivities = completedActivityRoutes([]);
   #showActivities = true;
   #drive: Drive | null = null;
   #locked = false;
@@ -51,7 +51,7 @@ export class PlanMap extends RouteMap {
     this.map.easeTo({ center, zoom: 14, offset: [sidebarWidth / 2, 0], animate: false });
   }
 
-  fitPlan(plan: AdventurePlan, sidebarWidth: number) {
+  fitPlan(plan: PlannedActivityPlan, sidebarWidth: number) {
     if (plan.locationName) this.places.remember(plan.points[0], plan.locationName);
     const bounds = getRouteBounds({ type: 'MultiLineString', coordinates: plan.segments.map((segment) => segment.geometry.coordinates) });
     for (const point of plan.points) bounds.extend([point.lon, point.lat]);
@@ -80,9 +80,9 @@ export class PlanMap extends RouteMap {
     void this.map.getSource<GeoJSONSource>('drive')?.setData(this.#driveData());
   }
 
-  setActivities(activities: readonly ActivityListItem[]): void {
-    this.#activities = activityRoutes(activities);
-    void this.map.getSource<GeoJSONSource>('past-activities')?.setData(this.#activities);
+  setCompletedActivities(completedActivities: readonly CompletedActivityListItem[]): void {
+    this.#completedActivities = completedActivityRoutes(completedActivities);
+    void this.map.getSource<GeoJSONSource>('past-activities')?.setData(this.#completedActivities);
   }
 
   setActivitiesVisible(visible: boolean): void {
@@ -101,7 +101,7 @@ export class PlanMap extends RouteMap {
     const styles = getComputedStyle(this.map.getContainer());
     const theme = this.activeTheme;
     if (!this.map.getSource('past-activities')) {
-      this.map.addSource('past-activities', { type: 'geojson', data: this.#activities });
+      this.map.addSource('past-activities', { type: 'geojson', data: this.#completedActivities });
     }
     this.map.addLayer(
       {

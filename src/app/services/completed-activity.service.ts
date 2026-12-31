@@ -1,9 +1,9 @@
 import { translate } from '@jsverse/transloco';
 import { inject, Injectable, signal } from '@angular/core';
 import { toast } from '@spartan-ng/brain/sonner';
-import type { ActivityListItem, ActivityWithRouteJson } from '../../shared/types/activity-list-item';
-import type { ActivityRoute } from '../../shared/types/activity-route';
-import type { FileImportErrorCode, GarminImportErrorCode } from '../../shared/types/activity-import';
+import type { CompletedActivityListItem, CompletedActivityWithRouteJson } from '../../shared/types/completed-activity-list-item';
+import type { CompletedActivityRoute } from '../../shared/types/completed-activity-route';
+import type { FileImportErrorCode, GarminImportErrorCode } from '../../shared/types/completed-activity-import';
 import { AppStore } from '../app.store';
 
 const garminImportErrorMessages: Record<GarminImportErrorCode, string> = {
@@ -23,9 +23,9 @@ const fileImportErrorMessages: Record<FileImportErrorCode, string> = {
   'read-failed': 'activities.readFailed',
 };
 
-const parseActivity = ({ simplifiedRoute, ...activity }: ActivityWithRouteJson): ActivityListItem => {
+const parseCompletedActivity = ({ simplifiedRoute, ...activity }: CompletedActivityWithRouteJson): CompletedActivityListItem => {
   try {
-    return { ...activity, simplifiedRoute: simplifiedRoute === null ? null : (JSON.parse(simplifiedRoute) as ActivityListItem['simplifiedRoute']) };
+    return { ...activity, simplifiedRoute: simplifiedRoute === null ? null : (JSON.parse(simplifiedRoute) as CompletedActivityListItem['simplifiedRoute']) };
   } catch (error) {
     console.error(`Could not read route for activity ${activity.id}.`, error);
     return { ...activity, simplifiedRoute: null };
@@ -33,15 +33,15 @@ const parseActivity = ({ simplifiedRoute, ...activity }: ActivityWithRouteJson):
 };
 
 @Injectable({ providedIn: 'root' })
-export class ActivityService {
+export class CompletedActivityService {
   readonly #appStore = inject(AppStore);
   readonly #importStatus = signal<string | undefined>(undefined);
   readonly importStatus = this.#importStatus.asReadonly();
 
-  async loadActivities() {
+  async loadCompletedActivities() {
     try {
-      const activities = await window.desktopApi.activities.list();
-      this.#appStore.setActivities(activities.map(parseActivity));
+      const completedActivities = await window.desktopApi.completedActivities.list();
+      this.#appStore.setCompletedActivities(completedActivities.map(parseCompletedActivity));
     } catch (error) {
       this.#appStore.markActivityLoadFailed();
       console.error('Could not load activities.', error);
@@ -50,9 +50,9 @@ export class ActivityService {
     }
   }
 
-  async getRoute(id: number): Promise<ActivityRoute | null> {
+  async getRoute(id: number): Promise<CompletedActivityRoute | null> {
     try {
-      return await window.desktopApi.activities.getRoute(id);
+      return await window.desktopApi.completedActivities.getRoute(id);
     } catch (error) {
       console.error(`Could not load route for activity ${id}.`, error);
       toast.error(translate('activities.originalRouteLoadFailed'));
@@ -61,13 +61,13 @@ export class ActivityService {
   }
 
   getUniqueSections(id: number) {
-    return window.desktopApi.activities.getUniqueSections(id);
+    return window.desktopApi.completedActivities.getUniqueSections(id);
   }
 
   async importGarmin() {
     if (this.#appStore.garminKeyStatus() !== 'configured') return false;
     return this.#runImport('activities.garminImportFailed', async () => {
-      const result = await window.desktopApi.activities.importGarmin((status) => this.#importStatus.set(status));
+      const result = await window.desktopApi.completedActivities.importGarmin((status) => this.#importStatus.set(status));
       if (!result.ok) {
         if (result.code === 'missing-api-key') this.#appStore.setGarminKeyStatus('missing');
         toast.error(translate(garminImportErrorMessages[result.code]));
@@ -83,7 +83,7 @@ export class ActivityService {
 
   importFiles(files: readonly File[]) {
     return this.#runImport('activities.fileImportFailed', async () => {
-      const result = await window.desktopApi.activities.importFiles(files, (fileName) => this.#importStatus.set(translate('activities.processingFile', { fileName })));
+      const result = await window.desktopApi.completedActivities.importFiles(files, (fileName) => this.#importStatus.set(translate('activities.processingFile', { fileName })));
       if (result.importedCount > 0) {
         await this.#refreshActivitiesAfterImport();
         this.#appStore.recordCompletedActivityImport();
@@ -126,18 +126,18 @@ export class ActivityService {
     this.#appStore.setActivityOperation(typeof target !== 'number' ? 'delete-all' : 'delete-one');
     try {
       if (typeof target !== 'number') {
-        await window.desktopApi.activities.deleteAll(target.deleteGarminDownloads);
-        this.#appStore.setActivities([]);
+        await window.desktopApi.completedActivities.deleteAll(target.deleteGarminDownloads);
+        this.#appStore.setCompletedActivities([]);
         toast.success(translate('activities.allActivitiesDeleted'));
       } else {
-        await window.desktopApi.activities.delete(target);
-        this.#appStore.removeActivity(target);
+        await window.desktopApi.completedActivities.delete(target);
+        this.#appStore.removeCompletedActivity(target);
         toast.success(translate('activities.activityDeleted'));
       }
       return true;
     } catch (error) {
       if (typeof target !== 'number') {
-        await this.loadActivities();
+        await this.loadCompletedActivities();
         toast.error(translate('activities.couldNotCompleteDeletion'));
         console.error(error);
       } else {
@@ -149,12 +149,12 @@ export class ActivityService {
     }
   }
 
-  async setActivityHidden(id: number, hideActivity: boolean) {
+  async setCompletedActivityHidden(id: number, hideActivity: boolean) {
     if (this.#appStore.activityActionsDisabled()) return false;
     this.#appStore.setActivityOperation('set-hidden');
     try {
-      await window.desktopApi.activities.setHidden(id, hideActivity);
-      this.#appStore.setActivityHidden(id, hideActivity);
+      await window.desktopApi.completedActivities.setHidden(id, hideActivity);
+      this.#appStore.setCompletedActivityHidden(id, hideActivity);
       return true;
     } catch (error) {
       console.error('Could not update activity visibility.', error);
@@ -166,7 +166,7 @@ export class ActivityService {
   }
 
   async #refreshActivitiesAfterImport() {
-    await this.loadActivities();
+    await this.loadCompletedActivities();
     if (this.#appStore.activityLoadFailed()) toast.error(translate('activities.refreshFailed'));
   }
 }

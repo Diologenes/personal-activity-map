@@ -1,0 +1,18 @@
+<hlm-dialog-header>
+  <h2 hlmDialogTitle>{{ 'plan.importGpx' | transloco }}</h2>
+  <p hlmDialogDescription>{{ 'plan.importHint' | transloco }}</p>
+</hlm-dialog-header>
+<form class="grid gap-5" (submit)="$event.preventDefault(); dialogRef.close(file())">
+  <hlm-field>
+    <label for="gpx-import-files" class="text-sm font-medium">{{ 'plan.gpxFile' | transloco }} (.gpx, .gpx.gz)</label>
+    <input #fileInput id="gpx-import-files" hlmInput type="file" accept=".gpx,.gpx.gz,.gz" required (change)="file.set(fileInput.files?.[0])" />
+  </hlm-field>
+
+  <hlm-dialog-footer>
+    <button hlmBtn hlmDialogClose type="button" variant="outline">{{ 'common.cancel' | transloco }}</button>
+    <button hlmBtn type="submit" [disabled]="!file()">
+      <ng-icon name="lucideDownload" />
+      {{ 'activities.import' | transloco }}
+    </button>
+  </hlm-dialog-footer>
+</form>

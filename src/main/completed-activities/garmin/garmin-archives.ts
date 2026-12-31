@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { getGarminArchivePath } from '../../utils/paths';
 import type { GarminActivity } from './garmin-activity.schema';
-import type { NewActivity } from '../activities.repository.mts';
+import type { NewCompletedActivity } from '../completed-activities.repository.mts';
 import { readFitActivity, summarizeFitFiles } from '../fit-activity-reader';
 
 const readActivityFromArchive = async (archivePath: string) => {
@@ -19,7 +19,7 @@ const readActivityFromArchive = async (archivePath: string) => {
   }
 };
 
-export async function* readGarminArchives(activities: readonly GarminActivity[], reportStatus: (status: string) => void): AsyncGenerator<NewActivity> {
+export async function* readGarminArchives(activities: readonly GarminActivity[], reportStatus: (status: string) => void): AsyncGenerator<NewCompletedActivity> {
   for (const { activityId, activityType, ...metadata } of activities) {
     reportStatus(`Reading Garmin activity ${activityId} ...`);
     const fit = await readActivityFromArchive(getGarminArchivePath(activityId));

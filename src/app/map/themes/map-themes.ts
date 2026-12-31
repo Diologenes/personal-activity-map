@@ -1,5 +1,5 @@
 import type { MapTheme } from '../../../shared/schemas/app-settings.schema';
-import type { LayerSpecification, StyleSpecification } from 'maplibre-gl';
+import type { StyleSpecification } from 'maplibre-gl';
 import defaultStyleJson from './map-style-default.json';
 import darkStyleJson from './map-style-dark.json';
 import satelliteStyleJson from './map-style-satellite.json';
@@ -10,16 +10,6 @@ const satelliteStyle = satelliteStyleJson as StyleSpecification;
 
 // All themes use the same vector tiles and fonts for labels.
 export const baseMapStyle: StyleSpecification = { ...defaultStyle, layers: [] };
-
-// MapLibre expects resolved colors in paint properties.
-export function resolveLayerColors(layer: LayerSpecification, styles: CSSStyleDeclaration): LayerSpecification {
-  if (!layer.paint) return layer;
-  const paint: Record<string, unknown> = { ...layer.paint };
-  for (const [key, value] of Object.entries(paint)) {
-    if (typeof value === 'string' && value.startsWith('var(')) paint[key] = styles.getPropertyValue(value.slice(4, -1)).trim();
-  }
-  return { ...layer, paint };
-}
 
 function mapTheme(theme: MapTheme, style: StyleSpecification) {
   const { layers, sources } = style;

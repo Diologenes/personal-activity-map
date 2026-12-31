@@ -1,7 +1,7 @@
 import { sql } from 'drizzle-orm';
-import { bigint, boolean, customType, doublePrecision, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
-import type { RouteMeasurements } from '../../shared/types/activity-route';
-import type { AdventurePlan, AdventureSummary } from '../../shared/types/planning';
+import { bigint, boolean, customType, foreignKey, doublePrecision, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import type { RouteMeasurements } from '../../shared/types/completed-activity-route';
+import type { PlannedActivityPlan } from '../../shared/types/planning';
 
 // One recording leg's timestamps, speeds and heart rates, plus elevation in metres.
 // A missing reading stays null so later values still line up with the GPS points.
@@ -12,7 +12,7 @@ type StoredMeasurements = RouteMeasurements & { elevations: (number | null)[] };
 // Separate lines keep the map from drawing a connection across a recording pause.
 const track = customType<{ data: string }>({ dataType: () => 'geometry(MultiLineString,4326)' });
 
-export const activities = pgTable('activities', {
+export const completedActivities = pgTable('completed_activities', {
   id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
   garminActivityId: bigint('garmin_activity_id', { mode: 'number' }).unique(),
   fileSha256: text('file_sha256').unique(),
@@ -49,22 +49,32 @@ export const activities = pgTable('activities', {
   preview: track('preview').generatedAlwaysAs(sql`simplify_route(route)`),
 });
 
-// Maintained by the index_route_parts trigger. Each row covers up to 64 GPS edges.
-const routePart = customType<{ data: string }>({ dataType: () => 'geography(LineString,4326)' });
-export const routeParts = pgTable(
-  'route_parts',
+// Maintained by the index_completed_activity_route_parts trigger. Each row covers up to 64 GPS edges.
+const completedActivityRoutePart = customType<{ data: string }>({ dataType: () => 'geography(LineString,4326)' });
+export const completedActivityRouteParts = pgTable(
+  'completed_activity_route_parts',
   {
-    activityId: integer('activity_id')
-      .notNull()
-      .references(() => activities.id, { onDelete: 'cascade' }),
-    path: routePart('path').notNull(),
+    activityId: integer('activity_id').notNull(),
+    path: completedActivityRoutePart('path').notNull(),
   },
-  (table) => [index('route_parts_activity_idx').on(table.activityId), index('route_parts_gist').using('gist', table.path)],
+  (table) => [
+    foreignKey({ name: 'completed_activity_route_parts_activity_fk', columns: [table.activityId], foreignColumns: [completedActivities.id] }).onDelete('cascade'),
+    index('completed_activity_route_parts_activity_idx').on(table.activityId),
+    index('completed_activity_route_parts_gist').using('gist', table.path),
+  ],
 );
 
-export const adventures = pgTable('adventures', {
+export const plannedActivities = pgTable('planned_activities', {
   id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
   name: text('name').notNull(),
-  plan: jsonb('plan').$type<AdventurePlan & Pick<AdventureSummary, 'meters' | 'elevationGain'>>().notNull(),
-  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  creator: text('creator').default('Waypoints').notNull(),
+  locationName: text('location_name'),
+  meters: doublePrecision('meters').notNull(),
+  speed: doublePrecision('speed').notNull(),
+  elevationGain: integer('elevation_gain'),
+  plan: jsonb('plan').$type<Pick<PlannedActivityPlan, 'points' | 'segments' | 'profile'>>().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => sql`now()`),
 });

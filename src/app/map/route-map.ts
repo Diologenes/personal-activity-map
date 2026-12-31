@@ -7,7 +7,7 @@ import { applyHillshade } from './hillshade';
 import { addRouteEndpointLabels, type EndpointElements } from './route-endpoint-labels';
 import { defaultMapDesign, type MapDesign } from './map-design';
 import { registerOutdoorIcons } from './themes/outdoor';
-import { baseMapStyle, mapThemes, resolveLayerColors, type MapThemeConfig } from './themes/map-themes';
+import { baseMapStyle, mapThemes, type MapThemeConfig } from './themes/map-themes';
 
 setWorkerUrl(workerUrl);
 
@@ -71,6 +71,7 @@ export abstract class RouteMap {
 
     if (previous.hillshade !== design.hillshade) applyHillshade(this.map, this.activeTheme, design.hillshade);
     if (previous.contours !== design.contours) applyContours(this.map, this.activeTheme, design.contours);
+    if (previous.markers !== design.markers) this.#applyMarkers();
     if (previous.routeWeight === design.routeWeight) return;
     for (const id of ['routes', 'planned-routes']) {
       if (this.map.getLayer(id)) this.map.setPaintProperty(id, 'line-width', this.#routeWidth());
@@ -92,6 +93,24 @@ export abstract class RouteMap {
     this.map.remove();
   }
 
+  #applyMarkers(): void {
+    const { peaks, pois, parking } = this.#design.markers;
+    const show = (id: string, visible: boolean) => this.map.setLayoutProperty(id, 'visibility', visible ? 'visible' : 'none');
+    show('mountain_label', peaks);
+    show('saddle_label', peaks);
+    show('outdoor_poi', pois);
+    show('poi_toilets', pois);
+    show('railway_station_label', pois);
+    show('poi_parking', parking);
+
+    // The shared name layer can also contain parking lots.
+    const labels = this.activeTheme.layers.find((layer) => layer.id === 'poi_label');
+    if (labels?.type === 'symbol' && labels.filter) {
+      show(labels.id, pois || parking);
+      this.map.setFilter(labels.id, pois === parking ? labels.filter : (['all', labels.filter, [parking ? '==' : '!=', 'class', 'parking']] as FilterSpecification));
+    }
+  }
+
   #applyTheme(previous?: MapThemeConfig): void {
     // Replacing the whole style would send every GPS point back to the worker.
     for (const id of this.map.getLayersOrder()) this.map.removeLayer(id);
@@ -105,9 +124,10 @@ export abstract class RouteMap {
 
     const styles = getComputedStyle(this.map.getContainer());
     registerOutdoorIcons(this.map, this.#design.theme, styles);
-    for (const layer of theme.layers) this.map.addLayer(resolveLayerColors(layer, styles));
+    for (const layer of theme.layers) this.map.addLayer(layer);
 
     applyHillshade(this.map, theme, this.#design.hillshade);
+    this.#applyMarkers();
     applyContours(this.map, theme, this.#design.contours);
     this.addRouteLayer('routes', theme.routeColorVariable, theme.routeHoverColorVariable, this.routeFilter);
     this.addOverlays();

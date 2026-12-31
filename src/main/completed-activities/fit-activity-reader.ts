@@ -1,5 +1,5 @@
 import { Decoder, Profile, Stream, type EventMesg, type RecordMesg } from '@garmin/fitsdk';
-import type { NewActivity } from './activities.repository.mts';
+import type { NewCompletedActivity } from './completed-activities.repository.mts';
 import { ActivityFileError } from './activity-file-error.ts';
 import { RouteBuilder, toPosition } from './route-builder.ts';
 
@@ -63,7 +63,7 @@ export const readFitActivity = (data: Buffer) => {
 // A Garmin archive can contain several FIT files for a single activity.
 export function summarizeFitFiles(files: ReturnType<typeof readFitActivity>[]) {
   const features = files.flatMap((file) => file.features);
-  const route: NewActivity['route'] = features.length ? { type: 'FeatureCollection', features } : null;
+  const route: NewCompletedActivity['route'] = features.length ? { type: 'FeatureCollection', features } : null;
   const sessions = files.flatMap((file) => file.sessions);
   const speeds = sessions.map((s) => s.enhancedMaxSpeed ?? s.maxSpeed).filter((v) => v !== undefined);
   const pulses = sessions.map((s) => s.maxHeartRate).filter((v) => v !== undefined);
@@ -86,7 +86,7 @@ export function summarizeFitFiles(files: ReturnType<typeof readFitActivity>[]) {
   };
 }
 
-export const readFitFile = (data: Buffer): NewActivity => {
+export const readFitFile = (data: Buffer): NewCompletedActivity => {
   let fit: ReturnType<typeof readFitActivity>;
   try {
     fit = readFitActivity(data);

@@ -11,3 +11,4 @@
 ## Colors
 
 - Always use CSS variables that reference existing colors in the project palette. Do not hard-code color values.
+- Exception: In `src/app/map/themes/map-style-*.json`, write every palette color as a literal `rgba(r, g, b, a)` with explicit alpha (`1` for opaque colors) so Maputnik can load each style directly. Never use CSS `var(...)` in these files.

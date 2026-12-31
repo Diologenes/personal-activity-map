@@ -8,24 +8,24 @@ import { HlmCard, HlmCardAction, HlmCardContent } from '@spartan-ng/helm/card';
 import { HlmToggle } from '@spartan-ng/helm/toggle';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { UpperCasePipe } from '@angular/common';
-import type { ActivityListItem } from '../../../../shared/types/activity-list-item';
+import type { CompletedActivityListItem } from '../../../../shared/types/completed-activity-list-item';
 import { lucideBox, lucideEye, lucideEyeOff, lucideTrash } from '@ng-icons/lucide';
-import { ActivityService } from '../../../services/activity.service';
+import { CompletedActivityService } from '../../../services/completed-activity.service';
 import { toast } from '@spartan-ng/brain/sonner';
 
 @Component({
-  selector: 'app-activities-result-card-item',
+  selector: 'app-completed-activities-result-card-item',
   imports: [ActivityMetricsComponent, RouterLink, TranslocoPipe, ActivityStartPipe, HlmButton, HlmCard, HlmCardAction, HlmCardContent, HlmToggle, NgIcon, UpperCasePipe],
   host: { class: 'flex flex-1' },
   providers: [provideIcons({ lucideBox, lucideTrash, lucideEyeOff, lucideEye })],
   templateUrl: './result-card-item.component.html',
 })
 export class ResultCardItemComponent {
-  readonly #activityService = inject(ActivityService);
+  readonly #completedActivityService = inject(CompletedActivityService);
 
   readonly index = input.required<number>();
   readonly actionsDisabled = input.required<boolean>();
-  readonly activity = input.required<ActivityListItem>();
+  readonly activity = input.required<CompletedActivityListItem>();
 
   protected readonly device = computed(() => {
     const { deviceManufacturer, deviceName } = this.activity();
@@ -36,16 +36,16 @@ export class ResultCardItemComponent {
     return model ? brand + ' ' + model : brand;
   });
 
-  protected deleteActivity() {
-    return this.#activityService.deleteActivities(this.activity().id);
+  protected deleteCompletedActivity() {
+    return this.#completedActivityService.deleteActivities(this.activity().id);
   }
 
-  protected async setActivityHidden(state: 'on' | 'off') {
+  protected async setCompletedActivityHidden(state: 'on' | 'off') {
     const { id, hideActivity } = this.activity();
     const hidden = state === 'on';
     if (hidden === hideActivity) return;
 
-    await this.#activityService.setActivityHidden(id, hidden);
+    await this.#completedActivityService.setCompletedActivityHidden(id, hidden);
     toast.success(hidden ? translate('activities.hiddenFromStatisticsAndMap') : translate('activities.activityIsNowVisible'));
   }
 }

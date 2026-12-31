@@ -2,7 +2,7 @@ import { app, BrowserWindow, dialog, shell } from 'electron';
 import squirrelStartup from 'electron-squirrel-startup';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { registerActivitiesIpc } from './main/ipc/activities';
+import { registerCompletedActivitiesIpc } from './main/ipc/completed-activities';
 import { registerPlanningIpc } from './main/ipc/planning';
 import { registerSettingsIpc } from './main/ipc/settings';
 import { loadRemoteConfig } from './main/settings/remote-config';
@@ -131,7 +131,7 @@ if (!squirrelStartup && !app.requestSingleInstanceLock()) {
 
     registerSettingsIpc(remoteConfig);
     registerPlanningIpc(remoteConfig);
-    registerActivitiesIpc();
+    registerCompletedActivitiesIpc();
     createWindow();
 
     app.on('activate', () => {

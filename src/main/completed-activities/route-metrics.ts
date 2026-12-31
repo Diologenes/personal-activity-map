@@ -1,8 +1,8 @@
 import { distance as turfDistance } from '@turf/distance';
-import type { ActivityRoute } from '../../shared/types/activity-route';
+import type { CompletedActivityRoute } from '../../shared/types/completed-activity-route';
 
 // Derive summaries and fill missing point speeds without bridging recording gaps.
-export function deriveRouteMetrics(features: ActivityRoute['features']) {
+export function deriveRouteMetrics(features: CompletedActivityRoute['features']) {
   let distance = 0;
   let beginTimestamp: number | null = null;
   let maxSpeed: number | null = null;

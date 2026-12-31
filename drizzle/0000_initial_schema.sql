@@ -14,8 +14,8 @@ LANGUAGE sql IMMUTABLE STRICT AS $$
   FROM ST_Dump(track)
 $$;
 --> statement-breakpoint
-CREATE TABLE "activities" (
-	"id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "activities_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
+CREATE TABLE "completed_activities" (
+	"id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "completed_activities_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
 	"garmin_activity_id" bigint,
 	"file_sha256" text,
 	"activity_type" text NOT NULL,
@@ -40,32 +40,32 @@ CREATE TABLE "activities" (
 	"route" geometry(MultiLineString,4326),
 	"preview" geometry(MultiLineString,4326) GENERATED ALWAYS AS (simplify_route(route)) STORED,
 	"measurements" jsonb,
-	CONSTRAINT "activities_garmin_activity_id_unique" UNIQUE("garmin_activity_id"),
-	CONSTRAINT "activities_file_sha256_unique" UNIQUE("file_sha256")
+	CONSTRAINT "completed_activities_garmin_activity_id_unique" UNIQUE("garmin_activity_id"),
+	CONSTRAINT "completed_activities_file_sha256_unique" UNIQUE("file_sha256")
 );
 --> statement-breakpoint
 -- A whole route can span a city. Index short stretches so a 25 m lookup
 -- only needs to check nearby edges, even when many routes overlap.
-CREATE TABLE route_parts (
+CREATE TABLE completed_activity_route_parts (
   activity_id integer NOT NULL,
   path geography(LineString,4326) NOT NULL,
-  CONSTRAINT route_parts_activity_id_activities_id_fk FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE CASCADE
+  CONSTRAINT completed_activity_route_parts_activity_fk FOREIGN KEY (activity_id) REFERENCES completed_activities(id) ON DELETE CASCADE
 );
 --> statement-breakpoint
-CREATE INDEX route_parts_activity_idx ON route_parts (activity_id);
+CREATE INDEX completed_activity_route_parts_activity_idx ON completed_activity_route_parts (activity_id);
 --> statement-breakpoint
-CREATE INDEX route_parts_gist ON route_parts USING gist (path);
+CREATE INDEX completed_activity_route_parts_gist ON completed_activity_route_parts USING gist (path);
 --> statement-breakpoint
-CREATE FUNCTION index_route_parts() RETURNS trigger
+CREATE FUNCTION index_completed_activity_route_parts() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
   IF TG_OP = 'UPDATE' THEN
-    DELETE FROM route_parts WHERE activity_id = NEW.id;
+    DELETE FROM completed_activity_route_parts WHERE activity_id = NEW.id;
   END IF;
 
   -- Group consecutive edges in batches of 64 within each recording leg.
   -- Each batch shares its endpoint with the next, so no distance is lost.
-  INSERT INTO route_parts (activity_id, path)
+  INSERT INTO completed_activity_route_parts (activity_id, path)
   SELECT NEW.id, ST_MakeLine(edge.geom ORDER BY edge.path[2])::geography
   FROM ST_DumpSegments(NEW.route) AS edge
   GROUP BY edge.path[1], (edge.path[2] - 1) / 64;
@@ -73,8 +73,8 @@ BEGIN
 END
 $$;
 --> statement-breakpoint
-CREATE TRIGGER index_route_parts AFTER INSERT OR UPDATE OF route ON activities
-FOR EACH ROW EXECUTE FUNCTION index_route_parts();
+CREATE TRIGGER index_completed_activity_route_parts AFTER INSERT OR UPDATE OF route ON completed_activities
+FOR EACH ROW EXECUTE FUNCTION index_completed_activity_route_parts();
 --> statement-breakpoint
 -- Split long edges into pieces of at most 10 m, keeping pauses separate.
 CREATE FUNCTION sample_route(track geometry)
@@ -102,12 +102,12 @@ CREATE FUNCTION unique_sections(selected_id integer)
 RETURNS TABLE (geometry json, percentage integer)
 LANGUAGE sql STABLE AS $$
   WITH samples AS (
-    SELECT * FROM sample_route((SELECT route FROM activities WHERE id = selected_id))
+    SELECT * FROM sample_route((SELECT route FROM completed_activities WHERE id = selected_id))
   ), unmatched AS (
     -- Any other track within 25 m counts, including crossings and hidden activities.
     SELECT * FROM samples AS sample
     WHERE NOT EXISTS (
-      SELECT FROM route_parts AS other
+      SELECT FROM completed_activity_route_parts AS other
       WHERE other.activity_id <> selected_id
         AND ST_DWithin(other.path, sample.midpoint, 25, false)
     )
@@ -128,9 +128,14 @@ LANGUAGE sql STABLE AS $$
 $$;
 
 --> statement-breakpoint
-CREATE TABLE "adventures" (
-	"id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "adventures_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
+CREATE TABLE "planned_activities" (
+	"id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "planned_activities_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
 	"name" text NOT NULL,
+	"creator" text DEFAULT 'Waypoints' NOT NULL,
+	"location_name" text,
+	"meters" double precision NOT NULL,
+	"speed" double precision NOT NULL,
+	"elevation_gain" integer,
 	"plan" jsonb NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );

@@ -1,6 +1,6 @@
 import type { MultiLineString } from 'geojson';
 
-export type ActivitySummary = {
+export type CompletedActivitySummary = {
   importSource: string;
   id: number;
   activityType: string;
@@ -19,10 +19,10 @@ export type ActivitySummary = {
   hideActivity: boolean;
 };
 
-export type ActivityListItem = ActivitySummary & {
+export type CompletedActivityListItem = CompletedActivitySummary & {
   simplifiedRoute: MultiLineString | null;
 };
 
-export type ActivityWithRouteJson = ActivitySummary & {
+export type CompletedActivityWithRouteJson = CompletedActivitySummary & {
   simplifiedRoute: string | null;
 };

@@ -6,7 +6,7 @@ import { isDevMode, inject, provideAppInitializer, type ApplicationConfig } from
 import { provideRouter, withComponentInputBinding, withHashLocation } from '@angular/router';
 import { provideSpartanHlm } from '@spartan-ng/helm/utils';
 import { routes } from './app.routes';
-import { ActivityService } from './services/activity.service';
+import { CompletedActivityService } from './services/completed-activity.service';
 import { SettingsService } from './services/settings.service';
 
 export const appConfig: ApplicationConfig = {
@@ -19,7 +19,7 @@ export const appConfig: ApplicationConfig = {
       transloco.setTranslation(en, 'en');
       transloco.setTranslation(de, 'de');
       transloco.setTranslation(fr, 'fr');
-      void inject(ActivityService).loadActivities();
+      void inject(CompletedActivityService).loadCompletedActivities();
       return inject(SettingsService).loadSettings();
     }),
   ],

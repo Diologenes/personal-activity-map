@@ -1,6 +1,6 @@
-@let activityCount = activities().length;
+@let activityCount = completedActivities().length;
 @let hasActivities = activityCount > 0;
-@let visibleActivityCount = visibleActivities().length;
+@let visibleActivityCount = visibleCompletedActivities().length;
 @let activityCountLabel = (activityCount === 1 ? 'activities.importedOne' : 'activities.importedMany') | transloco: { count: activityCount };
 
 <section class="mx-auto flex w-full max-w-(--page-max-width) flex-col">
@@ -19,6 +19,6 @@
     @if (visibleActivityCount > 0) {
       <app-activity-statistics />
     }
-    <app-activities-result-card-list />
+    <app-completed-activities-result-card-list />
   </section>
 </section>

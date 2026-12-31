@@ -33,32 +33,27 @@ import { SettingsService } from './services/settings.service';
                 </a>
               </li>
               <li hlmNavigationMenuItem>
-                @if (planningEnabled()) {
-                  <button hlmNavigationMenuTrigger type="button" align="center" [attr.data-active]="completedActive() || plannedActive() || planActive()">
-                    <ng-icon name="lucidePersonEllipse" size="20" aria-hidden="true" />
-                    <span data-nav-label>{{ 'common.activities' | transloco }}</span>
-                  </button>
-                  <hlm-navigation-menu-content *hlmNavigationMenuPortal>
+                <button hlmNavigationMenuTrigger type="button" align="center" [attr.data-active]="completedActive() || plannedActive() || planActive()">
+                  <ng-icon name="lucidePersonEllipse" size="20" aria-hidden="true" />
+                  <span data-nav-label>{{ 'common.activities' | transloco }}</span>
+                </button>
+                <hlm-navigation-menu-content *hlmNavigationMenuPortal>
+                  @if (planningEnabled()) {
                     <a hlmNavigationMenuLink data-featured routerLink="/plan" [active]="planActive()" (click)="menu.close()">
                       <ng-icon name="lucidePlus" size="30" aria-hidden="true" />
                       <span>{{ 'plan.new' | transloco }}</span>
                       <small>{{ 'nav.newDescription' | transloco }}</small>
                     </a>
-                    <a hlmNavigationMenuLink routerLink="/activities" [active]="completedActive()" (click)="menu.close()">
-                      <span>{{ 'nav.completed' | transloco }}</span>
-                      <small>{{ 'nav.completedDescription' | transloco }}</small>
-                    </a>
-                    <a hlmNavigationMenuLink routerLink="/activities/planned" [active]="plannedActive()" (click)="menu.close()">
-                      <span>{{ 'nav.planned' | transloco }}</span>
-                      <small>{{ 'nav.plannedDescription' | transloco }}</small>
-                    </a>
-                  </hlm-navigation-menu-content>
-                } @else {
+                  }
                   <a hlmNavigationMenuLink routerLink="/activities" [active]="completedActive()" (click)="menu.close()">
-                    <ng-icon name="lucidePersonEllipse" size="20" aria-hidden="true" />
-                    <span data-nav-label>{{ 'common.activities' | transloco }}</span>
+                    <span>{{ 'nav.completed' | transloco }}</span>
+                    <small>{{ 'nav.completedDescription' | transloco }}</small>
                   </a>
-                }
+                  <a hlmNavigationMenuLink routerLink="/activities/planned" [active]="plannedActive()" (click)="menu.close()">
+                    <span>{{ 'nav.planned' | transloco }}</span>
+                    <small>{{ 'nav.plannedDescription' | transloco }}</small>
+                  </a>
+                </hlm-navigation-menu-content>
               </li>
               <li hlmNavigationMenuItem>
                 <a hlmNavigationMenuLink routerLink="/settings" [active]="settingsActive()" (click)="menu.close()">
