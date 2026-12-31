@@ -14,6 +14,8 @@ import {
   lucidePersonWalkingCane,
   lucideEye,
   lucideEyeOff,
+  lucideMountain,
+  lucideShip,
   lucideRoad,
   lucideUndo,
   lucideRedo,
@@ -36,7 +38,7 @@ import { HlmTooltip } from '@spartan-ng/helm/tooltip';
 import { LngLat } from 'maplibre-gl';
 import { map, take } from 'rxjs';
 import { planDistance } from '../../../shared/plan-metrics';
-import { planSpeeds } from '../../../shared/schemas/planning.schema';
+import { planSpeeds, ProfileSchema } from '../../../shared/schemas/planning.schema';
 import type { SavedAdventure, AdventurePlan } from '../../../shared/types/planning';
 import { AppStore } from '../../app.store';
 import { ActivityDurationPipe } from '../../pipes/activity-duration.pipe';
@@ -67,6 +69,8 @@ import { WaypointBadgeComponent } from './waypoint-badge/waypoint-badge.componen
       lucidePersonWalkingCane,
       lucideEye,
       lucideEyeOff,
+      lucideMountain,
+      lucideShip,
       lucideRoad,
       lucideUndo,
       lucideRedo,
@@ -113,7 +117,8 @@ export class PlanComponent {
   private readonly popupHost = viewChild.required('popupHost', { read: ViewContainerRef });
   private readonly homeMarker = viewChild.required(HomePointMarkerComponent, { read: ElementRef<HTMLElement> });
   private readonly container = viewChild.required<ElementRef<HTMLDivElement>>('container');
-  protected readonly profiles = ['bicycle', 'pedestrian'] as const;
+  protected readonly profiles = ProfileSchema.options;
+  protected readonly profileIcons = { asphalt: 'lucideRoad', cycleway: 'lucidePersonCycling', bicycle: 'lucideMountain', pedestrian: 'lucidePersonWalking' };
   readonly #location = inject(Router).currentNavigation()?.extras.info;
   readonly #start = this.#location instanceof LngLat ? this.#location : undefined;
   protected readonly editor = new RouteEditor(this.saved()?.plan, this.#start && { lon: this.#start.lng, lat: this.#start.lat });
@@ -134,6 +139,7 @@ export class PlanComponent {
     return 'lucidePersonCycling';
   });
   protected readonly speedLabel = computed(() => this.speed().toLocaleString(this.settings.language()));
+  protected readonly hasFerry = computed(() => this.segments().some((segment) => segment.ferryRanges?.length));
   protected readonly mixedProfiles = computed(() => this.segments().some((leg) => leg.profile !== this.profile()));
   protected readonly elevation = computed(() => planElevation(this.segments()));
   private readonly tooltip = viewChild.required(ProfileTooltipComponent, { read: ElementRef<HTMLElement> });

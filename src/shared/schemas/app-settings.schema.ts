@@ -10,6 +10,12 @@ export type MapTheme = z.infer<typeof MapThemeSchema>;
 export const AppThemeSchema = z.enum(['light', 'dark']);
 export type AppTheme = z.infer<typeof AppThemeSchema>;
 
+export const RoutePreferencesSchema = z.object({
+  avoidFerries: z.boolean().default(false),
+  avoidSteps: z.boolean().default(false),
+});
+export type RoutePreferences = z.infer<typeof RoutePreferencesSchema>;
+
 export const DrivePreferencesSchema = z.object({
   avoidHighways: z.boolean().default(false),
   avoidFerries: z.boolean().default(false),
@@ -41,6 +47,7 @@ export type RoutingSettings = { provider: RoutingProvider; hasOverpassKey: boole
 
 export const AppSettingsSchema = z.looseObject({
   homePoint: WaypointSchema.nullable().catch(null),
+  routePreferences: RoutePreferencesSchema.prefault({}),
   drivePreferences: DrivePreferencesSchema.prefault({}),
   language: LanguageSchema.catch('en'),
   showPlanActivities: z.boolean().default(true),

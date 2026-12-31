@@ -50,3 +50,19 @@
     }
   }
 </section>
+<section class="mt-8 border-t border-border pt-5" aria-labelledby="route-options">
+  <h3 id="route-options" class="font-semibold">{{ 'settings.routeOptions' | transloco }}</h3>
+  <p class="mt-2 text-muted-foreground">{{ 'plan.profileHint' | transloco }}</p>
+  <div class="mt-5 grid gap-4">
+    @for (option of routeOptions; track option) {
+      <div class="flex items-center gap-3">
+        <hlm-switch
+          [inputId]="option"
+          [checked]="settings.routePreferences()[option]"
+          [disabled]="settings.savingRoutePreferences()"
+          (checkedChange)="settings.saveRoutePreference(option, $event)" />
+        <label class="font-medium" [for]="option">{{ 'settings.' + option | transloco }}</label>
+      </div>
+    }
+  </div>
+</section>

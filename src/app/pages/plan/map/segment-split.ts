@@ -52,9 +52,19 @@ export function splitSegment(segment: Segment, { edge, fraction }: RouteHit) {
     beforeCut.push(boundary);
     afterCut.unshift(boundary);
   }
-  const first: Segment = { ...segment, geometry: { type: 'LineString', coordinates: left }, distance: offset, samples: beforeCut };
+  // The cut may insert a new vertex. Keep ferry indices local to each half.
+  const leftEnd = left.length - 1;
+  const rightStart = coordinates.length - right.length;
+  const first: Segment = {
+    ...segment,
+    ferryRanges: segment.ferryRanges?.filter(([from]) => from < leftEnd).map(([from, to]) => [from, Math.min(to, leftEnd)]),
+    geometry: { type: 'LineString', coordinates: left },
+    distance: offset,
+    samples: beforeCut,
+  };
   const second: Segment = {
     ...segment,
+    ferryRanges: segment.ferryRanges?.filter(([, to]) => to > rightStart).map(([from, to]) => [Math.max(0, from - rightStart), to - rightStart]),
     geometry: { type: 'LineString', coordinates: right },
     distance: segment.distance - offset,
     samples: afterCut.map((p) => ({ ...p, distance: p.distance - offset })),

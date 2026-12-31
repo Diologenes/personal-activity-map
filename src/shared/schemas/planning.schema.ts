@@ -5,7 +5,7 @@ export const WaypointSchema = z.object({
   lat: z.number().min(-90).max(90),
 });
 
-export const ProfileSchema = z.enum(['bicycle', 'pedestrian']);
+export const ProfileSchema = z.enum(['asphalt', 'cycleway', 'bicycle', 'pedestrian']);
 
 const CoordinateSchema = z.tuple([WaypointSchema.shape.lon, WaypointSchema.shape.lat]);
 const SampleSchema = z.object({ distance: z.number().nonnegative(), elevation: z.number().nullable() });
@@ -13,6 +13,7 @@ const SampleSchema = z.object({ distance: z.number().nonnegative(), elevation: z
 export const SegmentSchema = z
   .object({
     profile: ProfileSchema,
+    ferryRanges: z.array(z.tuple([z.int().nonnegative(), z.int().nonnegative()])).optional(),
     distance: z.number().nonnegative(),
     geometry: z.object({ type: z.literal('LineString'), coordinates: z.array(CoordinateSchema).min(2) }),
     samples: z.array(SampleSchema),

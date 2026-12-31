@@ -6,6 +6,7 @@ import { applyContours } from './contours';
 import { applyHillshade } from './hillshade';
 import { addRouteEndpointLabels, type EndpointElements } from './route-endpoint-labels';
 import { defaultMapDesign, type MapDesign } from './map-design';
+import { registerOutdoorIcons } from './themes/outdoor';
 import { baseMapStyle, mapThemes, resolveLayerColors, type MapThemeConfig } from './themes/map-themes';
 
 setWorkerUrl(workerUrl);
@@ -103,6 +104,7 @@ export abstract class RouteMap {
     }
 
     const styles = getComputedStyle(this.map.getContainer());
+    registerOutdoorIcons(this.map, this.#design.theme, styles);
     for (const layer of theme.layers) this.map.addLayer(resolveLayerColors(layer, styles));
 
     applyHillshade(this.map, theme, this.#design.hillshade);

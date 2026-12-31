@@ -3,6 +3,7 @@ import { mkdir } from 'node:fs/promises';
 import { z } from 'zod';
 import {
   AppThemeSchema,
+  RoutePreferencesSchema,
   DrivePreferencesSchema,
   HillshadeSchema,
   LanguageSchema,
@@ -19,9 +20,11 @@ import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
   ipcMain.handle('settings:list', async () => {
     const settings = await getSettings();
-    const { appTheme, drivePreferences, garminApiKeyEncrypted, homePoint, contours, hillshade, language, mapTheme, showPlanActivities, showUniqueSections } = settings;
+    const { appTheme, routePreferences, drivePreferences, garminApiKeyEncrypted, homePoint, contours, hillshade, language, mapTheme, showPlanActivities, showUniqueSections } =
+      settings;
     return {
       appTheme,
+      routePreferences,
       drivePreferences,
       hasGarminApiKey: Boolean(garminApiKeyEncrypted),
       homePoint,
@@ -41,6 +44,7 @@ export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
   });
 
   ipcMain.handle('settings:save-home-point', (_, point: unknown) => updateSettings({ homePoint: WaypointSchema.nullable().parse(point) }));
+  ipcMain.handle('settings:save-route-preferences', (_, preferences: unknown) => updateSettings({ routePreferences: RoutePreferencesSchema.parse(preferences) }));
   ipcMain.handle('settings:save-drive-preferences', (_, preferences: unknown) => updateSettings({ drivePreferences: DrivePreferencesSchema.parse(preferences) }));
   ipcMain.handle('settings:save-plan-activities', (_event, enabled: unknown) => updateSettings({ showPlanActivities: z.boolean().parse(enabled) }));
   ipcMain.handle('settings:save-unique-sections', (_event, enabled: unknown) => updateSettings({ showUniqueSections: z.boolean().parse(enabled) }));

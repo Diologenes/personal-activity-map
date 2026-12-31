@@ -2,8 +2,10 @@ import { translate, TranslocoService } from '@jsverse/transloco';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import {
   defaultRemoteConfig,
+  RoutePreferencesSchema,
   DrivePreferencesSchema,
   type AppTheme,
+  type RoutePreferences,
   type DrivePreferences,
   type Hillshade,
   type Language,
@@ -25,8 +27,11 @@ export class SettingsService {
 
   readonly #homePoint = signal<Waypoint | null>(null);
   readonly homePoint = this.#homePoint.asReadonly();
+  readonly #routePreferences = signal(RoutePreferencesSchema.parse({}));
   readonly #drivePreferences = signal(DrivePreferencesSchema.parse({}));
+  readonly routePreferences = this.#routePreferences.asReadonly();
   readonly drivePreferences = this.#drivePreferences.asReadonly();
+  readonly savingRoutePreferences = signal(false);
   readonly savingDrivePreferences = signal(false);
 
   readonly savingPlanActivities = signal(false);
@@ -80,6 +85,7 @@ export class SettingsService {
     try {
       const settings = await window.desktopApi.settings.list();
       this.#homePoint.set(settings.homePoint);
+      this.#routePreferences.set(settings.routePreferences);
       this.#drivePreferences.set(settings.drivePreferences);
       this.#applyLanguage(settings.language);
       this.#appTheme.set(settings.appTheme);
@@ -95,6 +101,22 @@ export class SettingsService {
     } catch (error) {
       this.#appStore.setGarminKeyStatus('error');
       console.error('Could not load settings.', error);
+    }
+  }
+
+  async saveRoutePreference(key: keyof RoutePreferences, enabled: boolean) {
+    if (this.savingRoutePreferences()) return;
+    const previous = this.routePreferences();
+    const next = { ...previous, [key]: enabled };
+    this.savingRoutePreferences.set(true);
+    this.#routePreferences.set(next);
+    try {
+      await window.desktopApi.settings.saveRoutePreferences(next);
+    } catch {
+      this.#routePreferences.set(previous);
+      toast.error(translate('settings.routeSaveFailed'));
+    } finally {
+      this.savingRoutePreferences.set(false);
     }
   }
 

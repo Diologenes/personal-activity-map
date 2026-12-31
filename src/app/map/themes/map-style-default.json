@@ -368,7 +368,7 @@
       "paint": {
         "line-color": "var(--map-path-dash-default)",
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.5, 14, 1, 18, 1.8],
-        "line-opacity": 0.55,
+        "line-opacity": ["step", ["zoom"], 0.55, 15, ["case", ["==", ["get", "subclass"], "steps"], 0, 0.55]],
         "line-dasharray": [1.5, 2.5]
       }
     },
@@ -420,6 +420,23 @@
       "paint": {
         "line-color": "var(--map-path-default)",
         "line-width": ["interpolate", ["linear"], ["zoom"], 10, 0.7, 12, 1.2, 14, 2, 16, 3.5, 18, 5]
+      }
+    },
+    {
+      "id": "road_path_steps",
+      "type": "line",
+      "source": "openmaptiles",
+      "source-layer": "transportation",
+      "minzoom": 15,
+      "filter": ["all", ["==", "$type", "LineString"], ["==", "class", "path"], ["==", "subclass", "steps"]],
+      "layout": {
+        "line-cap": "butt",
+        "line-join": "round"
+      },
+      "paint": {
+        "line-color": "var(--map-path-dash-default)",
+        "line-width": ["interpolate", ["linear"], ["zoom"], 15, 5, 18, 8],
+        "line-dasharray": [0.22, 0.52]
       }
     },
     {
@@ -995,6 +1012,43 @@
       }
     },
     {
+      "id": "poi_parking",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 5,
+      "filter": ["all", ["==", "$type", "Point"], ["==", "class", "parking"]],
+      "layout": {
+        "text-field": "P",
+        "text-font": ["Noto Sans Bold"],
+        "text-size": 11
+      },
+      "paint": {
+        "text-color": "var(--map-label-water-default)",
+        "text-halo-color": "var(--map-label-water-halo-default)",
+        "text-halo-width": 2
+      }
+    },
+    {
+      "id": "railway_station_label",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 14,
+      "filter": ["all", ["==", "$type", "Point"], ["==", "class", "railway"], ["in", "subclass", "station", "halt"]],
+      "layout": {
+        "text-field": ["coalesce", ["get", "name:latin"], ["get", "name"]],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 11,
+        "text-max-width": 12
+      },
+      "paint": {
+        "text-color": "var(--map-label-water-default)",
+        "text-halo-color": "var(--map-label-water-halo-default)",
+        "text-halo-width": 1
+      }
+    },
+    {
       "id": "poi_label",
       "type": "symbol",
       "source": "openmaptiles",
@@ -1040,6 +1094,111 @@
         "text-halo-blur": 1,
         "text-halo-color": "var(--map-label-halo-default)",
         "text-halo-width": 1
+      }
+    },
+    {
+      "id": "road_ref_label",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "transportation_name",
+      "minzoom": 11,
+      "filter": ["all", ["==", ["geometry-type"], "LineString"], ["has", "ref"], ["any", ["==", ["get", "class"], "motorway"], ["==", ["slice", ["get", "ref"], 0, 2], "B "]]],
+      "layout": {
+        "symbol-placement": "line",
+        "symbol-spacing": 500,
+        "text-field": "{ref}",
+        "text-font": ["Noto Sans Regular"],
+        "text-rotation-alignment": "viewport",
+        "text-size": 10
+      },
+      "paint": {
+        "text-color": "var(--map-label-major-default)",
+        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "mountain_label",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "mountain_peak",
+      "minzoom": 12,
+      "filter": ["all", ["==", "$type", "Point"], ["==", "class", "peak"]],
+      "layout": {
+        "icon-image": "outdoor-{class}",
+        "icon-size": 1,
+        "text-field": [
+          "let",
+          "name",
+          ["coalesce", ["get", "name:latin"], ["get", "name"], ""],
+          ["concat", ["var", "name"], ["case", ["has", "ele"], ["concat", ["case", ["==", ["var", "name"], ""], "", "\n"], ["to-string", ["get", "ele"]], " m"], ""]]
+        ],
+        "text-font": ["Noto Sans Bold"],
+        "text-size": 11,
+        "text-anchor": "top",
+        "text-offset": [0, 0.85]
+      },
+      "paint": {
+        "text-color": "var(--map-label-place-default)",
+        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-width": 1.5
+      }
+    },
+    {
+      "id": "saddle_label",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "mountain_peak",
+      "minzoom": 14,
+      "filter": ["all", ["==", "$type", "Point"], ["==", "class", "saddle"]],
+      "layout": {
+        "icon-image": "outdoor-{class}",
+        "icon-size": 0.8,
+        "text-field": [
+          "let",
+          "name",
+          ["coalesce", ["get", "name:latin"], ["get", "name"], ""],
+          ["concat", ["var", "name"], ["case", ["has", "ele"], ["concat", ["case", ["==", ["var", "name"], ""], "", "\n"], ["to-string", ["get", "ele"]], " m"], ""]]
+        ],
+        "text-font": ["Noto Sans Regular"],
+        "text-size": 10,
+        "text-anchor": "top",
+        "text-offset": [0, 0.85]
+      },
+      "paint": {
+        "text-color": "var(--map-label-place-default)",
+        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-width": 1
+      }
+    },
+    {
+      "id": "outdoor_poi",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 15,
+      "filter": ["all", ["==", "$type", "Point"], ["in", "subclass", "viewpoint", "castle", "ruins", "shelter", "picnic_site"]],
+      "layout": {
+        "icon-image": "outdoor-{subclass}",
+        "icon-padding": 4
+      }
+    },
+    {
+      "id": "poi_toilets",
+      "type": "symbol",
+      "source": "openmaptiles",
+      "source-layer": "poi",
+      "minzoom": 15,
+      "filter": ["all", ["==", "$type", "Point"], ["==", "subclass", "toilets"]],
+      "layout": {
+        "text-field": "WC",
+        "text-font": ["Noto Sans Bold"],
+        "text-size": 11
+      },
+      "paint": {
+        "text-color": "var(--map-label-water-default)",
+        "text-halo-color": "var(--map-label-halo-default)",
+        "text-halo-width": 1.5
       }
     },
     {

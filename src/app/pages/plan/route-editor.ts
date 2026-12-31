@@ -11,6 +11,8 @@ function sameSegment(a: Segment, b: Segment): boolean {
   if (a === b) return true;
   return (
     a.profile === b.profile &&
+    a.ferryRanges?.length === b.ferryRanges?.length &&
+    (a.ferryRanges ?? []).every(([from, to], i) => from === b.ferryRanges?.[i][0] && to === b.ferryRanges?.[i][1]) &&
     a.distance === b.distance &&
     a.geometry.coordinates.length === b.geometry.coordinates.length &&
     a.samples.length === b.samples.length &&
@@ -199,12 +201,13 @@ export class RouteEditor {
     const swapLoopStart = this.roundTrip() && points.length === 2;
     const reversed = this.roundTrip() && !swapLoopStart ? [points[0], ...points.slice(1).reverse()] : points.slice().reverse();
     const legs = swapLoopStart ? this.segments() : this.segments().slice().reverse();
-    const segments = legs.map((segment) => ({
+    const segments = legs.map((segment): Segment => ({
       ...segment,
       samples: segment.samples
         .slice()
         .reverse()
         .map((sample) => ({ ...sample, distance: segment.distance - sample.distance })),
+      ferryRanges: segment.ferryRanges?.map(([from, to]) => [segment.geometry.coordinates.length - 1 - to, segment.geometry.coordinates.length - 1 - from]),
       geometry: { ...segment.geometry, coordinates: segment.geometry.coordinates.slice().reverse() },
     }));
     this.#commit(reversed, segments);

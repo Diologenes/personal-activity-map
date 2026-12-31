@@ -8,26 +8,31 @@ import { fetchValhalla } from './fetch-request';
 import { getValhallaProvider } from './provider';
 
 const bicycleOptions = {
-  bicycle_type: 'mountain',
-  avoid_bad_surfaces: 0,
-  use_roads: 0.1,
-  use_hills: 0.5,
+  asphalt: { bicycle_type: 'road', avoid_bad_surfaces: 1, use_roads: 0.3 },
+  cycleway: { bicycle_type: 'hybrid', avoid_bad_surfaces: 0.6, use_roads: 0.1 },
+  bicycle: { bicycle_type: 'mountain', avoid_bad_surfaces: 0, use_roads: 0.1 },
 };
 
-export async function getRoute(config: RemoteConfig, costing: Profile, locations: Waypoint[]): Promise<RouteResult> {
+export async function getRoute(config: RemoteConfig, profile: Profile, locations: Waypoint[]): Promise<RouteResult> {
   const provider = await getValhallaProvider(config);
   if (!provider) return 'failed';
+  const { avoidFerries, avoidSteps } = provider.routePreferences;
+  const use_ferry = avoidFerries ? 0 : undefined;
+  const costing = profile === 'pedestrian' ? 'pedestrian' : 'bicycle';
   const separateElevation = Boolean(provider.elevationUrl);
   const body = {
     locations,
     costing,
-    costing_options: costing === 'bicycle' ? { bicycle: bicycleOptions } : undefined,
+    costing_options:
+      profile === 'pedestrian'
+        ? { pedestrian: { use_ferry, step_penalty: avoidSteps ? 600 : 0 } }
+        : { bicycle: { ...bicycleOptions[profile], use_hills: 0.5, use_ferry, steps_factor: avoidSteps ? 50 : 0.25 } },
     format: 'json',
     units: 'kilometers',
     shape_format: 'polyline6',
     elevation_interval: separateElevation ? undefined : ELEVATION_INTERVAL_METERS,
   };
-  const segments = await fetchValhalla(provider, 'route', body, (data) => parseRoute(data, costing, locations.length - 1));
+  const segments = await fetchValhalla(provider, 'route', body, (data) => parseRoute(data, profile, locations.length - 1));
   if (!separateElevation || typeof segments === 'string') return segments;
 
   for (const segment of segments) {
@@ -59,7 +64,8 @@ export async function getDrive(config: RemoteConfig, home: Waypoint, start: Wayp
 }
 
 const leg = z.object({
-  summary: z.object({ length: z.number().nonnegative() }),
+  summary: z.object({ length: z.number().nonnegative(), has_ferry: z.boolean().optional() }),
+  maneuvers: z.array(z.object({ ferry: z.boolean().optional(), begin_shape_index: z.int().nonnegative(), end_shape_index: z.int().nonnegative() })).catch([]),
   shape: z.string(),
   elevation: z.array(z.number().nullable()).catch([]),
   elevation_interval: z.number().positive().optional().catch(undefined),
@@ -80,13 +86,16 @@ function parseDrive(data: unknown) {
 
 function parseRoute(data: unknown, profile: Profile, count: number): Segment[] {
   const { trip } = z.object({ trip: z.object({ legs: z.array(leg).length(count) }) }).parse(data);
-  return trip.legs.map(({ summary, shape, elevation, elevation_interval }) => {
+  return trip.legs.map(({ summary, shape, elevation, elevation_interval, maneuvers }) => {
     const distance = summary.length * 1000;
     const interval = elevation_interval ?? distance / Math.max(1, elevation.length - 1);
     const samples = elevation.map((height, i) => ({
       distance: i > 0 && i === elevation.length - 1 ? distance : Math.min(distance, i * interval),
       elevation: height === -32768 ? null : height,
     }));
-    return { profile, distance, samples, geometry: { type: 'LineString', coordinates: decodeShape(shape) } };
+    const coordinates = decodeShape(shape);
+    const ferryRanges = maneuvers.filter((m) => m.ferry).map((m): [number, number] => [m.begin_shape_index, m.end_shape_index]);
+    if (summary.has_ferry && !ferryRanges.length) ferryRanges.push([0, coordinates.length - 1]);
+    return { profile, distance, samples, ferryRanges: ferryRanges.length ? ferryRanges : undefined, geometry: { type: 'LineString', coordinates } };
   });
 }

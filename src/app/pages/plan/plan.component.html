@@ -51,7 +51,7 @@
       }
       <hr class="border-border-light" />
     }
-    <header class="flex items-center justify-between gap-2">
+    <header class="flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-1.5">
         <h1 id="plan-title" class="font-semibold">{{ 'plan.routeChoice' | transloco }}</h1>
         @if (mixedProfiles()) {
@@ -68,6 +68,7 @@
       <div
         hlmButtonGroup
         variant="toggle"
+        class="ml-auto *:w-9!"
         brnToggleGroup
         type="single"
         [nullable]="false"
@@ -78,7 +79,7 @@
         @for (mode of profiles; track mode) {
           @let label = 'plan.' + mode | transloco;
           <button brnToggleGroupItem type="button" [value]="mode" [attr.aria-label]="label" [hlmTooltip]="label" position="bottom">
-            <ng-icon [name]="mode === 'bicycle' ? 'lucidePersonCycling' : 'lucidePersonWalking'" size="20" aria-hidden="true" />
+            <ng-icon [name]="profileIcons[mode]" size="20" aria-hidden="true" />
           </button>
         }
       </div>
@@ -110,6 +111,9 @@
       <hr class="border-border-light" />
       <div class="grid gap-3">
         <div class="flex justify-between font-semibold tabular-nums"><span>{{ distance() }} km</span><span>{{ meters() | planDuration: speed() }}</span></div>
+        @if (hasFerry()) {
+          <div class="flex items-center gap-2 text-sm"><ng-icon name="lucideShip" aria-hidden="true" />{{ 'plan.hasFerry' | transloco }}</div>
+        }
         @if (elevation().chart; as chart) {
           <div class="flex justify-between text-xs tabular-nums">
             <span>{{ 'map.elevationProfile' | transloco }}</span>

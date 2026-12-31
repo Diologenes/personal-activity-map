@@ -5,6 +5,7 @@ import { lucideCircleCheck, lucideInfo } from '@ng-icons/lucide';
 import { toast } from '@spartan-ng/brain/sonner';
 import { HlmAlert, HlmAlertDescription, HlmAlertTitle } from '@spartan-ng/helm/alert';
 import { HlmButton } from '@spartan-ng/helm/button';
+import { HlmSwitch } from '@spartan-ng/helm/switch';
 import { HlmInput } from '@spartan-ng/helm/input';
 import { HlmSelect, HlmSelectContent, HlmSelectItem, HlmSelectPortal, HlmSelectTrigger, HlmSelectValue } from '@spartan-ng/helm/select';
 import { RoutingProviderSchema, type RoutingProvider } from '../../../../shared/schemas/app-settings.schema';
@@ -22,6 +23,7 @@ import { SettingsService } from '../../../services/settings.service';
     HlmAlertTitle,
     HlmButton,
     HlmInput,
+    HlmSwitch,
     HlmSelect,
     HlmSelectContent,
     HlmSelectItem,
@@ -33,6 +35,7 @@ import { SettingsService } from '../../../services/settings.service';
   templateUrl: './routing-settings.component.html',
 })
 export class RoutingSettingsComponent {
+  protected readonly routeOptions = ['avoidFerries', 'avoidSteps'] as const;
   protected readonly settings = inject(SettingsService);
   protected readonly provider = computed(() => this.settings.routing().provider);
   protected readonly providers = computed(() => RoutingProviderSchema.options.filter((provider) => provider !== 'demo' || this.settings.remoteConfig().valhallaDemoServer));

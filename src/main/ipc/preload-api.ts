@@ -28,6 +28,7 @@ export const desktopApi: DesktopApi = {
     list: () => ipcRenderer.invoke('settings:list'),
     saveRouting: (provider, apiKey) => ipcRenderer.invoke('settings:save-routing', provider, apiKey),
     saveHomePoint: (point) => ipcRenderer.invoke('settings:save-home-point', point),
+    saveRoutePreferences: (preferences) => ipcRenderer.invoke('settings:save-route-preferences', preferences),
     saveDrivePreferences: (preferences) => ipcRenderer.invoke('settings:save-drive-preferences', preferences),
     savePlanActivities: (enabled) => ipcRenderer.invoke('settings:save-plan-activities', enabled),
     saveUniqueSections: (enabled) => ipcRenderer.invoke('settings:save-unique-sections', enabled),
