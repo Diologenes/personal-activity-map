@@ -1,6 +1,6 @@
 <div class="hidden"><app-home-point-marker class="bg-neutral-500/85! text-white!" /></div>
 <div #container class="activity-map absolute inset-0 z-0"></div>
-<app-map-style-control />
+<app-map-style-control [map]="routeMap()" />
 <app-profile-tooltip [point]="tooltipPoint()" />
 <ng-container #popupHost />
 <!-- MapLibre positions these Angular buttons on its canvas. -->
@@ -222,7 +222,18 @@
   @if (drive(); as trip) {
     <section class="map-sidebar-card shrink-0 gap-4 overflow-visible! text-sm" aria-labelledby="drive-title">
       <header class="flex items-center justify-between gap-2">
-        <h2 id="drive-title" class="font-semibold">{{ 'plan.drive' | transloco }}</h2>
+        <h2 id="drive-title" class="mr-auto font-semibold">{{ 'plan.drive' | transloco }}</h2>
+        <button
+          hlmBtn
+          type="button"
+          variant="outline"
+          size="icon"
+          class="border-border bg-card hover:bg-muted hover:text-card-foreground max-lg:size-8"
+          [attr.aria-label]="'plan.googleDirections' | transloco"
+          [hlmTooltip]="'plan.googleDirections' | transloco"
+          (click)="openGoogleDirections()">
+          <ng-icon name="lucideRouteArrowRight" aria-hidden="true" />
+        </button>
         <button
           hlmBtn
           type="button"

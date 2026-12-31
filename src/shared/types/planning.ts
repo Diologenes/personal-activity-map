@@ -1,3 +1,4 @@
+import type { DrivePreferences, RoutingProvider } from '../schemas/app-settings.schema';
 import type { z } from 'zod';
 import type { PlannedActivityPlanSchema, ProfileSchema, SegmentSchema, WaypointSchema } from '../schemas/planning.schema';
 
@@ -7,6 +8,7 @@ export type Segment = z.infer<typeof SegmentSchema>;
 export type PlannedActivityPlan = z.infer<typeof PlannedActivityPlanSchema>;
 export type RoutingError = 'limited' | 'failed';
 export type RouteResult = Segment[] | RoutingError;
+export type DriveParams = { home: Waypoint; start: Waypoint; provider: RoutingProvider; preferences: DrivePreferences };
 export type Drive = { truncated: boolean; coordinates: [number, number][]; kilometers: number; seconds: number };
 export type DriveResult = Drive | 'unreachable' | RoutingError;
 export type PlannedActivityRoute = { id: number; coordinates: [number, number][][] };

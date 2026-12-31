@@ -1,3 +1,15 @@
+<button
+  hlmBtn
+  type="button"
+  variant="outline"
+  size="icon"
+  class="rounded-xl bg-background shadow-lg"
+  [attr.aria-label]="'map.openGoogleMaps' | transloco"
+  [hlmTooltip]="'map.openGoogleMaps' | transloco"
+  position="top"
+  (click)="map()?.openGoogleMaps()">
+  <ng-icon name="lucideExternalLink" aria-hidden="true" />
+</button>
 <button hlmBtn type="button" variant="outline" size="icon" class="rounded-xl bg-background shadow-lg" popovertarget="map-style" [attr.aria-label]="'settings.mapTheme' | transloco">
   <ng-icon name="lucideLayers" aria-hidden="true" />
 </button>

@@ -1,4 +1,16 @@
-import type { DriveResult, PlannedActivityPlan, PlannedActivityRoute, PlannedActivitySummary, PlannedActivity, Waypoint, Profile, RouteResult, Segment } from './planning';
+import type {
+  Drive,
+  DriveParams,
+  DriveResult,
+  PlannedActivityPlan,
+  PlannedActivityRoute,
+  PlannedActivitySummary,
+  PlannedActivity,
+  Waypoint,
+  Profile,
+  RouteResult,
+  Segment,
+} from './planning';
 import type { GarminImportResult, FileImportResult } from './completed-activity-import';
 import type { CompletedActivityRoute, UniqueSections } from './completed-activity-route';
 import type {
@@ -17,6 +29,8 @@ import type { CompletedActivityWithRouteJson } from './completed-activity-list-i
 
 export type DesktopApi = {
   readonly isMac: boolean;
+  openGoogleDirections: (home: Waypoint, start: Waypoint) => Promise<void>;
+  openGoogleMaps: (point: Waypoint, zoom: number) => Promise<void>;
   planning: {
     routes: () => Promise<PlannedActivityRoute[]>;
     list: (page: number) => Promise<{ items: PlannedActivitySummary[]; total: number }>;
@@ -26,6 +40,8 @@ export type DesktopApi = {
     rename: (id: number, name: string) => Promise<void>;
     importGpx: (name: string, track: Segment, creator: string) => Promise<number>;
     save: (name: string, plan: PlannedActivityPlan, id?: number) => Promise<number>;
+    getCachedDrive: (id: number, params: DriveParams) => Promise<Drive | null>;
+    cacheDrive: (id: number, params: DriveParams, drive: Drive) => Promise<void>;
     drive: (home: Waypoint, start: Waypoint, preferences: DrivePreferences) => Promise<DriveResult>;
     route: (profile: Profile, locations: Waypoint[]) => Promise<RouteResult>;
   };

@@ -56,6 +56,11 @@ export abstract class RouteMap {
     });
   }
 
+  openGoogleMaps() {
+    const { lat, lng } = this.map.getCenter().wrap();
+    return window.desktopApi.openGoogleMaps({ lat, lon: lng }, Math.round(this.map.getZoom()) + 1);
+  }
+
   protected get activeTheme(): MapThemeConfig {
     return mapThemes[this.#design.theme];
   }

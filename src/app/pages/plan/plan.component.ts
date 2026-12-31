@@ -17,6 +17,7 @@ import {
   lucideMountain,
   lucideShip,
   lucideRoad,
+  lucideRouteArrowRight,
   lucideUndo,
   lucideRedo,
   lucideCar,
@@ -72,6 +73,7 @@ import { WaypointBadgeComponent } from './waypoint-badge/waypoint-badge.componen
       lucideMountain,
       lucideShip,
       lucideRoad,
+      lucideRouteArrowRight,
       lucideUndo,
       lucideRedo,
       lucideTrash,
@@ -110,7 +112,7 @@ export class PlanComponent {
   protected readonly saved = signal<PlannedActivity | undefined>(inject(ActivatedRoute).snapshot.data['plannedActivity']);
   private readonly sidebar = viewChild.required<ElementRef<HTMLElement>>('sidebar');
   readonly #changes = inject(ChangeDetectorRef);
-  readonly #map = signal<PlanMap | null>(null);
+  protected readonly routeMap = signal<PlanMap | null>(null);
   protected readonly settings = inject(SettingsService);
   readonly #completedActivities = inject(AppStore).visibleCompletedActivities;
   private readonly markers = viewChildren<ElementRef<HTMLButtonElement>>('marker');
@@ -148,7 +150,7 @@ export class PlanComponent {
     const point = this.hoveredPoint();
     return point && { ...point, elapsedTime: (point.distance * 3.6) / this.speed() };
   });
-  protected readonly drive = driveToStart(this.points);
+  protected readonly drive = driveToStart(this.points, this.saved);
   protected readonly showDrive = signal(true);
   protected readonly driveDistance = computed(() => {
     const drive = this.drive();
@@ -192,24 +194,24 @@ export class PlanComponent {
       const sidebarWidth = this.sidebar().nativeElement.offsetWidth;
       if (initial) map.fitPlan(initial, sidebarWidth);
       else if (center) map.focusStart(center, sidebarWidth);
-      this.#map.set(map);
+      this.routeMap.set(map);
       cleanup(() => map.destroy());
     });
     afterRenderEffect(() => {
       const point = this.hoveredPoint();
-      if (point) this.#map()?.setProfilePosition(point.position);
+      if (point) this.routeMap()?.setProfilePosition(point.position);
     });
     afterRenderEffect(() => {
       const drive = this.drive();
-      this.#map()?.setDrive(this.showDrive() && typeof drive !== 'string' ? drive : null);
+      this.routeMap()?.setDrive(this.showDrive() && typeof drive !== 'string' ? drive : null);
     });
-    afterRenderEffect(() => this.#map()?.setCompletedActivities(this.#completedActivities()));
-    afterRenderEffect(() => this.#map()?.setActivitiesVisible(this.settings.showPlanActivities()));
-    afterRenderEffect(() => this.#map()?.setLocked(this.busy()));
-    afterRenderEffect(() => this.#map()?.setRouteHidden(this.routeHidden()));
-    afterRenderEffect(() => this.#map()?.setDesign(this.settings.mapDesign(5)));
+    afterRenderEffect(() => this.routeMap()?.setCompletedActivities(this.#completedActivities()));
+    afterRenderEffect(() => this.routeMap()?.setActivitiesVisible(this.settings.showPlanActivities()));
+    afterRenderEffect(() => this.routeMap()?.setLocked(this.busy()));
+    afterRenderEffect(() => this.routeMap()?.setRouteHidden(this.routeHidden()));
+    afterRenderEffect(() => this.routeMap()?.setDesign(this.settings.mapDesign(5)));
     afterRenderEffect(() =>
-      this.#map()?.draw(
+      this.routeMap()?.draw(
         this.points(),
         this.segments(),
         this.markers().map((marker) => marker.nativeElement),
@@ -240,6 +242,12 @@ export class PlanComponent {
     );
   }
 
+  protected openGoogleDirections() {
+    const home = this.settings.homePoint();
+    const start = this.points()[0];
+    if (home && start) void window.desktopApi.openGoogleDirections(home, start);
+  }
+
   protected startRename(name: string) {
     this.plannedActivityName.set(name);
     this.editingName.set(true);
@@ -265,7 +273,7 @@ export class PlanComponent {
       void this.savePlannedActivity();
       return;
     }
-    const location = this.#map()?.places.nameOf(this.points()[0]);
+    const location = this.routeMap()?.places.nameOf(this.points()[0]);
     this.plannedActivityName.set(location ? translate('plan.suggestedName', { location }) : '');
     this.saveOpen.set(true);
   }
@@ -279,7 +287,7 @@ export class PlanComponent {
       segments: this.segments(),
       profile: this.profile(),
       speed: this.speed(),
-      locationName: this.#map()?.places.nameOf(points[0]),
+      locationName: this.routeMap()?.places.nameOf(points[0]),
     };
     return this.persistPlannedActivity(async () => {
       const id = await window.desktopApi.planning.save(name, plan, this.saved()?.id);

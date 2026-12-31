@@ -42,7 +42,7 @@ export class MapComponent {
   private readonly filter = viewChild.required(FilterComponent);
   private readonly mapControls = viewChild.required<ElementRef<HTMLDivElement>>('mapControls');
   private readonly routeDetails = viewChild<ElementRef<HTMLDivElement>>('routeDetails');
-  readonly #activityMap = signal<ActivityMap | null>(null);
+  protected readonly routeMap = signal<ActivityMap | null>(null);
 
   protected readonly selectedActivity = computed(() => {
     const id = this.activityId();
@@ -66,7 +66,7 @@ export class MapComponent {
   });
 
   protected openActivity(activity: number): void {
-    this.#activityMap()?.closeStartPopup();
+    this.routeMap()?.closeStartPopup();
     void this.#router.navigate(['/'], { queryParams: { activity } });
   }
 
@@ -98,19 +98,19 @@ export class MapComponent {
           return popup.render(ref);
         },
       );
-      this.#activityMap.set(activityMap);
+      this.routeMap.set(activityMap);
 
       onCleanup(() => {
         this.mapReady.set(false);
-        this.#activityMap.set(null);
+        this.routeMap.set(null);
         activityMap.destroy();
       });
     });
 
-    afterRenderEffect(() => this.#activityMap()?.setRoutes(this.#appStore.visibleCompletedActivities()));
+    afterRenderEffect(() => this.routeMap()?.setRoutes(this.#appStore.visibleCompletedActivities()));
 
     afterRenderEffect(() => {
-      const activityMap = this.#activityMap();
+      const activityMap = this.routeMap();
       if (!activityMap) return;
 
       activityMap.showRoutes(this.activitiesWithRoutes(), this.mapControls().nativeElement, this.routeDetails()?.nativeElement);
@@ -122,9 +122,9 @@ export class MapComponent {
         this.showPlanned.set(false);
         return;
       }
-      this.#activityMap()?.setPlannedRoutes(this.#plannedRoutes.value() ?? [], this.planningEnabled());
+      this.routeMap()?.setPlannedRoutes(this.#plannedRoutes.value() ?? [], this.planningEnabled());
     });
-    afterRenderEffect(() => this.#activityMap()?.setTiles(this.tiles()));
-    afterRenderEffect(() => this.#activityMap()?.setDesign(this.#settings.mapDesign(this.filter().routeWeight())));
+    afterRenderEffect(() => this.routeMap()?.setTiles(this.tiles()));
+    afterRenderEffect(() => this.routeMap()?.setDesign(this.#settings.mapDesign(this.filter().routeWeight())));
   }
 }

@@ -1,6 +1,14 @@
-import { desc, eq, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 import { planDistance, planElevationGain } from '../../shared/plan-metrics';
-import { plannedActivitiesPerPage, type PlannedActivityPlan, type PlannedActivityRoute, type PlannedActivitySummary, type PlannedActivity } from '../../shared/types/planning';
+import {
+  plannedActivitiesPerPage,
+  type Drive,
+  type DriveParams,
+  type PlannedActivityPlan,
+  type PlannedActivityRoute,
+  type PlannedActivitySummary,
+  type PlannedActivity,
+} from '../../shared/types/planning';
 import { withDatabase } from '../db/database';
 import { plannedActivities } from '../db/schema.mts';
 
@@ -77,6 +85,26 @@ export function savePlannedActivity(name: string, plan: PlannedActivityPlan, { i
         : await db.update(plannedActivities).set(plannedActivity).where(eq(plannedActivities.id, id)).returning(returning);
     if (!saved) throw new Error('Adventure not found');
     return saved.id;
+  });
+}
+
+export function getCachedDrive(id: number, params: DriveParams): Promise<Drive | null> {
+  return withDatabase(async (db) => {
+    const [row] = await db
+      .select({ drive: plannedActivities.drive })
+      .from(plannedActivities)
+      .where(and(eq(plannedActivities.id, id), eq(plannedActivities.driveParams, params)));
+    return row?.drive ?? null;
+  });
+}
+
+export function cacheDrive(id: number, params: DriveParams, drive: Drive) {
+  return withDatabase(async (db) => {
+    // A calculation can finish after the user has saved a different start.
+    await db
+      .update(plannedActivities)
+      .set({ driveParams: params, drive, updatedAt: sql`${plannedActivities.updatedAt}` })
+      .where(and(eq(plannedActivities.id, id), sql`${plannedActivities.plan}->'points'->0 = ${JSON.stringify(params.start)}::jsonb`));
   });
 }
 

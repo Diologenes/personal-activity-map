@@ -137,5 +137,7 @@ CREATE TABLE "planned_activities" (
 	"speed" double precision NOT NULL,
 	"elevation_gain" integer,
 	"plan" jsonb NOT NULL,
+	"drive_params" jsonb,
+	"drive" jsonb,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );

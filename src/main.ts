@@ -3,6 +3,7 @@ import squirrelStartup from 'electron-squirrel-startup';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { registerCompletedActivitiesIpc } from './main/ipc/completed-activities';
+import { registerGoogleMapsIpc } from './main/ipc/google-maps';
 import { registerPlanningIpc } from './main/ipc/planning';
 import { registerSettingsIpc } from './main/ipc/settings';
 import { loadRemoteConfig } from './main/settings/remote-config';
@@ -130,6 +131,7 @@ if (!squirrelStartup && !app.requestSingleInstanceLock()) {
     }
 
     registerSettingsIpc(remoteConfig);
+    registerGoogleMapsIpc();
     registerPlanningIpc(remoteConfig);
     registerCompletedActivitiesIpc();
     createWindow();

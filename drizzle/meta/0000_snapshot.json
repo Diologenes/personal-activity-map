@@ -325,6 +325,18 @@
           "primaryKey": false,
           "notNull": true
         },
+        "drive_params": {
+          "name": "drive_params",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "drive": {
+          "name": "drive",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "updated_at": {
           "name": "updated_at",
           "type": "timestamp with time zone",

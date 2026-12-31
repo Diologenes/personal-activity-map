@@ -1,9 +1,11 @@
 import { writeFile } from 'node:fs/promises';
 import { BrowserWindow, dialog, ipcMain } from 'electron';
 import { z } from 'zod';
-import { DrivePreferencesSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
+import { DrivePreferencesSchema, RoutingProviderSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
 import { PlannedActivityPlanSchema, ProfileSchema, SegmentSchema, WaypointSchema } from '../../shared/schemas/planning.schema';
 import {
+  cacheDrive,
+  getCachedDrive,
   deletePlannedActivity,
   getPlannedActivity,
   listPlannedActivityRoutes,
@@ -19,6 +21,18 @@ import { getDrive, getRoute } from '../valhalla/valhalla-client';
 const plannedActivityId = z.number().int().positive();
 const pageNumber = z.number().int().positive();
 const plannedActivityName = z.string().trim().min(1);
+const driveParamsSchema = z.object({
+  home: WaypointSchema,
+  start: WaypointSchema,
+  provider: RoutingProviderSchema,
+  preferences: DrivePreferencesSchema,
+});
+const driveSchema = z.object({
+  truncated: z.boolean(),
+  coordinates: z.array(z.tuple([WaypointSchema.shape.lon, WaypointSchema.shape.lat])),
+  kilometers: z.number(),
+  seconds: z.number(),
+});
 const locationsSchema = z.array(WaypointSchema).min(2).max(3);
 
 export function registerPlanningIpc(remoteConfig: RemoteConfig) {
@@ -48,6 +62,10 @@ export function registerPlanningIpc(remoteConfig: RemoteConfig) {
     return true;
   });
 
+  ipcMain.handle('plan:get-cached-drive', (_, id: unknown, params: unknown) => getCachedDrive(plannedActivityId.parse(id), driveParamsSchema.parse(params)));
+  ipcMain.handle('plan:cache-drive', (_, id: unknown, params: unknown, drive: unknown) =>
+    cacheDrive(plannedActivityId.parse(id), driveParamsSchema.parse(params), driveSchema.parse(drive)),
+  );
   ipcMain.handle('plan:drive', (_, home: unknown, start: unknown, preferences: unknown) => {
     return getDrive(remoteConfig, WaypointSchema.parse(home), WaypointSchema.parse(start), DrivePreferencesSchema.parse(preferences));
   });

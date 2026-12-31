@@ -141,3 +141,19 @@ test('marker buttons persist independently across map views', async ({ page, ope
   await panel.getByRole('button', { name: 'Satellite' }).click();
   for (const name of Object.values(labels)) await expect(panel.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('Google Maps sits left of the layer button on the overview and planner', async ({ page, open, trigger }) => {
+  for (const route of ['', 'plan']) {
+    await open(route);
+    const googleMaps = page.getByRole('button', { name: 'Open in Google Maps' });
+    await expect(googleMaps).toBeVisible();
+    const googleBounds = await googleMaps.boundingBox();
+    const layerBounds = await trigger.boundingBox();
+    if (!googleBounds || !layerBounds) throw new Error('Map controls are not visible');
+    expect(googleBounds.x + googleBounds.width).toBeLessThan(layerBounds.x);
+    expect(googleBounds.y).toBe(layerBounds.y);
+    expect(googleBounds.height).toBe(layerBounds.height);
+    await googleMaps.hover();
+    await expect(page.getByRole('tooltip')).toHaveText('Open in Google Maps');
+  }
+});

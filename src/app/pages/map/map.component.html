@@ -28,7 +28,7 @@
     @if (hasActivities) {
       <app-route-endpoint-labels />
       <div #mapContainer class="activity-map absolute inset-0 z-0"></div>
-      <app-map-style-control />
+      <app-map-style-control [map]="routeMap()" />
     } @else if (state === 'error') {
       <app-component-status-box icon="lucidePersonEllipse" [title]="'map.couldNotLoadActivities' | transloco" />
     } @else if (state === 'ready') {

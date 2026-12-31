@@ -13,6 +13,8 @@ const invokeImport = async <Result>(channel: string, onStatus: (status: string) 
 
 export const desktopApi: DesktopApi = {
   isMac: process.platform === 'darwin',
+  openGoogleDirections: (home, start) => ipcRenderer.invoke('map:open-google-directions', home, start),
+  openGoogleMaps: (point, zoom) => ipcRenderer.invoke('map:open-google-maps', point, zoom),
   planning: {
     routes: () => ipcRenderer.invoke('plan:routes'),
     list: (page) => ipcRenderer.invoke('plan:list', page),
@@ -22,6 +24,8 @@ export const desktopApi: DesktopApi = {
     rename: (id, name) => ipcRenderer.invoke('plan:rename', id, name),
     importGpx: (name, track, creator) => ipcRenderer.invoke('plan:import-gpx', name, track, creator),
     save: (name, plan, id) => ipcRenderer.invoke('plan:save', name, plan, id),
+    getCachedDrive: (id, params) => ipcRenderer.invoke('plan:get-cached-drive', id, params),
+    cacheDrive: (id, params, drive) => ipcRenderer.invoke('plan:cache-drive', id, params, drive),
     drive: (home, start, preferences) => ipcRenderer.invoke('plan:drive', home, start, preferences),
     route: (profile, locations) => ipcRenderer.invoke('plan:route', profile, locations),
   },
