@@ -45,7 +45,7 @@ On macOS, run `open out/screenshots` to open the folder in Finder. Each call to 
 
 ## Visual regression tests
 
-Each `capture(name)` first saves the unmasked README image in `out/screenshots/`. It then calls `expect(page).toHaveScreenshot()` with the same filename. Only the comparison uses [snapshot.css](snapshot.css) to hide transient tooltips, MapLibre canvases, markers, popups and the changing creation times on planned activity cards. Controls, sidebars and elevation profiles remain visible. Map backgrounds require internet access for the README images.
+Each `capture(name)` first saves the unmasked README image in `out/screenshots/`. It then calls `expect(page).toHaveScreenshot()` with the same filename. Only the comparison uses [snapshot.css](snapshot.css) to hide transient tooltips, MapLibre canvases, markers, popups, planned activity update times and the release number. The general settings test checks the release number against `package.json`. Controls, sidebars and elevation profiles remain visible. Map backgrounds require internet access for the README images.
 
 Playwright stores baselines in `e2e-tests/snapshots/<platform>/<theme>/`. The theme folder matches the Playwright project name, currently `dark` or `light`. The initial baselines are for macOS (`darwin`). A normal run fails on missing or different images. Inspect the expected, actual and diff images in `out/test-results/` before accepting a change.
 

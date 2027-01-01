@@ -71,7 +71,7 @@ async function launch(directory: string, use: (page: Page) => Promise<void>) {
     const page = await app.firstWindow();
     page.on('pageerror', console.error);
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.waitForSelector('app-root > *');
+    await page.getByRole('main').waitFor();
     await page.evaluate(async (tours) => {
       await window.desktopApi.settings.saveRouting('demo');
       await window.desktopApi.settings.savePlanActivities(true);
@@ -114,13 +114,13 @@ export const test = base.extend<{ activityCount: number; open: (route: string) =
       // Reload directly on the requested route so the previous map cannot start tile requests.
       await page.evaluate((route) => history.replaceState(null, '', '#/' + route), route);
       await page.reload();
-      await page.waitForSelector('app-root > *');
+      await page.getByRole('main').waitFor();
       await expect(page.locator('html')).toHaveAttribute('data-theme', testInfo.project.name);
     });
   },
   capture: async ({ page }, use, testInfo) => {
     await use(async (name) => {
-      if (await page.locator('canvas.maplibregl-canvas').count()) await page.waitForLoadState('networkidle');
+      if (await page.getByRole('region', { name: 'Map', exact: true, includeHidden: true }).count()) await page.waitForLoadState('networkidle');
       await page.evaluate(async () => {
         await document.fonts.ready;
       });

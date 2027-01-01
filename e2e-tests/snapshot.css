@@ -2,12 +2,19 @@
 [role='tooltip'],
 .activity-map .maplibregl-canvas-container,
 .activity-map .maplibregl-popup,
-app-planned-activity-card time {
+[data-testid='plan-updated-at'] {
   visibility: hidden !important;
 }
 
 /* Keep the location in place when the hidden timestamp changes width. */
-app-planned-activity-card time {
+[data-testid='plan-updated-at'] {
   width: 97.25px;
   white-space: nowrap;
+}
+
+/* Reserve the same space for every release number. */
+[data-testid='app-version'] {
+  display: inline-block;
+  width: 5ch;
+  visibility: hidden !important;
 }

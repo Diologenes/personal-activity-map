@@ -104,7 +104,7 @@ import { WaypointBadgeComponent } from './waypoint-badge/waypoint-badge.componen
     HomePointMarkerComponent,
     WaypointBadgeComponent,
   ],
-  host: { class: 'relative isolate flex-1', '[attr.data-map-theme]': 'settings.mapTheme()' },
+  host: { 'data-testid': 'plan', class: 'relative isolate flex-1', '[attr.data-map-theme]': 'settings.mapTheme()' },
   templateUrl: './plan.component.html',
   styleUrl: './plan.component.css',
 })

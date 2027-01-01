@@ -24,7 +24,7 @@ import { PlanDurationPipe } from '../../../pipes/plan-duration.pipe';
         <div class="flex flex-col gap-1 text-xs text-subtle-foreground">
           <span>#{{ index() }}</span>
           <div class="flex flex-wrap gap-2 font-semibold text-muted-foreground">
-            <time [attr.datetime]="item.updatedAt.toISOString()">{{ item.updatedAt.getTime() | activityStart }}</time>
+            <time data-testid="plan-updated-at" [attr.datetime]="item.updatedAt.toISOString()">{{ item.updatedAt.getTime() | activityStart }}</time>
             <span aria-hidden="true">|</span>
             <span class="wrap-anywhere">{{ item.locationName || '—' }}</span>
           </div>

@@ -30,7 +30,7 @@ import { StartPlannedActivityPopupComponent } from './start-planned-activity-pop
     HlmDialogPortal,
     ActivityDetailsComponent,
   ],
-  host: { class: 'isolate flex flex-1 flex-col', '[attr.data-map-theme]': 'mapTheme()' },
+  host: { 'data-testid': 'map', class: 'isolate flex flex-1 flex-col', '[attr.data-map-theme]': 'mapTheme()' },
   templateUrl: './map.component.html',
 })
 export class MapComponent {

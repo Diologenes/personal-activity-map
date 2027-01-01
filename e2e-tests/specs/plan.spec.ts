@@ -3,12 +3,11 @@ import { test, expect } from '../fixtures.ts';
 
 test('new plan starts without waypoints', async ({ page, open, capture }) => {
   await open('plan');
-  await expect(page.locator('#plan-title')).toBeVisible();
-  await expect(page.locator('app-plan canvas.maplibregl-canvas')).toBeVisible();
-  await expect(page.locator('app-waypoint-badge')).toHaveCount(0);
-  await page.locator('app-plan .maplibregl-ctrl-zoom-in').click();
-  await page.locator('app-plan .maplibregl-ctrl-zoom-in').click();
-  await page.locator('app-plan .maplibregl-ctrl-zoom-in').click();
+  await expect(page.getByRole('heading', { name: 'Routing', exact: true })).toBeVisible();
+  await expect(page.getByTestId('plan').getByRole('region', { name: 'Map', exact: true })).toBeVisible();
+  await expect(page.getByTestId('waypoint')).toHaveCount(0);
+  const zoomIn = page.getByRole('button', { name: 'Zoom in' });
+  for (let i = 0; i < 3; i++) await zoomIn.click();
   await capture('plan-plan');
 });
 
@@ -16,7 +15,7 @@ test('saved tour opens in the planner', async ({ page, open, capture }) => {
   await open('activities/planned');
   await page.getByRole('link', { name: 'Würzburg Tour' }).click();
   await expect(page.getByRole('heading', { name: 'Würzburg Tour' })).toBeVisible();
-  await expect(page.locator('app-waypoint-badge')).toHaveCount(10);
+  await expect(page.getByTestId('waypoint')).toHaveCount(10);
   await capture('plan-saved-plan');
 });
 
@@ -35,15 +34,15 @@ test('profile changes keep the saved route and its ferry warning intact', async 
   const id = await page.evaluate((plan) => window.desktopApi.planning.save('Ferry test', plan), plan);
   await open('activities/planned');
   await page.getByRole('link', { name: 'Ferry test' }).click();
-  const profiles = page.locator('[aria-labelledby="plan-title"] button');
+  const profiles = page.getByRole('group', { name: 'Routing' }).getByRole('button');
   await expect(profiles).toHaveCount(4);
   const warning = page.getByText('Route includes a ferry crossing');
   await expect(warning).toBeVisible();
-  const count = await page.locator('app-waypoint-badge').count();
+  const count = await page.getByTestId('waypoint').count();
   for (const button of await profiles.all()) {
     await button.click();
     await expect(button).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('app-waypoint-badge')).toHaveCount(count);
+    await expect(page.getByTestId('waypoint')).toHaveCount(count);
     await expect(warning).toBeVisible();
   }
   await page.evaluate((id) => window.desktopApi.planning.delete(id), id);
@@ -52,8 +51,8 @@ test('profile changes keep the saved route and its ferry warning intact', async 
 test('route preferences persist independently of driving preferences', async ({ page, open }) => {
   await open('settings/routing');
   const before = await page.evaluate(() => window.desktopApi.settings.list());
-  for (const option of ['avoidFerries', 'avoidSteps']) {
-    await page.locator('label[for="' + option + '"]').click();
+  for (const [option, label] of Object.entries({ avoidFerries: 'Avoid ferries', avoidSteps: 'Avoid stairs' })) {
+    await page.getByLabel(label).click();
     await expect.poll(() => page.evaluate(() => window.desktopApi.settings.list())).toMatchObject({ routePreferences: { [option]: true } });
   }
   await open('settings/routing');

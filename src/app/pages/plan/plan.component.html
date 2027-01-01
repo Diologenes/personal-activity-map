@@ -7,7 +7,7 @@
 <div class="hidden">
   @for (_ of points(); track $index) {
     <button #marker type="button" [disabled]="busy()" class="grid size-8 cursor-grab select-none active:cursor-grabbing disabled:cursor-default">
-      <app-waypoint-badge [index]="$index" [last]="segments().length" />
+      <app-waypoint-badge data-testid="waypoint" [index]="$index" [last]="segments().length" />
     </button>
   }
 </div>

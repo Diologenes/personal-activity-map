@@ -17,6 +17,7 @@
           {{ page.label | transloco }}
           @if (page.status; as status) {
             <ng-icon
+              data-testid="settings-status"
               [name]="status.ok ? 'lucideCircleCheck' : 'lucideCircleAlert'"
               size="16"
               class="shrink-0"
@@ -35,7 +36,7 @@
 
   <footer class="mt-14 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground">
     <span>
-      {{ 'settings.footerAppName' | transloco }} v{{ version }} (<a
+      {{ 'settings.footerAppName' | transloco }} v<span data-testid="app-version">{{ version }}</span> (<a
         href="https://github.com/cappuccino-ape/waypoints"
         target="_blank"
         rel="noopener noreferrer"
