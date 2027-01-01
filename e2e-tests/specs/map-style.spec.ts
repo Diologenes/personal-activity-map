@@ -23,7 +23,7 @@ const test = base.extend<{ trigger: Locator; panel: Locator }>({
   },
 });
 
-test('planner and editor share the style and keep waypoints on a live change', async ({ page, open, trigger, panel }) => {
+test('should share the map style between planner and editor and keep waypoints when switching styles', async ({ page, open, trigger, panel }) => {
   await open('plan');
   await trigger.click();
   await panel.getByRole('button', { name: 'Dark' }).click();
@@ -45,7 +45,7 @@ test('planner and editor share the style and keep waypoints on a live change', a
   await expect(panel).toBeHidden();
 });
 
-test('hillshade strength persists when toggled off and on', async ({ page, open, trigger, panel }) => {
+test('should retain hillshade strength when toggled off and on', async ({ page, open, trigger, panel }) => {
   await open('');
   await trigger.click();
   const strength = panel.getByRole('slider');
@@ -67,7 +67,7 @@ test('hillshade strength persists when toggled off and on', async ({ page, open,
   await expect(strength).toHaveAttribute('aria-valuenow', '75');
 });
 
-test('contours work without hillshade', async ({ page, open, trigger, panel }) => {
+test('should show contour lines without hillshade', async ({ page, open, trigger, panel }) => {
   await page.evaluate(() => window.desktopApi.settings.saveHillshade({ enabled: false, strength: 30 }));
   await open('');
   await trigger.click();
@@ -85,7 +85,7 @@ test('contours work without hillshade', async ({ page, open, trigger, panel }) =
   await expect(attribution).toHaveCount(0);
 });
 
-test('satellite imagery persists after reload and is removed when switching back to light', async ({ page, open, trigger, panel }) => {
+test('should retain satellite imagery after reload and remove it when switching back to light', async ({ page, open, trigger, panel }) => {
   await open('');
   await trigger.click();
   await expect(panel.getByRole('button')).toHaveCount(6);
@@ -108,7 +108,7 @@ test('satellite imagery persists after reload and is removed when switching back
   await expect(imageryAttribution).toHaveCount(0);
 });
 
-test('marker buttons persist independently across map views', async ({ page, open, trigger, panel }) => {
+test('should persist marker settings independently across map views', async ({ page, open, trigger, panel }) => {
   await open('');
   await trigger.click();
   const labels = { peaks: 'Peaks / Saddles', pois: 'POIs', parking: 'Parking' };
@@ -142,7 +142,7 @@ test('marker buttons persist independently across map views', async ({ page, ope
   for (const name of Object.values(labels)) await expect(panel.getByRole('button', { name })).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('Google Maps sits left of the layer button on the overview and planner', async ({ page, open, trigger }) => {
+test('should place Google Maps to the left of the layer button on the overview and planner', async ({ page, open, trigger }) => {
   for (const route of ['', 'plan']) {
     await open(route);
     const googleMaps = page.getByRole('button', { name: 'Open in Google Maps' });

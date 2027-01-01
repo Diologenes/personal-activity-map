@@ -2,5 +2,14 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "categories": {
     "correctness": "warn"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["e2e-tests/**/*.spec.ts"],
+      "jsPlugins": ["eslint-plugin-playwright"],
+      "rules": {
+        "playwright/valid-title": ["error", { "mustMatch": { "test": "^should " } }]
+      }
+    }
+  ]
 }

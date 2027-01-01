@@ -1,7 +1,7 @@
 import manifest from '../../package.json' with { type: 'json' };
 import { test, expect } from '../fixtures.ts';
 
-test('settings default to Garmin Connect with an empty API key', async ({ page, open, capture }) => {
+test('should default to Garmin Connect with an empty API key', async ({ page, open, capture }) => {
   await open('settings');
   await expect(page).toHaveURL(/settings\/general$/);
   await expect(page.getByRole('heading', { name: 'Garmin Connect' })).toBeVisible();
@@ -12,7 +12,7 @@ test('settings default to Garmin Connect with an empty API key', async ({ page, 
   await capture('settings-general');
 });
 
-test('appearance offers language and theme choices', async ({ page, open, capture }) => {
+test('should offer language and theme choices in appearance settings', async ({ page, open, capture }) => {
   await open('settings/appearance');
   for (const label of ['Language', 'Theme']) await expect(page.getByLabel(label, { exact: true })).toBeEnabled();
   await expect(page.getByRole('switch', { name: 'Hillshade', exact: true, includeHidden: true })).toHaveCount(0);
@@ -22,13 +22,13 @@ test('appearance offers language and theme choices', async ({ page, open, captur
   await page.keyboard.press('Escape');
 });
 
-test('local files offers the data folder action', async ({ page, open, capture }) => {
+test('should offer the data folder action in local files', async ({ page, open, capture }) => {
   await open('settings/local-files');
   await expect(page.getByRole('button', { name: 'Open data folder' })).toBeEnabled();
   await capture('settings-local-files');
 });
 
-test('home point displays a map and drive preferences', async ({ page, open, capture }) => {
+test('should display a map and drive preferences in HomePoint settings', async ({ page, open, capture }) => {
   await open('settings/home-point');
   await expect(page.getByRole('region', { name: 'Map', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Map theme', exact: true, includeHidden: true })).toHaveCount(0);
@@ -37,7 +37,7 @@ test('home point displays a map and drive preferences', async ({ page, open, cap
   await capture('settings-home-point');
 });
 
-test('routing selection persists and displays provider-specific instructions', async ({ page, open }) => {
+test('should persist the routing selection and display provider-specific instructions', async ({ page, open }) => {
   await open('settings/routing');
   const select = page.getByLabel('Routing provider');
   const key = page.getByLabel(/^API key ·/);

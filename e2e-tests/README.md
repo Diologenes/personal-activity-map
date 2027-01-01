@@ -13,17 +13,17 @@ npm run e2e
 
 After installation, run `npm run e2e` whenever you want to test the app. The suite builds and launches the app automatically. You can skip `npm start` and `npm run db:seed`. Electron includes Chromium, and the tests run without a Garmin account.
 
-| Task                                            | Command                                |
-| ----------------------------------------------- | -------------------------------------- |
-| Run all tests and capture screenshots           | `npm run e2e`                          |
-| Run only the light theme                        | `npm run e2e -- --project=light`       |
-| Run only the dark theme                         | `npm run e2e -- --project=dark`        |
-| List tests without launching Electron           | `npm run e2e -- --list`                |
-| Run only the route planner tests                | `npm run e2e -- plan.spec.ts`          |
-| Select a test by title                          | `npm run e2e -- -g "saved tour opens"` |
-| Open Playwright UI Mode in your default browser | `npm run e2e -- --ui-port=9323`        |
-| Open Playwright UI Mode in a separate window    | `npm run e2e:ui`                       |
-| Check TypeScript across the app and tests       | `npm run typecheck`                    |
+| Task                                            | Command                                 |
+| ----------------------------------------------- | --------------------------------------- |
+| Run all tests and capture screenshots           | `npm run e2e`                           |
+| Run only the light theme                        | `npm run e2e -- --project=light`        |
+| Run only the dark theme                         | `npm run e2e -- --project=dark`         |
+| List tests without launching Electron           | `npm run e2e -- --list`                 |
+| Run only the route planner tests                | `npm run e2e -- plan.spec.ts`           |
+| Select a test by title                          | `npm run e2e -- -g "open a saved tour"` |
+| Open Playwright UI Mode in your default browser | `npm run e2e -- --ui-port=9323`         |
+| Open Playwright UI Mode in a separate window    | `npm run e2e:ui`                        |
+| Check TypeScript across the app and tests       | `npm run typecheck`                     |
 
 In UI Mode, select a test in the sidebar and click ▶ to run it. Playwright displays the test steps while the app runs in a separate Electron window. If Playwright asks for a browser to open its own UI window, run `npx playwright install chromium --no-shell` or use `--ui-port=9323` to open your default browser. You can skip Firefox and WebKit.
 

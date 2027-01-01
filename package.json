@@ -80,6 +80,7 @@
     "@types/write-file-atomic": "^4.0.3",
     "drizzle-kit": "^0.31.11",
     "electron": "44.13.3",
+    "eslint-plugin-playwright": "^2.12.3",
     "lefthook": "^2.3.3",
     "license-checker-rseidelsohn": "^5.0.1",
     "oxfmt": "^0.83.0",

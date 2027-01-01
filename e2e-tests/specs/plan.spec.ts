@@ -1,7 +1,7 @@
 import { plans } from '../activities.ts';
 import { test, expect } from '../fixtures.ts';
 
-test('new plan starts without waypoints', async ({ page, open, capture }) => {
+test('should start a new plan without waypoints', async ({ page, open, capture }) => {
   await open('plan');
   await expect(page.getByRole('heading', { name: 'Routing', exact: true })).toBeVisible();
   await expect(page.getByTestId('plan').getByRole('region', { name: 'Map', exact: true })).toBeVisible();
@@ -11,7 +11,7 @@ test('new plan starts without waypoints', async ({ page, open, capture }) => {
   await capture('plan-plan');
 });
 
-test('saved tour opens in the planner', async ({ page, open, capture }) => {
+test('should open a saved tour in the planner', async ({ page, open, capture }) => {
   await open('activities/planned');
   await page.getByRole('link', { name: 'Würzburg Tour' }).click();
   await expect(page.getByRole('heading', { name: 'Würzburg Tour' })).toBeVisible();
@@ -19,7 +19,7 @@ test('saved tour opens in the planner', async ({ page, open, capture }) => {
   await capture('plan-saved-plan');
 });
 
-test('Electron blocks both Valhalla operations locally', async ({ page }) => {
+test('should block both Valhalla operations locally in Electron', async ({ page }) => {
   const start = { lon: 9.73, lat: 52.37 };
   const end = { lon: 9.85, lat: 52.4 };
   await expect(page.evaluate(([a, b]) => window.desktopApi.planning.route('pedestrian', [a, b]), [start, end])).rejects.toThrow('Valhalla disabled in E2E');
@@ -28,7 +28,7 @@ test('Electron blocks both Valhalla operations locally', async ({ page }) => {
   );
 });
 
-test('profile changes keep the saved route and its ferry warning intact', async ({ page, open }) => {
+test('should keep the saved route and its ferry warning when changing profiles', async ({ page, open }) => {
   const plan = structuredClone(plans[0].plan);
   plan.segments[0].ferryRanges = [[0, 1]];
   const id = await page.evaluate((plan) => window.desktopApi.planning.save('Ferry test', plan), plan);
@@ -48,7 +48,7 @@ test('profile changes keep the saved route and its ferry warning intact', async 
   await page.evaluate((id) => window.desktopApi.planning.delete(id), id);
 });
 
-test('route preferences persist independently of driving preferences', async ({ page, open }) => {
+test('should persist route preferences independently of driving preferences', async ({ page, open }) => {
   await open('settings/routing');
   const before = await page.evaluate(() => window.desktopApi.settings.list());
   for (const [option, label] of Object.entries({ avoidFerries: 'Avoid ferries', avoidSteps: 'Avoid stairs' })) {

@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures.ts';
 
-test('completed activities paginate correctly', async ({ page, open, capture, activityCount }) => {
+test('should paginate completed activities correctly', async ({ page, open, capture, activityCount }) => {
   await open('activities');
   await expect(page.getByRole('article')).toHaveCount(Math.min(60, activityCount));
   await expect(page.getByRole('article').getByRole('link').first()).toBeVisible();
@@ -11,7 +11,7 @@ test('completed activities paginate correctly', async ({ page, open, capture, ac
   }
 });
 
-test('completed activity opens its route details', async ({ page, open, capture }) => {
+test('should open route details for a completed activity', async ({ page, open, capture }) => {
   await open('activities');
   await page.getByRole('article').getByRole('link').first().click();
   await expect(page).toHaveURL(/activity=\d+/);
@@ -19,7 +19,7 @@ test('completed activity opens its route details', async ({ page, open, capture 
   await capture('activities-details');
 });
 
-test('planned activities list saved tours', async ({ page, open, capture }) => {
+test('should list saved tours under planned activities', async ({ page, open, capture }) => {
   await open('activities/planned');
   await expect(page.getByRole('article')).toHaveCount(9);
   await expect(page.getByRole('link', { name: 'Hannover Tour' })).toBeVisible();

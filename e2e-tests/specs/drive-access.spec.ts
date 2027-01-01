@@ -11,7 +11,7 @@ const edges = [
   { use: 'road', begin_shape_index: 4, end_shape_index: 5, length: 0.8, end_node: { elapsed_time: 609 } },
 ];
 
-test('drive stops at the first track even if a regular road follows', () => {
+test('should stop the drive at the first track even if a regular road follows', () => {
   expect(trimDrive(route, { shape, edges })).toEqual({
     coordinates: [
       [0, 0],
@@ -25,7 +25,7 @@ test('drive stops at the first track even if a regular road follows', () => {
   });
 });
 
-test('a suitable drive retains the original geometry and totals', () => {
+test('should retain the original geometry and totals for a suitable drive', () => {
   const roads = edges.map((edge) => ({ ...edge, use: 'road' }));
   expect(trimDrive(route, { shape, edges: roads })).toEqual({
     coordinates: [
@@ -41,7 +41,7 @@ test('a suitable drive retains the original geometry and totals', () => {
   });
 });
 
-test('an unsuitable first edge is distinct from an incomplete trace', () => {
+test('should distinguish an unsuitable first edge from an incomplete trace', () => {
   expect(trimDrive(route, { shape, edges: [{ ...edges[0], use: 'track' }, ...edges.slice(1)] })).toBe('unreachable');
   expect(trimDrive(route, { shape, edges: edges.slice(0, 2) })).toBe('failed');
 });

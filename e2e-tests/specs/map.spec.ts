@@ -1,6 +1,6 @@
 import { test, expect } from '../fixtures.ts';
 
-test('map offers imported activities', async ({ page, open, capture, activityCount }) => {
+test('should offer imported activities on the map', async ({ page, open, capture, activityCount }) => {
   await open('');
   await expect(page.getByTestId('map').getByRole('region', { name: 'Map', exact: true })).toBeVisible();
   await expect(page.getByTestId('map').locator('a[href="https://mapterhorn.com/attribution/"]')).toHaveCount(1);
