@@ -1,0 +1,26 @@
+<app-component-section-header [title]="'settings.deleteAll' | transloco" />
+<section class="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-10">
+  <div>
+    <h3 class="font-medium">{{ 'settings.resetApp' | transloco }}</h3>
+    <p class="mt-1 leading-relaxed text-muted-foreground">{{ 'settings.deleteAllWarning' | transloco }}</p>
+    <p class="mt-2 leading-relaxed text-muted-foreground">{{ 'settings.deleteAllQuit' | transloco }}</p>
+  </div>
+  <button hlmBtn type="button" variant="destructive" [disabled]="isImporting() || deleting()" (click)="resetDialog.open()">
+    <ng-icon name="lucideTrash2" />
+    {{ 'settings.deleteAll' | transloco }}
+  </button>
+</section>
+
+<hlm-alert-dialog #resetDialog="hlmAlertDialog">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal>
+    <hlm-alert-dialog-header>
+      <h2 hlmAlertDialogTitle>{{ 'settings.deleteAllTitle' | transloco }}</h2>
+      <p hlmAlertDialogDescription>{{ 'settings.deleteAllWarning' | transloco }}</p>
+      <p class="text-sm font-medium">{{ 'settings.deleteAllQuit' | transloco }}</p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel [disabled]="deleting()">{{ 'common.cancel' | transloco }}</button>
+      <button hlmAlertDialogAction variant="destructive" [disabled]="isImporting() || deleting()" (click)="deleteAllData()">{{ 'settings.deleteAll' | transloco }}</button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

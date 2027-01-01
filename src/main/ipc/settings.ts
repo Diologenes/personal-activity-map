@@ -1,5 +1,5 @@
 import { ipcMain, shell } from 'electron';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { z } from 'zod';
 import {
   AppThemeSchema,
@@ -13,12 +13,17 @@ import {
   type RemoteConfig,
 } from '../../shared/schemas/app-settings.schema';
 import { WaypointSchema } from '../../shared/schemas/planning.schema';
+import { resetAndQuit } from '../db/database';
+import { isImportingActivities } from './completed-activities';
 import { encryptApiKey } from '../settings/api-key';
+import { getAvailableVersion } from '../settings/releases';
 import { resolveRoutingSettings, saveRoutingSettings } from '../settings/routing';
-import { getSettings, updateSettings } from '../settings/settings.repository';
-import { getLicensesPath, getLocalDataDirectory } from '../utils/paths';
+import { deleteSettings, getSettings, updateSettings } from '../settings/settings.repository';
+import { garminDownloadDirectory, getLicensesPath, getLocalDataDirectory } from '../utils/paths';
 
 export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
+  const availableVersion = getAvailableVersion(remoteConfig.releasesUrl);
+  ipcMain.handle('settings:available-version', () => availableVersion);
   ipcMain.handle('settings:list', async () => {
     const settings = await getSettings();
     const {
@@ -83,6 +88,15 @@ export const registerSettingsIpc = (remoteConfig: RemoteConfig) => {
 
     await updateSettings({ garminApiKeyEncrypted: await encryptApiKey(validation.data.trim()) });
     return { ok: true };
+  });
+
+  ipcMain.handle('settings:delete-all-data', async () => {
+    if (isImportingActivities()) throw new Error('Wait for the activity import to finish before deleting local activity data.');
+    await resetAndQuit(async (databaseDirectory) => {
+      await rm(databaseDirectory, { recursive: true, force: true });
+      await rm(garminDownloadDirectory, { recursive: true, force: true });
+      await deleteSettings();
+    });
   });
 
   ipcMain.handle('settings:open-licenses', async () => {

@@ -13,6 +13,7 @@ const EXTERNAL_URLS = new Set([
   'https://overpass.ch/signup',
   'https://app.interline.io/products/tlv2_api/orders/new',
   'https://github.com/cappuccino-ape/waypoints',
+  'https://github.com/cappuccino-ape/waypoints/releases',
   'https://connect.garmin.com/app/settings/personalApiToken',
   'https://www.openstreetmap.org/copyright',
   'https://openfreemap.org/',

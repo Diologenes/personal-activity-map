@@ -98,6 +98,7 @@ Use **Activities → three-dot menu → Delete local data** to remove all import
 Copy `.env.example` to `.env` in the project root and uncomment the settings you want to test. Restart with `npm start` after changes. Packaged apps ignore this file.
 
 - `APP_ENABLED=false` shows the update notice and quits the app.
+- `LATEST_VERSION` simulates a release (e.g. `1.2.2`) without querying the GitHub API.
 - `UPDATE_URL` sets the HTTPS link in that notice. Leave it empty to hide the link.
 - `VALHALLA_DEMO_SERVER` overrides `valhallaDemoServer`. Disabling the community server resets a community selection to **No routing**.
 

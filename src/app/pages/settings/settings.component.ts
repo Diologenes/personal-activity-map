@@ -44,6 +44,7 @@ export class SettingsComponent {
       },
       { path: 'appearance', label: 'settings.appearance' },
       { path: 'local-files', label: 'settings.localFiles' },
+      { path: 'delete-all-data', label: 'settings.deleteAll' },
     ];
   });
 

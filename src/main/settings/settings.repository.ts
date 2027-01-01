@@ -1,4 +1,4 @@
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import writeFileAtomic from 'write-file-atomic';
 import { AppSettingsSchema, type AppSettings } from '../../shared/schemas/app-settings.schema';
@@ -40,7 +40,21 @@ const writeSettings = async (changes: Partial<AppSettings>): Promise<void> => {
 
 // Serialize the entire read-modify-write cycle so rapid toggles cannot overwrite newer settings.
 let pending = Promise.resolve();
+let resetting = false;
+
+export async function deleteSettings() {
+  resetting = true;
+  try {
+    await pending;
+    await rm(getSettingsFilePath(), { force: true });
+  } catch (error) {
+    resetting = false;
+    throw error;
+  }
+}
+
 export function updateSettings(changes: Partial<AppSettings>): Promise<void> {
+  if (resetting) return Promise.reject(new Error('Settings are being deleted.'));
   const write = pending.then(() => writeSettings(changes));
   pending = write.catch(() => undefined);
   return write;

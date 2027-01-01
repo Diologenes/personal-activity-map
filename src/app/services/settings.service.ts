@@ -253,6 +253,10 @@ export class SettingsService {
     return result;
   }
 
+  deleteAllData() {
+    return window.desktopApi.settings.deleteAllData();
+  }
+
   openLicenses() {
     return window.desktopApi.settings.openLicenses();
   }

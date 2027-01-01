@@ -46,6 +46,7 @@ export type DesktopApi = {
     route: (profile: Profile, locations: Waypoint[]) => Promise<RouteResult>;
   };
   settings: {
+    availableVersion: () => Promise<string | null>;
     list: () => Promise<{
       homePoint: Waypoint | null;
       routePreferences: RoutePreferences;
@@ -76,6 +77,7 @@ export type DesktopApi = {
     saveMapTheme: (theme: MapTheme) => Promise<void>;
     saveGarminApiKey: (apiKey: string) => Promise<{ ok: true } | { ok: false; message: string }>;
     openLicenses: () => Promise<void>;
+    deleteAllData: () => Promise<void>;
     openLocalDataDirectory: () => Promise<void>;
   };
   completedActivities: {

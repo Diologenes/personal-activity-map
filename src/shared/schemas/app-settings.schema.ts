@@ -75,6 +75,10 @@ export type AppSettings = z.infer<typeof AppSettingsSchema>;
 export const RemoteConfigSchema = z.object({
   enabled: z.boolean(),
   valhallaDemoServer: z.boolean().default(true).catch(false),
+  releasesUrl: z
+    .url({ protocol: /^https$/, hostname: /^api\.github\.com$/ })
+    .optional()
+    .catch(undefined),
   updateUrl: z
     .url({ protocol: /^https$/ })
     .optional()

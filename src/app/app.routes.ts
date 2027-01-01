@@ -6,6 +6,7 @@ import type { PlannedActivity } from '../shared/types/planning';
 import { CompletedActivitiesComponent } from './pages/activities/completed-activities.component';
 import type { PlanComponent } from './pages/plan/plan.component';
 import { AppearanceComponent } from './pages/settings/appearance/appearance.component';
+import { DeleteAllDataComponent } from './pages/settings/delete-all-data/delete-all-data.component';
 import { GeneralComponent } from './pages/settings/general/general.component';
 import { LocalFilesComponent } from './pages/settings/local-files/local-files.component';
 import { SettingsComponent } from './pages/settings/settings.component';
@@ -49,6 +50,7 @@ export const routes: Routes = [
       },
       { path: 'local-files', component: LocalFilesComponent },
       { path: 'appearance', component: AppearanceComponent },
+      { path: 'delete-all-data', component: DeleteAllDataComponent },
     ],
   },
   { path: '**', redirectTo: '' },

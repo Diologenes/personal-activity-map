@@ -8,6 +8,7 @@ import { deleteAllStoredCompletedActivities, deleteStoredCompletedActivity } fro
 import { importGarminActivities } from '../completed-activities/import-garmin-activities';
 
 let importingActivities = false;
+export const isImportingActivities = () => importingActivities;
 
 async function runImport<T>(event: IpcMainInvokeEvent, operation: (reportStatus: (status: string) => void) => Promise<T>) {
   importingActivities = true;

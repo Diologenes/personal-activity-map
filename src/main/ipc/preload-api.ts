@@ -30,6 +30,7 @@ export const desktopApi: DesktopApi = {
     route: (profile, locations) => ipcRenderer.invoke('plan:route', profile, locations),
   },
   settings: {
+    availableVersion: () => ipcRenderer.invoke('settings:available-version'),
     list: () => ipcRenderer.invoke('settings:list'),
     saveRouting: (provider, apiKey) => ipcRenderer.invoke('settings:save-routing', provider, apiKey),
     saveHomePoint: (point) => ipcRenderer.invoke('settings:save-home-point', point),
@@ -45,6 +46,7 @@ export const desktopApi: DesktopApi = {
     saveMapTheme: (theme) => ipcRenderer.invoke('settings:save-map-theme', theme),
     saveGarminApiKey: (apiKey: string) => ipcRenderer.invoke('settings:save-garmin-api-key', apiKey),
     openLicenses: () => ipcRenderer.invoke('settings:open-licenses'),
+    deleteAllData: () => ipcRenderer.invoke('settings:delete-all-data'),
     openLocalDataDirectory: () => ipcRenderer.invoke('settings:open-local-data-directory'),
   },
   completedActivities: {
