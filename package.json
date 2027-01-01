@@ -1,6 +1,6 @@
 {
   "name": "waypoints",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Waypoints for Garmin Connect, FIT and GPX files",
   "keywords": [],
