@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { defaultRemoteConfig, RemoteConfigSchema, type RemoteConfig } from '../../shared/schemas/app-settings.schema';
 import { fetchRequest } from '../utils/fetch-request';
 
-const configUrl = 'https://cappuccino-ape.github.io/waypoints/app-remote-config/config.json';
+const configUrl = 'https://cappuccino-ape.github.io/waypoints-website/app-remote-config/config.json';
 
 const EnvBoolean = z
   .stringbool({ truthy: ['true'], falsy: ['false'], case: 'sensitive' })
