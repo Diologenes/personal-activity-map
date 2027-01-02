@@ -46,7 +46,7 @@ export class MapComponent {
 
   protected readonly selectedActivity = computed(() => {
     const id = this.activityId();
-    return id ? this.#appStore.completedActivities().find((activity) => String(activity.id) === id) : undefined;
+    return id ? this.#appStore.completedActivities().find((activity) => activity.id === id) : undefined;
   });
 
   protected readonly filteredActivities = signal<readonly CompletedActivityListItem[]>([]);
@@ -65,7 +65,7 @@ export class MapComponent {
     loader: () => window.desktopApi.planning.routes(),
   });
 
-  protected openActivity(activity: number): void {
+  protected openActivity(activity: string): void {
     this.routeMap()?.closeStartPopup();
     void this.#router.navigate(['/'], { queryParams: { activity } });
   }

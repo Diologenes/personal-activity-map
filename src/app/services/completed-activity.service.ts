@@ -50,7 +50,7 @@ export class CompletedActivityService {
     }
   }
 
-  async getRoute(id: number): Promise<CompletedActivityRoute | null> {
+  async getRoute(id: string): Promise<CompletedActivityRoute | null> {
     try {
       return await window.desktopApi.completedActivities.getRoute(id);
     } catch (error) {
@@ -60,7 +60,7 @@ export class CompletedActivityService {
     }
   }
 
-  getUniqueSections(id: number) {
+  getUniqueSections(id: string) {
     return window.desktopApi.completedActivities.getUniqueSections(id);
   }
 
@@ -121,11 +121,11 @@ export class CompletedActivityService {
     }
   }
 
-  async deleteActivities(target: number | { deleteGarminDownloads: boolean }) {
+  async deleteActivities(target: string | { deleteGarminDownloads: boolean }) {
     if (this.#appStore.activityActionsDisabled()) return false;
-    this.#appStore.setActivityOperation(typeof target !== 'number' ? 'delete-all' : 'delete-one');
+    this.#appStore.setActivityOperation(typeof target !== 'string' ? 'delete-all' : 'delete-one');
     try {
-      if (typeof target !== 'number') {
+      if (typeof target !== 'string') {
         await window.desktopApi.completedActivities.deleteAll(target.deleteGarminDownloads);
         this.#appStore.setCompletedActivities([]);
         toast.success(translate('activities.allActivitiesDeleted'));
@@ -136,7 +136,7 @@ export class CompletedActivityService {
       }
       return true;
     } catch (error) {
-      if (typeof target !== 'number') {
+      if (typeof target !== 'string') {
         await this.loadCompletedActivities();
         toast.error(translate('activities.couldNotCompleteDeletion'));
         console.error(error);
@@ -149,7 +149,7 @@ export class CompletedActivityService {
     }
   }
 
-  async setCompletedActivityHidden(id: number, hideActivity: boolean) {
+  async setCompletedActivityHidden(id: string, hideActivity: boolean) {
     if (this.#appStore.activityActionsDisabled()) return false;
     this.#appStore.setActivityOperation('set-hidden');
     try {

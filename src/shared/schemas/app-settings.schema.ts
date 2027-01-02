@@ -23,7 +23,7 @@ export const DrivePreferencesSchema = z.object({
 });
 export type DrivePreferences = z.infer<typeof DrivePreferencesSchema>;
 
-export const hillshadeStrength = { min: 15, max: 75, step: 15 } as const;
+export const hillshadeStrength = { min: 20, max: 100, step: 20 } as const;
 
 export const HillshadeSchema = z.object({
   enabled: z.boolean().default(true),

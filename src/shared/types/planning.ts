@@ -11,12 +11,12 @@ export type RouteResult = Segment[] | RoutingError;
 export type DriveParams = { home: Waypoint; start: Waypoint; provider: RoutingProvider; preferences: DrivePreferences };
 export type Drive = { truncated: boolean; coordinates: [number, number][]; kilometers: number; seconds: number };
 export type DriveResult = Drive | 'unreachable' | RoutingError;
-export type PlannedActivityRoute = { id: number; coordinates: [number, number][][] };
-export type PlannedActivity = { id: number; name: string; plan: PlannedActivityPlan };
+export type PlannedActivityRoute = { id: string; coordinates: [number, number][][] };
+export type PlannedActivity = { id: string; name: string; plan: PlannedActivityPlan };
 export const plannedActivitiesPerPage = 60;
 
 export type PlannedActivitySummary = {
-  id: number;
+  id: string;
   name: string;
   updatedAt: Date;
   creator: string;

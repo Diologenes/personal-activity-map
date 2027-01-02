@@ -8,10 +8,10 @@ import { getRouteBounds, RouteMap } from '../../../map/route-map';
 import { WaypointPopup } from '../../../map/waypoint-popup';
 import { ExplorerOverlay } from './explorer-overlay';
 
-type RouteHit = { source: string; id: number };
+type RouteHit = { source: string; id: string };
 
 export class ActivityMap extends RouteMap {
-  readonly #routeBounds = new Map<number, LngLatBounds>();
+  readonly #routeBounds = new Map<string, LngLatBounds>();
   readonly #explorer = new ExplorerOverlay(this.map);
   readonly #startPopup = new WaypointPopup();
   #planningEnabled = false;
@@ -23,8 +23,8 @@ export class ActivityMap extends RouteMap {
     container: HTMLElement,
     elements: EndpointElements,
     onLoad: () => void,
-    onRouteClick: (activityId: number) => void,
-    onPlannedActivityClick: (id: number) => void,
+    onRouteClick: (activityId: string) => void,
+    onPlannedActivityClick: (id: string) => void,
     createStartPopup: (location: LngLat, popup: WaypointPopup) => HTMLElement | undefined,
   ) {
     super(container, elements, 'top-right');
@@ -74,8 +74,7 @@ export class ActivityMap extends RouteMap {
       type: 'FeatureCollection',
       features: routes.map(({ id, coordinates }) => ({
         type: 'Feature',
-        id,
-        properties: {},
+        properties: { activityId: id },
         geometry: { type: 'MultiLineString', coordinates },
       })),
     };
@@ -87,7 +86,7 @@ export class ActivityMap extends RouteMap {
 
   #addPlannedLayer(): void {
     if (!this.#plannedRoutes) return;
-    if (!this.map.getSource('planned-routes')) this.map.addSource('planned-routes', { type: 'geojson', data: this.#plannedRoutes });
+    if (!this.map.getSource('planned-routes')) this.map.addSource('planned-routes', { type: 'geojson', data: this.#plannedRoutes, promoteId: 'activityId' });
     this.addRouteLayer('planned-routes', this.activeTheme.plannedRouteColorVariable, this.activeTheme.plannedRouteHoverColorVariable);
   }
 
@@ -95,8 +94,8 @@ export class ActivityMap extends RouteMap {
     this.#routeBounds.clear();
     const routes = completedActivityRoutes(completedActivities);
     this.routes = routes;
-    for (const { id, geometry } of routes.features) {
-      this.#routeBounds.set(id, getRouteBounds(geometry));
+    for (const { properties, geometry } of routes.features) {
+      this.#routeBounds.set(properties.activityId, getRouteBounds(geometry));
     }
     void this.map.getSource<GeoJSONSource>('routes')?.setData(this.routes);
   }
@@ -111,14 +110,14 @@ export class ActivityMap extends RouteMap {
     this.#fitVisibleRoutes(ids, controls, routeDetails);
   }
 
-  #filterRoutes(ids: number[]): void {
+  #filterRoutes(ids: string[]): void {
     if (ids.length === 0) this.routeFilter = false;
     else if (ids.length === this.routes.features.length) this.routeFilter = true;
     else this.routeFilter = ['match', ['id'], ids, true, false];
     if (this.map.getLayer('routes')) this.map.setFilter('routes', this.routeFilter);
   }
 
-  #fitVisibleRoutes(ids: readonly number[], controls: HTMLElement, routeDetails?: HTMLElement): void {
+  #fitVisibleRoutes(ids: readonly string[], controls: HTMLElement, routeDetails?: HTMLElement): void {
     const bounds = new LngLatBounds();
     for (const id of ids) {
       const routeBounds = this.#routeBounds.get(id);
@@ -143,7 +142,7 @@ export class ActivityMap extends RouteMap {
       ],
       { layers: this.#planningEnabled && this.#plannedRoutes ? ['planned-routes', 'routes'] : ['routes'] },
     );
-    return typeof route?.id === 'number' ? { source: route.source, id: route.id } : undefined;
+    return typeof route?.id === 'string' ? { source: route.source, id: route.id } : undefined;
   }
 
   #hoverRoute(route: RouteHit | undefined): void {

@@ -72,7 +72,7 @@ export class PlannedActivitiesComponent {
     }
   }
 
-  protected async deletePlannedActivity(id: number) {
+  protected async deletePlannedActivity(id: string) {
     if (this.deleting() || !this.plans.hasValue()) return;
     const page = this.currentPage();
     const lastOnPage = this.plans.value().items.length === 1 && page > 1;

@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { bigint, boolean, customType, foreignKey, doublePrecision, index, integer, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { bigint, boolean, customType, foreignKey, doublePrecision, index, integer, jsonb, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import type { RouteMeasurements } from '../../shared/types/completed-activity-route';
 import type { Drive, DriveParams, PlannedActivityPlan } from '../../shared/types/planning';
 
@@ -13,7 +13,7 @@ type StoredMeasurements = RouteMeasurements & { elevations: (number | null)[] };
 const track = customType<{ data: string }>({ dataType: () => 'geometry(MultiLineString,4326)' });
 
 export const completedActivities = pgTable('completed_activities', {
-  id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+  id: uuid('id').primaryKey().defaultRandom(),
   garminActivityId: bigint('garmin_activity_id', { mode: 'number' }).unique(),
   fileSha256: text('file_sha256').unique(),
   activityType: text('activity_type').notNull(),
@@ -54,7 +54,7 @@ const completedActivityRoutePart = customType<{ data: string }>({ dataType: () =
 export const completedActivityRouteParts = pgTable(
   'completed_activity_route_parts',
   {
-    activityId: integer('activity_id').notNull(),
+    activityId: uuid('activity_id').notNull(),
     path: completedActivityRoutePart('path').notNull(),
   },
   (table) => [
@@ -65,7 +65,7 @@ export const completedActivityRouteParts = pgTable(
 );
 
 export const plannedActivities = pgTable('planned_activities', {
-  id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+  id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
   creator: text('creator').default('Waypoints').notNull(),
   locationName: text('location_name'),

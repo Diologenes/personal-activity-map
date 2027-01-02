@@ -46,7 +46,7 @@ export class FilterComponent {
       const hasDate = year !== null && !Number.isNaN(year);
       return {
         activity,
-        value: String(activity.id),
+        value: activity.id,
         year: hasDate ? year : null,
         label: `${this.#activityStart.transform(hasDate ? beginTimestamp : null, false)} ${locationName.trim() || activityName}`.trimEnd(),
       };

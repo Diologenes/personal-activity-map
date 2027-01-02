@@ -60,10 +60,10 @@ export async function getCompletedActivityList(db: PgliteDatabase): Promise<Comp
       simplifiedRoute: sql<string | null>`ST_AsGeoJSON(${completedActivities.preview})`,
     })
     .from(completedActivities)
-    .orderBy(sql`${completedActivities.beginTimestamp} DESC NULLS LAST`, completedActivities.id);
+    .orderBy(sql`${completedActivities.beginTimestamp} DESC NULLS LAST`);
 }
 
-export async function getCompletedActivityRoute(db: PgliteDatabase, id: number): Promise<CompletedActivityRoute | null> {
+export async function getCompletedActivityRoute(db: PgliteDatabase, id: string): Promise<CompletedActivityRoute | null> {
   const [row] = await db
     .select({
       route: sql<string | null>`ST_AsGeoJSON(${completedActivities.route}, 15)`,
@@ -87,16 +87,16 @@ export async function getCompletedActivityRoute(db: PgliteDatabase, id: number):
   };
 }
 
-export async function getGarminActivityId(db: PgliteDatabase, id: number) {
+export async function getGarminActivityId(db: PgliteDatabase, id: string) {
   const [row] = await db.select({ garminActivityId: completedActivities.garminActivityId }).from(completedActivities).where(eq(completedActivities.id, id));
   return row?.garminActivityId ?? null;
 }
 
-export async function setCompletedActivityHidden(db: PgliteDatabase, id: number, hideActivity: boolean) {
+export async function setCompletedActivityHidden(db: PgliteDatabase, id: string, hideActivity: boolean) {
   await db.update(completedActivities).set({ hideActivity }).where(eq(completedActivities.id, id));
 }
 
-export async function deleteCompletedActivity(db: PgliteDatabase, id: number) {
+export async function deleteCompletedActivity(db: PgliteDatabase, id: string) {
   await db.delete(completedActivities).where(eq(completedActivities.id, id));
 }
 
@@ -104,7 +104,7 @@ export async function deleteAllCompletedActivities(db: PgliteDatabase) {
   await db.execute(sql`TRUNCATE TABLE ${completedActivityRouteParts}, ${completedActivities}`);
 }
 
-export async function getUniqueSections(db: PgliteDatabase, id: number): Promise<UniqueSections> {
+export async function getUniqueSections(db: PgliteDatabase, id: string): Promise<UniqueSections> {
   const { rows } = await db.execute<UniqueSections>(sql`SELECT * FROM unique_sections(${id})`);
   return rows[0];
 }

@@ -2,7 +2,7 @@ import type { MultiLineString } from 'geojson';
 
 export type CompletedActivitySummary = {
   importSource: string;
-  id: number;
+  id: string;
   activityType: string;
   activityName: string;
   beginTimestamp: number | null;

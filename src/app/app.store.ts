@@ -36,10 +36,10 @@ export const AppStore = signalStore(
     markActivityLoadFailed() {
       patchState(store, { activityLoadFailed: true });
     },
-    removeCompletedActivity(id: number) {
+    removeCompletedActivity(id: string) {
       patchState(store, ({ completedActivities }) => ({ completedActivities: completedActivities.filter((activity) => activity.id !== id) }));
     },
-    setCompletedActivityHidden(id: number, hideActivity: boolean) {
+    setCompletedActivityHidden(id: string, hideActivity: boolean) {
       patchState(store, ({ completedActivities }) => ({
         completedActivities: completedActivities.map((activity) => (activity.id === id ? { ...activity, hideActivity } : activity)),
       }));

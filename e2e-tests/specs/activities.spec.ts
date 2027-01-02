@@ -14,7 +14,7 @@ test('should paginate completed activities correctly', async ({ page, open, capt
 test('should open route details for a completed activity', async ({ page, open, capture }) => {
   await open('activities');
   await page.getByRole('article').getByRole('link').first().click();
-  await expect(page).toHaveURL(/activity=\d+/);
+  await expect(page).toHaveURL(/[?&]activity=[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}(&|$)/i);
   await expect(page.getByRole('dialog').getByRole('region', { name: 'Map', exact: true })).toBeVisible();
   await capture('activities-details');
 });

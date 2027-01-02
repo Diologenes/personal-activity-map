@@ -18,7 +18,7 @@ import { importedPlan } from '../planning/import-gpx';
 import { gpxFilename, planGpx } from '../planning/plan-gpx';
 import { getDrive, getRoute } from '../valhalla/valhalla-client';
 
-const plannedActivityId = z.number().int().positive();
+const plannedActivityId = z.uuidv4();
 const pageNumber = z.number().int().positive();
 const plannedActivityName = z.string().trim().min(1);
 const driveParamsSchema = z.object({

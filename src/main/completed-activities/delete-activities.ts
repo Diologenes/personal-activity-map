@@ -3,7 +3,7 @@ import type { PgliteDatabase } from 'drizzle-orm/pglite';
 import { deleteCompletedActivity, deleteAllCompletedActivities, getGarminActivityId } from './completed-activities.repository.mts';
 import { garminDownloadDirectory, getGarminArchivePath } from '../utils/paths';
 
-export const deleteStoredCompletedActivity = async (db: PgliteDatabase, id: number) => {
+export const deleteStoredCompletedActivity = async (db: PgliteDatabase, id: string) => {
   console.info(`Deleting activity for "${id}"...`);
   const garminActivityId = await getGarminActivityId(db, id);
   if (garminActivityId !== null) await rm(getGarminArchivePath(garminActivityId), { force: true });

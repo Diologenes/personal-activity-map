@@ -51,7 +51,7 @@ export abstract class RouteMap {
     if (tooltip) this.#profileMarker = new Marker({ element: tooltip, anchor: 'bottom', offset: [0, -12] }).setLngLat(this.map.getCenter()).addTo(this.map);
 
     this.map.on('style.load', () => {
-      this.map.addSource('routes', { type: 'geojson', data: this.routes });
+      this.map.addSource('routes', { type: 'geojson', data: this.routes, promoteId: 'activityId' });
       this.#applyTheme();
     });
   }

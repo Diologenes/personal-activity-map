@@ -28,7 +28,7 @@ export function listPlannedActivities(page: number): Promise<{ items: PlannedAct
         elevationGain: plannedActivities.elevationGain,
       })
       .from(plannedActivities)
-      .orderBy(desc(plannedActivities.updatedAt), desc(plannedActivities.id))
+      .orderBy(desc(plannedActivities.updatedAt))
       .limit(plannedActivitiesPerPage)
       .offset((page - 1) * plannedActivitiesPerPage);
     return { items, total };
@@ -46,7 +46,7 @@ export function listPlannedActivityRoutes(): Promise<PlannedActivityRoute[]> {
   );
 }
 
-export function getPlannedActivity(id: number): Promise<PlannedActivity | null> {
+export function getPlannedActivity(id: string): Promise<PlannedActivity | null> {
   return withDatabase(async (db) => {
     const [row] = await db
       .select({
@@ -64,7 +64,7 @@ export function getPlannedActivity(id: number): Promise<PlannedActivity | null> 
   });
 }
 
-export function savePlannedActivity(name: string, plan: PlannedActivityPlan, { id, creator }: { id?: number; creator?: string }) {
+export function savePlannedActivity(name: string, plan: PlannedActivityPlan, { id, creator }: { id?: string; creator?: string }) {
   const { points, segments, profile, speed, locationName } = plan;
   const plannedActivity = {
     name,
@@ -88,7 +88,7 @@ export function savePlannedActivity(name: string, plan: PlannedActivityPlan, { i
   });
 }
 
-export function getCachedDrive(id: number, params: DriveParams): Promise<Drive | null> {
+export function getCachedDrive(id: string, params: DriveParams): Promise<Drive | null> {
   return withDatabase(async (db) => {
     const [row] = await db
       .select({ drive: plannedActivities.drive })
@@ -98,7 +98,7 @@ export function getCachedDrive(id: number, params: DriveParams): Promise<Drive |
   });
 }
 
-export function cacheDrive(id: number, params: DriveParams, drive: Drive) {
+export function cacheDrive(id: string, params: DriveParams, drive: Drive) {
   return withDatabase(async (db) => {
     // A calculation can finish after the user has saved a different start.
     await db
@@ -108,14 +108,14 @@ export function cacheDrive(id: number, params: DriveParams, drive: Drive) {
   });
 }
 
-export function renamePlannedActivity(id: number, name: string) {
+export function renamePlannedActivity(id: string, name: string) {
   return withDatabase(async (db) => {
     const [saved] = await db.update(plannedActivities).set({ name }).where(eq(plannedActivities.id, id)).returning({ id: plannedActivities.id });
     if (!saved) throw new Error('Adventure not found');
   });
 }
 
-export function deletePlannedActivity(id: number) {
+export function deletePlannedActivity(id: string) {
   return withDatabase(async (db) => {
     await db.delete(plannedActivities).where(eq(plannedActivities.id, id));
   });

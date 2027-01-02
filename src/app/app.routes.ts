@@ -18,8 +18,8 @@ const leaveGuard: CanDeactivateFn<PlanComponent> = (component) => component.canL
 const loadPlanner = () => import('./pages/plan/plan.component').then(({ PlanComponent }) => PlanComponent);
 const loadPlannedActivity: ResolveFn<PlannedActivity> = async (route) => {
   const router = inject(Router);
-  const id = Number(route.paramMap.get('id'));
-  const plannedActivity = await window.desktopApi.planning.get(id).catch(() => null);
+  const id = route.paramMap.get('id');
+  const plannedActivity = id && (await window.desktopApi.planning.get(id).catch(() => null));
   if (plannedActivity) return plannedActivity;
   toast.error(translate('plan.loadFailed'));
   return new RedirectCommand(router.parseUrl('/activities/planned'));

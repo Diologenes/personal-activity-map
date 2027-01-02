@@ -21,9 +21,9 @@ async function runImport<T>(event: IpcMainInvokeEvent, operation: (reportStatus:
 
 export const registerCompletedActivitiesIpc = () => {
   ipcMain.handle('completed-activities:list', () => withDatabase(getCompletedActivityList));
-  ipcMain.handle('completed-activities:get-route', (_event, id: number) => withDatabase((db) => getCompletedActivityRoute(db, id)));
-  ipcMain.handle('completed-activities:unique-sections', (_event, id: number) => withDatabase((db) => getUniqueSections(db, id)));
-  ipcMain.handle('completed-activities:set-hidden', (_event, id: number, hideActivity: boolean) => withDatabase((db) => setCompletedActivityHidden(db, id, hideActivity)));
+  ipcMain.handle('completed-activities:get-route', (_event, id: string) => withDatabase((db) => getCompletedActivityRoute(db, id)));
+  ipcMain.handle('completed-activities:unique-sections', (_event, id: string) => withDatabase((db) => getUniqueSections(db, id)));
+  ipcMain.handle('completed-activities:set-hidden', (_event, id: string, hideActivity: boolean) => withDatabase((db) => setCompletedActivityHidden(db, id, hideActivity)));
 
   ipcMain.handle('completed-activities:import-garmin', async (event): Promise<GarminImportResult> => {
     if (importingActivities) return { ok: false, code: 'import-failed' };
@@ -35,7 +35,7 @@ export const registerCompletedActivitiesIpc = () => {
     return runImport(event, (reportStatus) => withDatabase((db) => importActivityFiles(db, filePaths, reportStatus)));
   });
 
-  ipcMain.handle('completed-activities:delete', (_event, id: number) => {
+  ipcMain.handle('completed-activities:delete', (_event, id: string) => {
     if (importingActivities) {
       throw new Error('Wait for the activity import to finish before deleting an activity.');
     }

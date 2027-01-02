@@ -15,7 +15,7 @@ LANGUAGE sql IMMUTABLE STRICT AS $$
 $$;
 --> statement-breakpoint
 CREATE TABLE "completed_activities" (
-	"id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "completed_activities_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"garmin_activity_id" bigint,
 	"file_sha256" text,
 	"activity_type" text NOT NULL,
@@ -47,7 +47,7 @@ CREATE TABLE "completed_activities" (
 -- A whole route can span a city. Index short stretches so a 25 m lookup
 -- only needs to check nearby edges, even when many routes overlap.
 CREATE TABLE completed_activity_route_parts (
-  activity_id integer NOT NULL,
+  activity_id uuid NOT NULL,
   path geography(LineString,4326) NOT NULL,
   CONSTRAINT completed_activity_route_parts_activity_fk FOREIGN KEY (activity_id) REFERENCES completed_activities(id) ON DELETE CASCADE
 );
@@ -98,7 +98,7 @@ LANGUAGE sql IMMUTABLE STRICT AS $$
 $$;
 --> statement-breakpoint
 -- Return the unshared parts of a route and their percentage of its GPS distance.
-CREATE FUNCTION unique_sections(selected_id integer)
+CREATE FUNCTION unique_sections(selected_id uuid)
 RETURNS TABLE (geometry json, percentage integer)
 LANGUAGE sql STABLE AS $$
   WITH samples AS (
@@ -129,7 +129,7 @@ $$;
 
 --> statement-breakpoint
 CREATE TABLE "planned_activities" (
-	"id" integer PRIMARY KEY GENERATED ALWAYS AS IDENTITY (sequence name "planned_activities_id_seq" INCREMENT BY 1 MINVALUE 1 MAXVALUE 2147483647 START WITH 1 CACHE 1),
+	"id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
 	"name" text NOT NULL,
 	"creator" text DEFAULT 'Waypoints' NOT NULL,
 	"location_name" text,

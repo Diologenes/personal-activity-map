@@ -34,14 +34,14 @@ export type DesktopApi = {
   planning: {
     routes: () => Promise<PlannedActivityRoute[]>;
     list: (page: number) => Promise<{ items: PlannedActivitySummary[]; total: number }>;
-    delete: (id: number) => Promise<void>;
-    exportGpx: (id: number) => Promise<boolean>;
-    get: (id: number) => Promise<PlannedActivity | null>;
-    rename: (id: number, name: string) => Promise<void>;
+    delete: (id: string) => Promise<void>;
+    exportGpx: (id: string) => Promise<boolean>;
+    get: (id: string) => Promise<PlannedActivity | null>;
+    rename: (id: string, name: string) => Promise<void>;
     importGpx: (name: string, track: Segment, creator: string) => Promise<number>;
-    save: (name: string, plan: PlannedActivityPlan, id?: number) => Promise<number>;
-    getCachedDrive: (id: number, params: DriveParams) => Promise<Drive | null>;
-    cacheDrive: (id: number, params: DriveParams, drive: Drive) => Promise<void>;
+    save: (name: string, plan: PlannedActivityPlan, id?: string) => Promise<string>;
+    getCachedDrive: (id: string, params: DriveParams) => Promise<Drive | null>;
+    cacheDrive: (id: string, params: DriveParams, drive: Drive) => Promise<void>;
     drive: (home: Waypoint, start: Waypoint, preferences: DrivePreferences) => Promise<DriveResult>;
     route: (profile: Profile, locations: Waypoint[]) => Promise<RouteResult>;
   };
@@ -84,10 +84,10 @@ export type DesktopApi = {
     importGarmin: (onStatus: (status: string) => void) => Promise<GarminImportResult>;
     importFiles: (files: readonly File[], onStatus: (fileName: string) => void) => Promise<FileImportResult>;
     list: () => Promise<CompletedActivityWithRouteJson[]>;
-    getRoute: (id: number) => Promise<CompletedActivityRoute | null>;
-    getUniqueSections: (id: number) => Promise<UniqueSections>;
-    setHidden: (id: number, hideActivity: boolean) => Promise<void>;
-    delete: (id: number) => Promise<void>;
+    getRoute: (id: string) => Promise<CompletedActivityRoute | null>;
+    getUniqueSections: (id: string) => Promise<UniqueSections>;
+    setHidden: (id: string, hideActivity: boolean) => Promise<void>;
+    delete: (id: string) => Promise<void>;
     deleteAll: (deleteGarminDownloads: boolean) => Promise<void>;
   };
 };
