@@ -13,7 +13,7 @@
 
 Waypoints brings your Garmin Connect activities and local FIT and GPX files together in one desktop app. See where you've been on a map of your GPS tracks and compare your distance and activity time across years.
 
-[Waypoints website](https://cappuccino-ape.github.io/waypoints/) · [Downloads and installation instructions for macOS (Apple Silicon) and Windows (x64)](https://github.com/cappuccino-ape/waypoints/releases)
+[Waypoints website](https://cappuccino-ape.github.io/waypoints-website/) · [Downloads and installation instructions for macOS (Apple Silicon) and Windows (x64)](https://github.com/cappuccino-ape/waypoints/releases)
 
 ## Explore your activities
 
