@@ -1,4 +1,4 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { toast } from '@spartan-ng/brain/sonner';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
@@ -30,7 +30,7 @@ import { PlanDurationPipe } from '../../../pipes/plan-duration.pipe';
           </div>
         </div>
         <h2 class="grow text-lg font-semibold wrap-anywhere">
-          @if (planningEnabled()) {
+          @if (canEdit()) {
             <a [routerLink]="['/plan', item.id]" class="underline-offset-4 hover:underline">{{ item.name }}</a>
           } @else {
             {{ item.name }}
@@ -45,7 +45,7 @@ import { PlanDurationPipe } from '../../../pipes/plan-duration.pipe';
           <div appPropertyValue="map.elevationGain" [value]="item.elevationGain === null ? null : ('units.meters' | transloco: { value: item.elevationGain })"></div>
         </dl>
         <div hlmCardAction class="flex items-center gap-2 self-end-safe">
-          <button hlmBtn type="button" size="sm" variant="outline" [disabled]="deleting() || exporting()" (click)="exportGpx()">
+          <button hlmBtn type="button" size="sm" variant="outline" [disabled]="actionsDisabled()" (click)="exportGpx()">
             <ng-icon name="lucideDownload" aria-hidden="true" />
             {{ 'plan.exportGpx' | transloco }}
           </button>
@@ -54,7 +54,7 @@ import { PlanDurationPipe } from '../../../pipes/plan-duration.pipe';
             type="button"
             size="icon-sm"
             variant="outline"
-            [disabled]="deleting() || exporting()"
+            [disabled]="actionsDisabled()"
             [attr.aria-label]="'plan.delete' | transloco: { label: item.name }"
             (click)="deleteRequested.emit()">
             <ng-icon name="lucideTrash" aria-hidden="true" />
@@ -71,23 +71,23 @@ import { PlanDurationPipe } from '../../../pipes/plan-duration.pipe';
 })
 export class PlannedActivityCardComponent {
   readonly plan = input.required<PlannedActivitySummary>();
-  readonly deleting = input.required<boolean>();
+  readonly canEdit = input.required<boolean>();
+  readonly disabled = input.required<boolean>();
   readonly deleteRequested = output<void>();
   readonly index = input.required<number>();
-  readonly #settings = inject(SettingsService);
-  protected readonly language = this.#settings.language;
-  protected readonly planningEnabled = this.#settings.planningEnabled;
-  protected readonly exporting = signal(false);
+  protected readonly language = inject(SettingsService).language;
+  readonly #exporting = signal(false);
+  protected readonly actionsDisabled = computed(() => this.disabled() || this.#exporting());
 
   protected async exportGpx() {
-    if (this.exporting() || this.deleting()) return;
-    this.exporting.set(true);
+    if (this.actionsDisabled()) return;
+    this.#exporting.set(true);
     try {
       if (await window.desktopApi.planning.exportGpx(this.plan().id)) toast.success(translate('plan.gpxExported'));
     } catch {
       toast.error(translate('plan.gpxExportFailed'));
     } finally {
-      this.exporting.set(false);
+      this.#exporting.set(false);
     }
   }
 }

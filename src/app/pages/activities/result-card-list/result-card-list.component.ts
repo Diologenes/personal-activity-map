@@ -13,7 +13,7 @@ export class ResultCardListComponent {
   readonly #appStore = inject(AppStore);
 
   protected readonly itemsPerPage = 60;
-  protected readonly actionsDisabled = this.#appStore.activityActionsDisabled;
+  protected readonly actionsDisabled = this.#appStore.isBusy;
   protected readonly completedActivities = this.#appStore.completedActivities;
 
   protected readonly pageOffset = computed(() => (this.currentPage() - 1) * this.itemsPerPage);

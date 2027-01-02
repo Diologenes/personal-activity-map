@@ -9,3 +9,6 @@
     {{ 'settings.openDataFolder' | transloco }}
   </button>
 </section>
+
+<app-backup #backup class="mt-6 block border-t border-border pt-6" />
+<app-restore class="mt-6 block border-t border-border pt-6" (restored)="backup.counts.reload()" />

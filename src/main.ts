@@ -1,3 +1,4 @@
+import { registerBackupIpc } from './main/ipc/backup';
 import { app, BrowserWindow, dialog, shell } from 'electron';
 import squirrelStartup from 'electron-squirrel-startup';
 import { mkdirSync } from 'node:fs';
@@ -135,6 +136,7 @@ if (!squirrelStartup && !app.requestSingleInstanceLock()) {
     registerGoogleMapsIpc();
     registerPlanningIpc(remoteConfig);
     registerCompletedActivitiesIpc();
+    registerBackupIpc();
     createWindow();
 
     app.on('activate', () => {

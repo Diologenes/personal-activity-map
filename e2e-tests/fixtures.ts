@@ -1,6 +1,6 @@
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { _electron as electron } from 'playwright';
+import { _electron as electron, type ElectronApplication } from 'playwright';
 import { build, normalizePath, type Plugin } from 'vite';
 import { dataDirectories } from '../src/main/utils/data-directories.mts';
 import { openDatabase } from '../src/main/db/open-database.mts';
@@ -59,7 +59,9 @@ async function buildApp(directory: string) {
   }
 }
 
-async function launch(directory: string, use: (page: Page) => Promise<void>) {
+type Desktop = { page: Page; app: ElectronApplication };
+
+async function launch(directory: string, use: (desktop: Desktop) => Promise<void>) {
   const db = await openDatabase(join(dataDirectories(directory).localData, 'pglite'), resolve('drizzle'));
   try {
     await insertNewCompletedActivities(db, completedActivities);
@@ -79,13 +81,13 @@ async function launch(directory: string, use: (page: Page) => Promise<void>) {
         await window.desktopApi.planning.save(name, plan);
       }
     }, plans);
-    await use(page);
+    await use({ app, page });
   } finally {
     await app.close();
   }
 }
 
-export const test = base.extend<{ activityCount: number; open: (route: string) => Promise<void>; capture: (name: string) => Promise<void> }, { desktop: Page }>({
+export const test = base.extend<{ activityCount: number; open: (route: string) => Promise<void>; capture: (name: string) => Promise<void> }, { desktop: Desktop }>({
   desktop: [
     // oxlint-disable-next-line no-empty-pattern -- Playwright requires fixture destructuring.
     async ({}, use, workerInfo) => {
@@ -93,11 +95,11 @@ export const test = base.extend<{ activityCount: number; open: (route: string) =
       const directory = await mkdtemp(join(output, 'run-'));
       try {
         await buildApp(directory);
-        await launch(directory, async (page) => {
+        await launch(directory, async (desktop) => {
           if (workerInfo.project.name === 'light') {
-            await page.evaluate(() => window.desktopApi.settings.saveAppTheme('light'));
+            await desktop.page.evaluate(() => window.desktopApi.settings.saveAppTheme('light'));
           }
-          await use(page);
+          await use(desktop);
         });
       } finally {
         await rm(directory, { recursive: true, force: true });
@@ -106,8 +108,8 @@ export const test = base.extend<{ activityCount: number; open: (route: string) =
     { scope: 'worker', timeout: 90000 },
   ],
   activityCount: completedActivities.length,
-  page: async ({ desktop: page }, use) => {
-    await use(page);
+  page: async ({ desktop }, use) => {
+    await use(desktop.page);
   },
   open: async ({ page }, use, testInfo) => {
     await use(async (route) => {

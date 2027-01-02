@@ -7,12 +7,12 @@ import { lucideBell, lucideMap, lucidePlus, lucidePersonEllipse, lucideSettings 
 import { HlmNavigationMenuImports } from '@spartan-ng/helm/navigation-menu';
 import { HlmToaster } from '@spartan-ng/helm/sonner';
 import { AppStore } from './app.store';
-import { ImportScannerComponent } from './components/import-scanner/import-scanner.component';
+import { LoadingIndicatorComponent } from './components/loading-indicator/loading-indicator.component';
 import { SettingsService } from './services/settings.service';
 
 @Component({
   selector: 'app-root',
-  imports: [AsyncPipe, TranslocoPipe, RouterLink, RouterOutlet, NgIcon, ...HlmNavigationMenuImports, HlmToaster, ImportScannerComponent],
+  imports: [AsyncPipe, TranslocoPipe, RouterLink, RouterOutlet, NgIcon, ...HlmNavigationMenuImports, HlmToaster, LoadingIndicatorComponent],
   providers: [provideIcons({ lucideBell, lucideMap, lucidePlus, lucideSettings, lucidePersonEllipse })],
   styleUrl: './app.component.css',
   template: `
@@ -101,8 +101,8 @@ import { SettingsService } from './services/settings.service';
             </ul>
           </nav>
         </div>
-        @if (isImporting()) {
-          <app-import-scanner />
+        @if (isBusy()) {
+          <app-loading-indicator />
         }
       </header>
       <main #content class="relative min-h-0 flex-1 overflow-auto" [class]="isMapPage() ? 'flex flex-col' : 'px-4 pt-10 pb-16 md:px-8 md:pt-12'">
@@ -117,7 +117,7 @@ export class AppComponent {
   readonly #settings = inject(SettingsService);
   protected readonly availableVersion = window.desktopApi.settings.availableVersion();
   protected readonly isMac = window.desktopApi.isMac;
-  protected readonly isImporting = inject(AppStore).isImporting;
+  protected readonly isBusy = inject(AppStore).isBusy;
 
   protected readonly planningEnabled = this.#settings.planningEnabled;
   protected readonly toasterTheme = computed(() => (this.#settings.appTheme() === 'dark' ? 'dark' : 'light'));

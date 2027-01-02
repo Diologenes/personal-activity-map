@@ -53,7 +53,7 @@ export class ActivityActionsComponent {
   readonly #completedActivityService = inject(CompletedActivityService);
   readonly #appStore = inject(AppStore);
 
-  protected readonly actionsDisabled = this.#appStore.activityActionsDisabled;
+  protected readonly actionsDisabled = this.#appStore.isBusy;
   protected readonly garminDisabled = computed(() => this.#appStore.garminKeyStatus() !== 'configured');
 
   protected importGarmin() {

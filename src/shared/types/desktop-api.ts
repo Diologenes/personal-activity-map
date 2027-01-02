@@ -1,3 +1,4 @@
+import type { BackupSelection, BackupCounts, RestoreResult } from './backup';
 import type {
   Drive,
   DriveParams,
@@ -31,6 +32,13 @@ export type DesktopApi = {
   readonly isMac: boolean;
   openGoogleDirections: (home: Waypoint, start: Waypoint) => Promise<void>;
   openGoogleMaps: (point: Waypoint, zoom: number) => Promise<void>;
+  backup: {
+    counts: () => Promise<BackupCounts>;
+    selectDestination: (selection: BackupSelection) => Promise<string | null>;
+    create: (token: string) => Promise<void>;
+    selectSource: () => Promise<string | null>;
+    restore: (token: string) => Promise<RestoreResult>;
+  };
   planning: {
     routes: () => Promise<PlannedActivityRoute[]>;
     list: (page: number) => Promise<{ items: PlannedActivitySummary[]; total: number }>;

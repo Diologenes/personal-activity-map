@@ -104,7 +104,7 @@ export class CompletedActivityService {
   }
 
   async #runImport<T>(errorKey: string, operation: () => Promise<T>) {
-    if (this.#appStore.activityActionsDisabled()) {
+    if (this.#appStore.isBusy()) {
       toast.error(translate('activities.operationInProgress'));
       return false;
     }
@@ -122,7 +122,7 @@ export class CompletedActivityService {
   }
 
   async deleteActivities(target: string | { deleteGarminDownloads: boolean }) {
-    if (this.#appStore.activityActionsDisabled()) return false;
+    if (this.#appStore.isBusy()) return false;
     this.#appStore.setActivityOperation(typeof target !== 'string' ? 'delete-all' : 'delete-one');
     try {
       if (typeof target !== 'string') {
@@ -150,7 +150,7 @@ export class CompletedActivityService {
   }
 
   async setCompletedActivityHidden(id: string, hideActivity: boolean) {
-    if (this.#appStore.activityActionsDisabled()) return false;
+    if (this.#appStore.isBusy()) return false;
     this.#appStore.setActivityOperation('set-hidden');
     try {
       await window.desktopApi.completedActivities.setHidden(id, hideActivity);

@@ -5,7 +5,7 @@
     <p class="mt-1 leading-relaxed text-muted-foreground">{{ 'settings.deleteAllWarning' | transloco }}</p>
     <p class="mt-2 leading-relaxed text-muted-foreground">{{ 'settings.deleteAllQuit' | transloco }}</p>
   </div>
-  <button hlmBtn type="button" variant="destructive" [disabled]="isImporting() || deleting()" (click)="resetDialog.open()">
+  <button hlmBtn type="button" variant="destructive" [disabled]="isBusy() || deleting()" (click)="resetDialog.open()">
     <ng-icon name="lucideTrash2" />
     {{ 'settings.deleteAll' | transloco }}
   </button>
@@ -20,7 +20,7 @@
     </hlm-alert-dialog-header>
     <hlm-alert-dialog-footer>
       <button hlmAlertDialogCancel [disabled]="deleting()">{{ 'common.cancel' | transloco }}</button>
-      <button hlmAlertDialogAction variant="destructive" [disabled]="isImporting() || deleting()" (click)="deleteAllData()">{{ 'settings.deleteAll' | transloco }}</button>
+      <button hlmAlertDialogAction variant="destructive" [disabled]="isBusy() || deleting()" (click)="deleteAllData()">{{ 'settings.deleteAll' | transloco }}</button>
     </hlm-alert-dialog-footer>
   </hlm-alert-dialog-content>
 </hlm-alert-dialog>

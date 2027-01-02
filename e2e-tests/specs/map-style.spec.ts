@@ -49,14 +49,14 @@ test('should retain hillshade strength when toggled off and on', async ({ page, 
   await open('');
   await trigger.click();
   const strength = panel.getByRole('slider');
-  await expect(strength).toHaveAttribute('aria-valuenow', '30');
-  for (const value of [15, 30, 45, 60, 75]) {
-    await strength.press(value === 15 ? 'Home' : 'ArrowRight');
+  await expect(strength).toHaveAttribute('aria-valuenow', '40');
+  for (const value of [20, 40, 60, 80, 100]) {
+    await strength.press(value === 20 ? 'Home' : 'ArrowRight');
     await expect.poll(() => page.evaluate(async () => (await window.desktopApi.settings.list()).hillshade.strength)).toBe(value);
     await expect(strength).toBeEnabled();
   }
   await strength.press('ArrowRight');
-  await expect(strength).toHaveAttribute('aria-valuenow', '75');
+  await expect(strength).toHaveAttribute('aria-valuenow', '100');
   await panel.getByLabel('Hillshade', { exact: true }).click();
   await expect(strength).toHaveCount(0);
   await open('');
@@ -64,11 +64,11 @@ test('should retain hillshade strength when toggled off and on', async ({ page, 
   await expect(page.locator('a[href="https://mapterhorn.com/attribution/"]')).toHaveCount(0);
   await trigger.click();
   await panel.getByLabel('Hillshade', { exact: true }).click();
-  await expect(strength).toHaveAttribute('aria-valuenow', '75');
+  await expect(strength).toHaveAttribute('aria-valuenow', '100');
 });
 
 test('should show contour lines without hillshade', async ({ page, open, trigger, panel }) => {
-  await page.evaluate(() => window.desktopApi.settings.saveHillshade({ enabled: false, strength: 30 }));
+  await page.evaluate(() => window.desktopApi.settings.saveHillshade({ enabled: false, strength: 40 }));
   await open('');
   await trigger.click();
   const toggle = panel.getByLabel('Contour lines');

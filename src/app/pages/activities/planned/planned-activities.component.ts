@@ -1,4 +1,4 @@
-import { Component, inject, resource, signal } from '@angular/core';
+import { Component, computed, inject, resource, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { translate, TranslocoPipe } from '@jsverse/transloco';
 import { NgIcon, provideIcons } from '@ng-icons/core';
@@ -12,6 +12,7 @@ import { plannedActivitiesPerPage } from '../../../../shared/types/planning';
 import { PageHeaderComponent } from '../../../components/page-header/page-header.component';
 import { PageTitleComponent } from '../../../components/page-title/page-title.component';
 import { StatusBoxComponent } from '../../../components/status-box/status-box.component';
+import { AppStore } from '../../../app.store';
 import { SettingsService } from '../../../services/settings.service';
 import { PlannedActivityCardComponent } from './planned-activity-card.component';
 
@@ -38,8 +39,11 @@ import { readGpxPlan } from './gpx-plan';
   templateUrl: './planned-activities.component.html',
 })
 export class PlannedActivitiesComponent {
+  protected readonly isBusy = inject(AppStore).isBusy;
   protected readonly planningEnabled = inject(SettingsService).planningEnabled;
-  protected readonly deleting = signal(false);
+  protected readonly canPlan = computed(() => this.planningEnabled() && !this.isBusy());
+  readonly #deleting = signal(false);
+  protected readonly actionsDisabled = computed(() => this.isBusy() || this.#deleting());
   protected readonly itemsPerPage = plannedActivitiesPerPage;
   protected readonly currentPage = signal(1);
   protected readonly plans = resource({
@@ -52,7 +56,7 @@ export class PlannedActivitiesComponent {
 
   protected openImportDialog() {
     this.#dialogs.open(GpxImportDialogComponent, { showCloseButton: false, closeOnOutsidePointerEvents: false }).closed$.subscribe((file) => {
-      if (file instanceof File) void this.importPlan(file);
+      if (!this.isBusy() && file instanceof File) void this.importPlan(file);
     });
   }
 
@@ -73,10 +77,10 @@ export class PlannedActivitiesComponent {
   }
 
   protected async deletePlannedActivity(id: string) {
-    if (this.deleting() || !this.plans.hasValue()) return;
+    if (this.actionsDisabled() || !this.plans.hasValue()) return;
     const page = this.currentPage();
     const lastOnPage = this.plans.value().items.length === 1 && page > 1;
-    this.deleting.set(true);
+    this.#deleting.set(true);
     try {
       await window.desktopApi.planning.delete(id);
       if (lastOnPage && this.currentPage() === page) this.currentPage.set(page - 1);
@@ -85,7 +89,7 @@ export class PlannedActivitiesComponent {
     } catch {
       toast.error(translate('activities.couldNotDeleteActivity'));
     } finally {
-      this.deleting.set(false);
+      this.#deleting.set(false);
     }
   }
 }

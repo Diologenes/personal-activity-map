@@ -5,7 +5,7 @@ type AppState = {
   completedActivities: readonly CompletedActivityListItem[];
   activityLoadFailed: boolean;
   garminKeyStatus: 'loading' | 'missing' | 'configured' | 'error';
-  activityOperation: 'initialize-activity-list' | 'import' | 'delete-one' | 'delete-all' | 'set-hidden' | null;
+  activityOperation: 'initialize-activity-list' | 'backup' | 'restore' | 'import' | 'delete-one' | 'delete-all' | 'set-hidden' | null;
   completedActivityImports: number;
 };
 
@@ -26,7 +26,7 @@ export const AppStore = signalStore(
       if (activityOperation() === 'initialize-activity-list') return 'loading';
       return activityLoadFailed() ? 'error' : 'ready';
     },
-    activityActionsDisabled: () => activityOperation() !== null,
+    isBusy: () => activityOperation() !== null,
     isImporting: () => activityOperation() === 'import',
   })),
   withMethods((store) => ({

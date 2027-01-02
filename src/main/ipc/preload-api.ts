@@ -15,6 +15,13 @@ export const desktopApi: DesktopApi = {
   isMac: process.platform === 'darwin',
   openGoogleDirections: (home, start) => ipcRenderer.invoke('map:open-google-directions', home, start),
   openGoogleMaps: (point, zoom) => ipcRenderer.invoke('map:open-google-maps', point, zoom),
+  backup: {
+    counts: () => ipcRenderer.invoke('backup:counts'),
+    selectDestination: (selection) => ipcRenderer.invoke('backup:select-destination', selection),
+    create: (token) => ipcRenderer.invoke('backup:create', token),
+    selectSource: () => ipcRenderer.invoke('backup:select-source'),
+    restore: (token) => ipcRenderer.invoke('backup:restore', token),
+  },
   planning: {
     routes: () => ipcRenderer.invoke('plan:routes'),
     list: (page) => ipcRenderer.invoke('plan:list', page),

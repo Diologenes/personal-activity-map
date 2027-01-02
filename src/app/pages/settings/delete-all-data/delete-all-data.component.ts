@@ -17,7 +17,7 @@ import { lucideTrash2 } from '@ng-icons/lucide';
 })
 export class DeleteAllDataComponent {
   readonly #settingsService = inject(SettingsService);
-  protected readonly isImporting = inject(AppStore).isImporting;
+  protected readonly isBusy = inject(AppStore).isBusy;
   protected readonly deleting = signal(false);
 
   protected async deleteAllData() {
